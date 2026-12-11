@@ -8,7 +8,12 @@
       "author": "1c-syntax contributors",
       "license": "LGPL-3.0-or-later",
       "transport": "stdio",
-      "command_template": ["java", "-jar", "VERIFIED_LOCAL_JAR", "mcp"],
+      "command_template": [
+        "java",
+        "-jar",
+        "VERIFIED_LOCAL_JAR",
+        "mcp"
+      ],
       "configuration_adapter": "scripts/mcp.py",
       "distribution": "external-local-binary-required",
       "status": "experimental",
@@ -21,7 +26,15 @@
       "author": "Koryakin Aleksey and contributors",
       "license": "MIT",
       "transport": "stdio",
-      "command_template": ["java", "-jar", "VERIFIED_LOCAL_JAR", "--mode", "stdio", "--platform-path", "LOCAL_PLATFORM_PATH"],
+      "command_template": [
+        "java",
+        "-jar",
+        "VERIFIED_LOCAL_JAR",
+        "--mode",
+        "stdio",
+        "--platform-path",
+        "LOCAL_PLATFORM_PATH"
+      ],
       "configuration_adapter": null,
       "distribution": "external-only",
       "status": "planned",
@@ -38,6 +51,28 @@
       "distribution": "external-only",
       "status": "planned",
       "testing": "documentation-reviewed; not-run"
+    },
+    {
+      "id": "onec-runtime-roctup",
+      "repository": "ROCTUP/1c-mcp-toolkit",
+      "commit": "ca14a987fa642c8268f77ff2b1ea78716658b1c8",
+      "author": "ROCTUP and contributors",
+      "license": "GPL-3.0 (see pinned LICENSE)",
+      "transport": "Streamable HTTP upstream / official SDK stdio downstream",
+      "command_template": [
+        "python",
+        "scripts/onec_runtime.py",
+        "serve",
+        "--registry",
+        "PRIVATE_REGISTRY_PATH",
+        "--base",
+        "EXPLICIT_BASE_ALIAS"
+      ],
+      "configuration_adapter": "scripts/onec_runtime.py configure",
+      "distribution": "external pinned checkout and optional original reference pack",
+      "status": "beta",
+      "testing": "13 policy/SDK engineering checks; actual 1C acceptance pending",
+      "lock": "mcp/roctup-lock.json"
     }
   ]
 }

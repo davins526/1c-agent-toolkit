@@ -98,3 +98,12 @@ GPL-3.0-or-later, ревизия `1cca6d040b1ed8a2d70c465ed3b09bacfd0fdb2b`.
 [Untru/1c-mcp](https://github.com/Untru/1c-mcp) — каталог для поиска кандидатов,
 а не запускаемый сервер. BSL LS, Vanessa Automation, OneScript и YAxUnit сохраняют
 самостоятельную ценность; не объявляйте каждую CLI-программу MCP-сервером.
+
+## Живая 1С: ROCTUP (0.2 beta)
+
+Добавлен отдельный закреплённый [ROCTUP runtime](../docs/onec-runtime.md) для
+execute_query/execute_code внутри 1С. Это внешний GPL-компонент с оригинальной
+EPF, двумя готовыми скиллами и отдельным SDK gateway. Старый BSL LS адаптер
+сохранён. Не направляйте legacy JAR-команду на ROCTUP: используйте
+`python scripts/toolkit.py runtime --help` и приватный реестр alias.
+[Задание независимому тестировщику](../docs/qa-handoff-0.2.md).

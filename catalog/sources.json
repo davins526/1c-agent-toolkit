@@ -398,6 +398,25 @@
       "decision": "target-agent",
       "testing_status": "documentation-reviewed-runtime-not-tested",
       "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "roctup-1c-mcp-toolkit",
+      "name": "1C MCP Toolkit",
+      "kind": "mcp",
+      "url": "https://github.com/ROCTUP/1c-mcp-toolkit",
+      "repository": "ROCTUP/1c-mcp-toolkit",
+      "author": "ROCTUP and contributors",
+      "license": "GPL-3.0 (upstream LICENSE)",
+      "commit_sha": "ca14a987fa642c8268f77ff2b1ea78716658b1c8",
+      "reviewed_at": "2026-12-11",
+      "decision": "optional pinned dependency; reuse two existing skills as original licensed references",
+      "purpose": "Native query/BSL execution inside 1C through official EPF and MCP endpoint",
+      "security": "Dedicated endpoint and token per base; gateway denies production query/code; server rights/network isolation mandatory",
+      "testing_status": "policy/SDK checks only; live 1C not run",
+      "license_url": "https://github.com/ROCTUP/1c-mcp-toolkit/blob/ca14a987fa642c8268f77ff2b1ea78716658b1c8/LICENSE",
+      "evidence": [
+        "https://github.com/ROCTUP/1c-mcp-toolkit/blob/ca14a987fa642c8268f77ff2b1ea78716658b1c8/README_FULL.md"
+      ]
     }
   ],
   "sources": [
