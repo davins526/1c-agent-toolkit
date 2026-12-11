@@ -21,8 +21,9 @@ import sys
 import tempfile
 import urllib.request
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0-beta.1"
+VERSION = "0.2.0-beta.1"
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 MAX_FILE = 8 * 1024 * 1024
 
@@ -353,7 +354,8 @@ def apply_files(home, agent, desired, state, args, remove=False):
     if not remove:
         new_state.update(version=VERSION, component=component_lock()["commit"],
                          skills=sorted(set(state.get("skills", [])) | set(args.skill or [])),
-                         profile=args.profile)
+                         profile=args.profile,
+                         roctup_checkout=str(args.roctup_skills.resolve()) if getattr(args, "roctup_skills", None) else state.get("roctup_checkout"))
     else:
         new_state["skills"] = []
     new_manifest = json_bytes(new_state)
@@ -407,6 +409,8 @@ def install(args):
             raise ToolkitError("No previous selected skills recorded; install a profile first")
         args.skill = state["skills"]
         selected = select_skills(args)
+    if args.command == "update" and not getattr(args, "roctup_skills", None) and state.get("roctup_checkout"):
+        args.roctup_skills = Path(state["roctup_checkout"])
     args.skill = [x["id"] for x in selected]
     required_packages = sorted({package for skill in selected for package in skill.get("python_dependencies", [])})
     versions = {}
@@ -448,15 +452,30 @@ def install(args):
                 continue
             relative = entry["path"][len(source) + 1:]
             data = inside(cache, entry["path"]).read_bytes()
+            from patches import apply_patch as apply_upstream_patch
+            data = apply_upstream_patch(entry["path"], data)
             if relative.endswith(".md"):
                 data = adapt_markdown(data, target, relative == "SKILL.md")
+            if relative == "SKILL.md" and (ROOT / "rules/onec-runtime.md").is_file():
+                data += b"\n\n## Optional live 1C verification\nRead [runtime access rules](references/onec-runtime.md) before any live MCP call.\n"
             desired[f"{agent['skills_dir']}/{skill['id']}/{relative}"] = data
+        runtime_rules = ROOT / "rules/onec-runtime.md"
+        if runtime_rules.is_file():
+            desired[f"{agent['skills_dir']}/{skill['id']}/references/onec-runtime.md"] = runtime_rules.read_bytes()
+        checkout = getattr(args, "roctup_skills", None)
+        if checkout:
+            from onec_runtime import skill_resources
+            for resource, payload in skill_resources(checkout).items():
+                desired[f"{agent['skills_dir']}/{skill['id']}/{resource}"] = payload
         license_data = inside(cache, component["license_path"]).read_bytes()
         desired[f"{agent['skills_dir']}/{skill['id']}/UPSTREAM-LICENSE"] = license_data
         desired[f"{agent['skills_dir']}/{skill['id']}/TOOLKIT-PROVENANCE.json"] = json_bytes({
             "repository": component["repository"], "commit": component["commit"],
             "license": component["license"], "source_path": source,
-            "changes": ["portable name/description frontmatter", "absolute installed script paths"]})
+            "changes": ["portable name/description frontmatter", "absolute installed script paths", "versioned corrective patches (see patches/manifest.json)", "optional runtime access instructions"],
+            "patches": [item for entry in component["files"] if entry["path"].startswith(source + "/")
+                        if (item := __import__("patches").patch_provenance(entry["path"])) is not None],
+            "roctup_reference_pack": bool(getattr(args, "roctup_skills", None))})
     if args.team:
         roles, note = role_files(agent, args.home)
         print(note)
@@ -501,6 +520,10 @@ def list_catalog(args):
 
 
 def main(argv=None):
+    runtime_args = list(sys.argv[1:] if argv is None else argv)
+    if runtime_args and runtime_args[0] == "runtime":
+        from onec_runtime import main as runtime_main
+        return runtime_main(runtime_args[1:])
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("command", choices=["detect", "list", "fetch", "install", "update", "uninstall", "verify"])
     p.add_argument("--version", action="version", version=VERSION)
@@ -517,6 +540,7 @@ def main(argv=None):
     p.add_argument("--replace-local", action="store_true", help="Explicitly replace conflicting files, saving backups")
     p.add_argument("--experimental", action="store_true")
     p.add_argument("--team", action="store_true")
+    p.add_argument("--roctup-skills", type=Path, help="Verified pinned ROCTUP checkout; optional GPL reference pack")
     args = p.parse_args(argv)
     try:
         args.home = no_links(args.home.absolute())

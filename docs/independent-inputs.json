@@ -1,0 +1,41 @@
+{
+  "policy": "Original reports unchanged and not republished; hashes refer to supplied bytes",
+  "files": {
+    "report-s4(1).jsonl": {
+      "sha256": "3382099755bf36d3509634c0d955784640c73668320a3661e1dddca5b475bf1e",
+      "bytes": 23219
+    },
+    "pilot-reports(1).jsonl": {
+      "sha256": "340d7eaa99da84c711a3b5d3063c6cdafbd0a22ec356209dd826f2f42281b532",
+      "bytes": 3461
+    },
+    "report-s1(1).jsonl": {
+      "sha256": "a8187b5d0364c1a4224acc6e2d800e706700e1c7d590f14c6321ab115a58f133",
+      "bytes": 38362
+    },
+    "report-s5(1).jsonl": {
+      "sha256": "02a712a430c0c2ac2ed5832765f83aeed8a816214314a534ccb693a0ab2a2d71",
+      "bytes": 14930
+    },
+    "report-s2(1).jsonl": {
+      "sha256": "455fc9f3261dccfa68d993cfeba7e3661b61341c8949d45a55717e530a4b27e6",
+      "bytes": 18021
+    },
+    "report-s6(1).jsonl": {
+      "sha256": "aaca5eb6c3df2a4c6b9a4e7589c4ec71cbea13050b2af03255ec422f7777a380",
+      "bytes": 13975
+    },
+    "consolidated(1).jsonl": {
+      "sha256": "5981d51aa326eb46ca1efa6050e4b57ebc39bd88a647ea937cc2e03d4472405d",
+      "bytes": 135172
+    },
+    "FINAL-REPORT(1).md": {
+      "sha256": "ff373bfa3b48af3b752af7fa5f91e0992c82899e80c828c361bf1577804b0c1e",
+      "bytes": 174171
+    },
+    "report-s3(1).jsonl": {
+      "sha256": "8e73ca038d3128db5108eab477ddb438d20415191eb4bec843c29621c9fc689e",
+      "bytes": 23204
+    }
+  }
+}

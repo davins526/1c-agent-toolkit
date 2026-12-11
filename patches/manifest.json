@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "status": "beta",
+  "upstream": "Nikolay-Shirokov/cc-1c-skills",
+  "license": "MIT",
+  "patches": [
+    {
+      "id": "qa-cf-info",
+      "path": ".agents/skills/cf-info/scripts/cf-info.py",
+      "file": "cf-info.json",
+      "input_sha256": "a42e1e5566b6d6acda31c5fcb08d8fb65552947f75fbff2029b58bbac4084d0d",
+      "output_sha256": "ea2bbd559658f6fef1df322e17dbbb6959b2047eb4af471c1e7ad1cfb36d7ceb",
+      "scenarios": [
+        "error-broken-xml"
+      ],
+      "patch_sha256": "504422ec8930e726fbbf94e656d873b3aeae18c0775c20cf783fed1bf754ce6a"
+    },
+    {
+      "id": "qa-meta-info",
+      "path": ".agents/skills/meta-info/scripts/meta-info.py",
+      "file": "meta-info.json",
+      "input_sha256": "b11e041ae6e1227e1ca3593244a8109ef0f7b2e1098e43b3ecacc44a288e8b86",
+      "output_sha256": "5e13a86e53e18a18b39157777cfb298a1d8998d96e7fb7703f0023e54f3dd1ef",
+      "scenarios": [
+        "error-broken-xml"
+      ],
+      "patch_sha256": "2f8942069ddc5f4f3e7fbb51487aa89fe64700159d91e24e665e2ff2e48b24a4"
+    },
+    {
+      "id": "qa-meta-decompile",
+      "path": ".agents/skills/meta-decompile/scripts/meta-decompile.py",
+      "file": "meta-decompile.json",
+      "input_sha256": "5d395b214e9efda21bde8d3977c0687070cae4001f81a5c200eec1c5b5e5eb9f",
+      "output_sha256": "65ad475a0dba6cce1ba970503b389a5ed910d926e9a06e5e9d50c6fc9ecaad99",
+      "scenarios": [
+        "error-broken-xml"
+      ],
+      "patch_sha256": "eaebbef7dbf7b1d2d47c7d84a078e7df751968e2ae54281cd62ca41c232e6110"
+    },
+    {
+      "id": "qa-cfe-init",
+      "path": ".agents/skills/cfe-init/scripts/cfe-init.py",
+      "file": "cfe-init.json",
+      "input_sha256": "a0d70866f927db7d000772b970dfd0c2a89a594ccad4562b1df813c97f862a77",
+      "output_sha256": "56e8a5c5afe82760d192981baae9d7bb3213e223629561142f4188744bcb77ed",
+      "scenarios": [
+        "error-empty-name"
+      ],
+      "patch_sha256": "241fac6d927c1c9a454c815dcc9e3e5c3b43aa9006fbc4285edb10956bedc3ea"
+    },
+    {
+      "id": "qa-form-add",
+      "path": ".agents/skills/form-add/scripts/form-add.py",
+      "file": "form-add.json",
+      "input_sha256": "f1dd599a61fc228eef62eb32bebd3271836223659d1244532eb358f6cc39b2f7",
+      "output_sha256": "a27fe10bb543d68c69b2b218893248e31a6b3d5f5ed10d2d2504603f64317dc8",
+      "scenarios": [
+        "error-empty-formname"
+      ],
+      "patch_sha256": "2aff90773e22cfa181118877779c9f143e4a5ca38cd2cf40bd184783df318d0d"
+    },
+    {
+      "id": "qa-cfe-validate",
+      "path": ".agents/skills/cfe-validate/scripts/cfe-validate.py",
+      "file": "cfe-validate.json",
+      "input_sha256": "a05d677d2de039aa9762b85a76b1f9f7e5de76d5fdc86abba03aa799f74df3f9",
+      "output_sha256": "2733af0c6af2d741f1cc4342bfcdaf9a27cafa5b533fede2d1b8b704f3ce0875",
+      "scenarios": [
+        "success-valid-ext",
+        "success-valid-detailed"
+      ],
+      "patch_sha256": "e7571fb45a76c15c9b21aed6ea7292195fa251eb9951b8e2dadacdfca6c6b0df"
+    },
+    {
+      "id": "qa-subsystem-edit",
+      "path": ".agents/skills/subsystem-edit/scripts/subsystem-edit.py",
+      "file": "subsystem-edit.json",
+      "input_sha256": "54e3d605d44f270c2adfc6de18409f2811a244816e847c661a1cc77630828257",
+      "output_sha256": "0c1e9b049920a13a8bfcb33daaa99b0658ee291ef793c012bd137c442b514c44",
+      "scenarios": [
+        "error-nonexistent-object"
+      ],
+      "patch_sha256": "c57c714c889f51c761885b86829abff10c4511299cad1c947cef89b8f8715d8a"
+    },
+    {
+      "id": "qa-skd-edit",
+      "path": ".agents/skills/skd-edit/scripts/skd-edit.py",
+      "file": "skd-edit.json",
+      "input_sha256": "e60f1d521cc205eeafd1a7f19dbff716a8b73e0efb98df1d7f707f0a512415c6",
+      "output_sha256": "8405049c81486fd343230bf813191253d29d8608a83b16e77f1e8b22335fd3ef",
+      "scenarios": [
+        "error-broken-value"
+      ],
+      "patch_sha256": "418296b4be416d4fbf69b98455648487a6ea4c53205cd91928ff02aaf703ccb8"
+    }
+  ]
+}

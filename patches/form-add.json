@@ -1,0 +1,17 @@
+{
+  "id": "qa-form-add",
+  "path": ".agents/skills/form-add/scripts/form-add.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "f1dd599a61fc228eef62eb32bebd3271836223659d1244532eb358f6cc39b2f7",
+  "output_sha256": "a27fe10bb543d68c69b2b218893248e31a6b3d5f5ed10d2d2504603f64317dc8",
+  "scenarios": [
+    "error-empty-formname"
+  ],
+  "edits": [
+    {
+      "before": "    form_name = args.FormName\n",
+      "after": "    form_name = args.FormName\n    if not form_name or not form_name.strip() or not re.fullmatch(r\"[^\\W\\d]\\w*\", form_name, re.UNICODE):\n        parser.error(\"-FormName must be a nonempty 1C identifier\")\n"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "qa-cfe-validate",
+  "path": ".agents/skills/cfe-validate/scripts/cfe-validate.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "a05d677d2de039aa9762b85a76b1f9f7e5de76d5fdc86abba03aa799f74df3f9",
+  "output_sha256": "2733af0c6af2d741f1cc4342bfcdaf9a27cafa5b533fede2d1b8b704f3ce0875",
+  "scenarios": [
+    "success-valid-ext",
+    "success-valid-detailed"
+  ],
+  "edits": [
+    {
+      "before": "            ext_def_lang = (def_lang or '').strip()\n",
+      "after": "            ext_def_lang = (def_lang or '').strip()\n            # 1C XML exports encode language references as bare names or Language.<name>.\n            # Normalize only that known type prefix; a different language still fails.\n            src_def_lang = re.sub(r'^Language\\.', '', src_def_lang)\n            ext_def_lang = re.sub(r'^Language\\.', '', ext_def_lang)\n"
+    }
+  ]
+}

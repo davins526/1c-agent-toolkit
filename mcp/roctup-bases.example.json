@@ -1,0 +1,18 @@
+{
+  "bases": {
+    "test": {
+      "url": "http://127.0.0.1:6003/mcp",
+      "environment": "test",
+      "confirmed_test_copy": true,
+      "allow_query": true,
+      "allow_code": true,
+      "token_env": "ONEC_TEST_TOKEN"
+    },
+    "production": {
+      "url": "https://one-c-production.example.org/mcp",
+      "environment": "production",
+      "read_only_identity": true,
+      "token_env": "ONEC_PRODUCTION_TOKEN"
+    }
+  }
+}

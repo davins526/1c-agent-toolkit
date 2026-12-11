@@ -1,0 +1,2 @@
+# Official MCP Python SDK used by the local policy gateway, not the upstream proxy.
+mcp==1.29.0

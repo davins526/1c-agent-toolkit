@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "repository": "ROCTUP/1c-mcp-toolkit",
+  "commit": "ca14a987fa642c8268f77ff2b1ea78716658b1c8",
+  "license": "GPL-3.0 (upstream LICENSE; no -or-later assertion)",
+  "author": "ROCTUP and contributors",
+  "status": "beta",
+  "skill_files": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "skills/calling-1c-rest-api-via-curl/SKILL.md": "64ce5f281391b02ad6c2c7f0c63470d68e0368d4507165113650b1c1b929ce86",
+    "skills/calling-1c-rest-api-via-curl/references/object-description-format.md": "159f6199b29d2eb7c088b993136afb07c22082867dbd93493c3d91627646a1e0",
+    "skills/calling-1c-rest-api-via-curl/references/tools-full-reference.md": "2ade39c1d43486e75803f7108d51e3afd6f453f2c3065ea83a9e268760985d00",
+    "skills/calling-1c-rest-api-via-curl/references/workflow-examples.md": "53166dcae57985abb9bf9767f15a4fb01df372fbce2efc403c6ce530a54ece08",
+    "skills/composing-1c-queries/SKILL.md": "9df80ed9b14036175cd8ff190f3657b24105e2a9750dc948aa0a8903799f48da",
+    "skills/composing-1c-queries/references/functions-and-expressions.md": "c843dc0ac4147258b0f80e8efe77b8e1d71efb810c4327552f886daed192e390",
+    "skills/composing-1c-queries/references/optimization-and-pitfalls.md": "1fbb22b4e284996b37713386aaaf9fc4028830aa2f51be57c1a3aa962d99f63e",
+    "skills/composing-1c-queries/references/query-syntax-reference.md": "b8cdd1823873844760288b2b71386291c8e9890068d6412bf178866da562616b"
+  },
+  "epf": {
+    "path": "build/MCP_Toolkit.epf",
+    "sha256": "03fd32f3d5bd556c98f30ee789f69ebdfbce8327205eb060af94d6752cd2ca18"
+  },
+  "sdk": "mcp==1.29.0",
+  "live_1c_testing": "not-run; independent acceptance pending"
+}

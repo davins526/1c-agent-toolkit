@@ -1,0 +1,17 @@
+{
+  "id": "qa-skd-edit",
+  "path": ".agents/skills/skd-edit/scripts/skd-edit.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "e60f1d521cc205eeafd1a7f19dbff716a8b73e0efb98df1d7f707f0a512415c6",
+  "output_sha256": "8405049c81486fd343230bf813191253d29d8608a83b16e77f1e8b22335fd3ef",
+  "scenarios": [
+    "error-broken-value"
+  ],
+  "edits": [
+    {
+      "before": "    result[\"field\"] = result[\"dataPath\"]\n    return result\n",
+      "after": "    if not result[\"dataPath\"] or not result[\"dataPath\"].strip() or \":\" in result[\"dataPath\"]:\n        print(\"[ERROR] add-field requires a nonempty dataPath before ':'\", file=sys.stderr)\n        sys.exit(1)\n    if \":\" in s and (not result[\"type\"] or result[\"type\"].startswith(\":\") or \"::\" in result[\"type\"]):\n        print(\"[ERROR] Malformed field type shorthand\", file=sys.stderr)\n        sys.exit(1)\n    result[\"field\"] = result[\"dataPath\"]\n    return result\n"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "qa-cf-info",
+  "path": ".agents/skills/cf-info/scripts/cf-info.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "a42e1e5566b6d6acda31c5fcb08d8fb65552947f75fbff2029b58bbac4084d0d",
+  "output_sha256": "ea2bbd559658f6fef1df322e17dbbb6959b2047eb4af471c1e7ad1cfb36d7ceb",
+  "scenarios": [
+    "error-broken-xml"
+  ],
+  "edits": [
+    {
+      "before": "tree = etree.parse(config_path, etree.XMLParser(remove_blank_text=False))",
+      "after": "try:\n    tree = etree.parse(config_path, etree.XMLParser(remove_blank_text=False))\nexcept (etree.XMLSyntaxError, OSError) as exc:\n    print(f\"[ERROR] Cannot read metadata XML: {exc}\", file=sys.stderr)\n    sys.exit(1)"
+    }
+  ]
+}

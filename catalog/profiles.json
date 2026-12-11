@@ -197,5 +197,11 @@
         "xdto-validate"
       ]
     }
+  },
+  "runtime_integration": {
+    "provider": "ROCTUP/1c-mcp-toolkit",
+    "optional": true,
+    "policy": "explicit base alias; production query/code denied; test opt-in only",
+    "configuration": "private registry outside repository; scripts/onec_runtime.py"
   }
 }

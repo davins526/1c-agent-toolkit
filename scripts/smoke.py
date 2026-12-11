@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline integration: real locked skill bytes, temporary agent homes only."""
+import argparse
 import ast
 from contextlib import redirect_stdout
 import io
@@ -20,6 +21,9 @@ def run(args):
 
 
 def main():
+    focused = argparse.ArgumentParser()
+    focused.add_argument("--focused", action="store_true")
+    focused = focused.parse_args().focused
     component = t.component_lock()
     cache = t.ROOT / ".toolkit/sources"
     source = cache / component["id"] / component["commit"]
@@ -30,11 +34,11 @@ def main():
             scripts_checked += 1
     results = []
     with tempfile.TemporaryDirectory(prefix="1c-toolkit-smoke-") as temp:
-        for agent in t.load_agents():
+        for agent in (["hermes"] if focused else t.load_agents()):
             print(f"Checking isolated adapter: {agent}", file=sys.stderr, flush=True)
             home = Path(temp) / agent
             base = ["--agent", agent, "--home", str(home), "--cache", str(cache), "--offline"]
-            profile = "full" if agent == "hermes" else "minimal"
+            profile = "full" if agent == "hermes" and not focused else "minimal"
             run(["install", *base, "--profile", profile, "--team"])
             run(["install", *base, "--profile", profile, "--team"])
             run(["verify", *base])

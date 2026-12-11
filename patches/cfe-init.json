@@ -1,0 +1,21 @@
+{
+  "id": "qa-cfe-init",
+  "path": ".agents/skills/cfe-init/scripts/cfe-init.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "a0d70866f927db7d000772b970dfd0c2a89a594ccad4562b1df813c97f862a77",
+  "output_sha256": "56e8a5c5afe82760d192981baae9d7bb3213e223629561142f4188744bcb77ed",
+  "scenarios": [
+    "error-empty-name"
+  ],
+  "edits": [
+    {
+      "before": "    name = args.Name\n",
+      "after": "    name = args.Name\n    if not name or not name.strip() or not re.fullmatch(r\"[^\\W\\d]\\w*\", name, re.UNICODE):\n        parser.error(\"-Name must be a nonempty 1C identifier (letters/underscore, then letters/digits/underscore)\")\n"
+    },
+    {
+      "before": "r'^Language\\.(.+)$'",
+      "after": "r'^(?:Language\\.)?(.+)$'"
+    }
+  ]
+}

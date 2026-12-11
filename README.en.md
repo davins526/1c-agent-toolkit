@@ -151,3 +151,18 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
 Original Toolkit code is [MIT](LICENSE). Upstream components retain their own
 licenses and attribution; see [NOTICE](NOTICE). This is a community project,
 not an official 1C product.
+
+
+## 0.2.0-beta.1: independent QA fixes and live 1C
+
+Сохранены 50 XML-скиллов и CLI. Исправления применяются из версионированных
+patches после проверки исходных хешей; кеш оригинала не изменяется.
+Интеграция ROCTUP (GPL-3.0, отдельный внешний компонент):
+[настройка](docs/onec-runtime.md), [правила доступа](rules/onec-runtime.md),
+[отчёт для тестировщика](docs/qa-handoff-0.2.md). Статус beta до независимой приёмки.
+
+```bash
+python scripts/toolkit.py update --agent hermes --dry-run
+python scripts/toolkit.py update --agent hermes
+python scripts/toolkit.py runtime --help
+```

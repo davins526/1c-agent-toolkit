@@ -13,3 +13,13 @@ revision, license and modifications in third-party/ and preserve required notice
 1C, 1C:Enterprise and other product names belong to their respective owners.
 This community project is not an official 1C product and is not affiliated with
 the named upstream projects unless explicitly documented otherwise.
+
+cc-1c-skills, Copyright (c) 2025-2026 Nick Shirokov, MIT. The original
+pinned files remain external dependencies. Reviewed corrective text patches are
+listed in patches/manifest.json; installed scripts retain upstream licensing.
+
+ROCTUP/1c-mcp-toolkit, ROCTUP and contributors, GPL-3.0 (upstream LICENSE),
+commit ca14a987fa642c8268f77ff2b1ea78716658b1c8. This optional external component
+and its two skill reference bundles retain their original license. The installer
+copies the upstream license when --roctup-skills is explicitly selected. GPL
+resources are separate from MIT toolkit files; they are not relicensed as MIT.

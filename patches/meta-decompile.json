@@ -1,0 +1,17 @@
+{
+  "id": "qa-meta-decompile",
+  "path": ".agents/skills/meta-decompile/scripts/meta-decompile.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "5d395b214e9efda21bde8d3977c0687070cae4001f81a5c200eec1c5b5e5eb9f",
+  "output_sha256": "65ad475a0dba6cce1ba970503b389a5ed910d926e9a06e5e9d50c6fc9ecaad99",
+  "scenarios": [
+    "error-broken-xml"
+  ],
+  "edits": [
+    {
+      "before": "    doc = etree.parse(object_path)",
+      "after": "    try:\n        doc = etree.parse(object_path)\n    except (etree.XMLSyntaxError, OSError) as exc:\n        print(f\"[ERROR] Cannot read metadata XML: {exc}\", file=sys.stderr)\n        sys.exit(1)"
+    }
+  ]
+}

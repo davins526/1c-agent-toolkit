@@ -1,0 +1,17 @@
+{
+  "id": "qa-subsystem-edit",
+  "path": ".agents/skills/subsystem-edit/scripts/subsystem-edit.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "54e3d605d44f270c2adfc6de18409f2811a244816e847c661a1cc77630828257",
+  "output_sha256": "0c1e9b049920a13a8bfcb33daaa99b0658ee291ef793c012bd137c442b514c44",
+  "scenarios": [
+    "error-nonexistent-object"
+  ],
+  "edits": [
+    {
+      "before": "    def do_add_content(items):\n        nonlocal add_count\n",
+      "after": "    def do_add_content(items):\n        nonlocal add_count\n        # Resolve against the owning configuration before modifying this subsystem.\n        cfg_dir = os.path.dirname(resolved_path)\n        while not os.path.isfile(os.path.join(cfg_dir, \"Configuration.xml\")):\n            parent = os.path.dirname(cfg_dir)\n            if parent == cfg_dir:\n                print(\"[ERROR] Cannot verify content references: owning Configuration.xml not found\", file=sys.stderr)\n                sys.exit(1)\n            cfg_dir = parent\n        try:\n            cfg_root = etree.parse(os.path.join(cfg_dir, \"Configuration.xml\"),\n                                   etree.XMLParser(resolve_entities=False, no_network=True)).getroot()\n        except (etree.XMLSyntaxError, OSError) as exc:\n            print(f\"[ERROR] Cannot read owning Configuration.xml: {exc}\", file=sys.stderr)\n            sys.exit(1)\n        registered = {\n            (etree.QName(node).localname + \".\" + (node.text or \"\").strip()).casefold()\n            for node in cfg_root.xpath(\"//*[local-name()='Configuration']/*[local-name()='ChildObjects']/*\")\n            if isinstance(node.tag, str)\n        }\n        for value in items:\n            reference = normalize_content_ref(value)\n            if reference.casefold() not in registered:\n                print(f\"[ERROR] Object not found in configuration: {reference}\", file=sys.stderr)\n                sys.exit(1)\n"
+    }
+  ]
+}

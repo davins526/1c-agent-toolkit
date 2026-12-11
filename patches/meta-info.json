@@ -1,0 +1,17 @@
+{
+  "id": "qa-meta-info",
+  "path": ".agents/skills/meta-info/scripts/meta-info.py",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "b11e041ae6e1227e1ca3593244a8109ef0f7b2e1098e43b3ecacc44a288e8b86",
+  "output_sha256": "5e13a86e53e18a18b39157777cfb298a1d8998d96e7fb7703f0023e54f3dd1ef",
+  "scenarios": [
+    "error-broken-xml"
+  ],
+  "edits": [
+    {
+      "before": "tree = etree.parse(object_path, parser_xml)",
+      "after": "try:\n    tree = etree.parse(object_path, parser_xml)\nexcept (etree.XMLSyntaxError, OSError) as exc:\n    print(f\"[ERROR] Cannot read metadata XML: {exc}\", file=sys.stderr)\n    sys.exit(1)"
+    }
+  ]
+}
