@@ -1,0 +1,881 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "cc-1c-skills",
+      "repository": "Nikolay-Shirokov/cc-1c-skills",
+      "commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "skills_root": ".agents/skills",
+      "selection_note": "Curated offline skills; unused PowerShell implementations and database/web administration excluded. Python port retained.",
+      "files": [
+        {
+          "path": ".agents/skills/cf-info/SKILL.md",
+          "git_blob_sha": "48de91e25030695aa7cae59f2e2d27a3d0999246",
+          "size": 2313
+        },
+        {
+          "path": ".agents/skills/cf-info/scripts/cf-info.py",
+          "git_blob_sha": "92637d2f7ff95a30b06ac066e166c66d6f043dca",
+          "size": 28605
+        },
+        {
+          "path": ".agents/skills/cf-validate/SKILL.md",
+          "git_blob_sha": "7e1adbe01b414ae1dea5f1b0e082ce5100d15abc",
+          "size": 1555
+        },
+        {
+          "path": ".agents/skills/cf-validate/scripts/cf-validate.py",
+          "git_blob_sha": "ecdd769f81bcdec379522f7a1b803fef562effc4",
+          "size": 33356
+        },
+        {
+          "path": ".agents/skills/cfe-borrow/SKILL.md",
+          "git_blob_sha": "8d362ef325651951f25e2ea33be7cdb0d1cefaee",
+          "size": 14628
+        },
+        {
+          "path": ".agents/skills/cfe-borrow/scripts/cfe-borrow.py",
+          "git_blob_sha": "7da84e61df301af5051aaaa3753cfe7a239c3f78",
+          "size": 363816
+        },
+        {
+          "path": ".agents/skills/cfe-diff/SKILL.md",
+          "git_blob_sha": "3af7f21573c0c20ef28cbc9cc0f3f66abf4a3cee",
+          "size": 2727
+        },
+        {
+          "path": ".agents/skills/cfe-diff/scripts/cfe-diff.py",
+          "git_blob_sha": "4719c9a08dedda212baaf2f7d361435fc48f81e3",
+          "size": 60058
+        },
+        {
+          "path": ".agents/skills/cfe-init/SKILL.md",
+          "git_blob_sha": "843134a8175ac2a079e0c45463287a8c0ee08494",
+          "size": 4056
+        },
+        {
+          "path": ".agents/skills/cfe-init/scripts/cfe-init.py",
+          "git_blob_sha": "09a2b93faa2ad8fe64346a1e61010106342aa91a",
+          "size": 18490
+        },
+        {
+          "path": ".agents/skills/cfe-patch-method/SKILL.md",
+          "git_blob_sha": "ff4b25298ece00a8ec418e93ba973077f08eb909",
+          "size": 12734
+        },
+        {
+          "path": ".agents/skills/cfe-patch-method/scripts/cfe-patch-method.py",
+          "git_blob_sha": "b74d1d763a2b91403abc4b00547cb2414190b641",
+          "size": 70377
+        },
+        {
+          "path": ".agents/skills/cfe-validate/SKILL.md",
+          "git_blob_sha": "fa5aacecbbf1ca5a5410a173ee5a91196ac6b2b1",
+          "size": 2878
+        },
+        {
+          "path": ".agents/skills/cfe-validate/scripts/cfe-validate.py",
+          "git_blob_sha": "3cc21511891a0c6271b8b955d8c827941a4494a6",
+          "size": 176454
+        },
+        {
+          "path": ".agents/skills/epf-bsp-add-command/SKILL.md",
+          "git_blob_sha": "2d7c672920596017e62bde2ebe334096963ad13c",
+          "size": 18485
+        },
+        {
+          "path": ".agents/skills/epf-bsp-init/SKILL.md",
+          "git_blob_sha": "d38519fada767d37fb3daa5f0765cdbee9e40285",
+          "size": 13158
+        },
+        {
+          "path": ".agents/skills/epf-init/SKILL.md",
+          "git_blob_sha": "2cbe4fe9e56dda9de08091d63d5d459923f42dd4",
+          "size": 2617
+        },
+        {
+          "path": ".agents/skills/epf-init/scripts/init.py",
+          "git_blob_sha": "0ac5aea2a66557f286e5f72d791d281baf39579e",
+          "size": 9506
+        },
+        {
+          "path": ".agents/skills/epf-validate/SKILL.md",
+          "git_blob_sha": "6744bf1ac0a1b17d410ce58f9b33353d9cd1d9a1",
+          "size": 1933
+        },
+        {
+          "path": ".agents/skills/epf-validate/scripts/epf-validate.py",
+          "git_blob_sha": "6d21cd2bb34c078ca959951f7ab45bbab5e14fc3",
+          "size": 38580
+        },
+        {
+          "path": ".agents/skills/erf-init/SKILL.md",
+          "git_blob_sha": "85d1174a443d4fe6e508449a94ca87a8a136fe42",
+          "size": 2717
+        },
+        {
+          "path": ".agents/skills/erf-init/scripts/init.py",
+          "git_blob_sha": "f09c91b4b4e705676514ba4441b9e80ce22f4b6b",
+          "size": 12232
+        },
+        {
+          "path": ".agents/skills/erf-validate/SKILL.md",
+          "git_blob_sha": "db5a89ec43e335f753a1d3be6f6efffd30169fae",
+          "size": 2017
+        },
+        {
+          "path": ".agents/skills/form-add/SKILL.md",
+          "git_blob_sha": "40ee22c90c06d6043d54b0030989049f8dc87fec",
+          "size": 5619
+        },
+        {
+          "path": ".agents/skills/form-add/scripts/form-add.py",
+          "git_blob_sha": "ee974e332aac1b4d706b2ca8e849c1b50e89522b",
+          "size": 60342
+        },
+        {
+          "path": ".agents/skills/form-compile/SKILL.md",
+          "git_blob_sha": "07268bcba32bb63b1b239ed93d9f5005fccc518f",
+          "size": 28094
+        },
+        {
+          "path": ".agents/skills/form-compile/presets/README.md",
+          "git_blob_sha": "a9fe739581713ede38abfee60c342dc93bf418ac",
+          "size": 8883
+        },
+        {
+          "path": ".agents/skills/form-compile/presets/erp-standard.json",
+          "git_blob_sha": "c7ad65ba878fd803ab1bd34e673dfccc1adf7b2a",
+          "size": 8171
+        },
+        {
+          "path": ".agents/skills/form-compile/references/appearance.md",
+          "git_blob_sha": "302eba782b8f9188dcbb4a7ba631cc6ce9b3f3af",
+          "size": 9375
+        },
+        {
+          "path": ".agents/skills/form-compile/references/attributes-advanced.md",
+          "git_blob_sha": "687eed9f8df342053b09b56096f8497887e97de5",
+          "size": 3551
+        },
+        {
+          "path": ".agents/skills/form-compile/references/buttons-commands.md",
+          "git_blob_sha": "2bd72c6707b384a744155d873f54b076fd9a5dc3",
+          "size": 7355
+        },
+        {
+          "path": ".agents/skills/form-compile/references/charts.md",
+          "git_blob_sha": "0a422022535a0201fe063958df7293bddf7da2f8",
+          "size": 10887
+        },
+        {
+          "path": ".agents/skills/form-compile/references/choice-params.md",
+          "git_blob_sha": "5d5c5c8def6deb46de996b81164cd5d3a0745416",
+          "size": 4243
+        },
+        {
+          "path": ".agents/skills/form-compile/references/command-interface.md",
+          "git_blob_sha": "a318ab325142dd608c266a870102a2f20a860a3c",
+          "size": 4684
+        },
+        {
+          "path": ".agents/skills/form-compile/references/dynamic-list.md",
+          "git_blob_sha": "0e68cbadfe9d9efd66d0c76de713c20c4988b289",
+          "size": 8729
+        },
+        {
+          "path": ".agents/skills/form-compile/references/events.md",
+          "git_blob_sha": "8b81106e52485a06e5b9a2f2b4223d4b0329d7c1",
+          "size": 36742
+        },
+        {
+          "path": ".agents/skills/form-compile/references/form-properties.md",
+          "git_blob_sha": "26158411f86ff2fd25dc16da68cc5069034ebe2a",
+          "size": 3770
+        },
+        {
+          "path": ".agents/skills/form-compile/references/groups-pages.md",
+          "git_blob_sha": "9facd85e0c794dcc3cb8599ccd0f22bbc06e5ad1",
+          "size": 5217
+        },
+        {
+          "path": ".agents/skills/form-compile/references/input-fields.md",
+          "git_blob_sha": "359d2755dd08263ca939c26144c46c6274f17e14",
+          "size": 7970
+        },
+        {
+          "path": ".agents/skills/form-compile/references/layout-advanced.md",
+          "git_blob_sha": "3869a03b56787dc210eb4a8d680ef96ca5817e8e",
+          "size": 2537
+        },
+        {
+          "path": ".agents/skills/form-compile/references/layout-patterns.md",
+          "git_blob_sha": "a78d00754ccd108fea44478913dd0bdf42f65d96",
+          "size": 13993
+        },
+        {
+          "path": ".agents/skills/form-compile/references/pictures.md",
+          "git_blob_sha": "08b27671b953c6b4a19205e3563732741ccd03a6",
+          "size": 2923
+        },
+        {
+          "path": ".agents/skills/form-compile/references/report-form.md",
+          "git_blob_sha": "942fab64894353420487fb082908f3a1925d31d0",
+          "size": 3936
+        },
+        {
+          "path": ".agents/skills/form-compile/references/roles-access.md",
+          "git_blob_sha": "4994eb55b9423ef8c3396832d3be948d1e4dc5f0",
+          "size": 3051
+        },
+        {
+          "path": ".agents/skills/form-compile/references/special-fields.md",
+          "git_blob_sha": "fb4db760976ea8ee3bef5cb7311f4cd89812050d",
+          "size": 2294
+        },
+        {
+          "path": ".agents/skills/form-compile/references/spreadsheet.md",
+          "git_blob_sha": "58df95f80ec58dface2dabde198f95c991c48a29",
+          "size": 1978
+        },
+        {
+          "path": ".agents/skills/form-compile/references/table-advanced.md",
+          "git_blob_sha": "0e2c9b8b445587592616afc0b1accbf57e159f2e",
+          "size": 8471
+        },
+        {
+          "path": ".agents/skills/form-compile/references/tooltips-text.md",
+          "git_blob_sha": "287d1dbdd8daa5b3088a284aabd9d10dddcbb0ac",
+          "size": 3002
+        },
+        {
+          "path": ".agents/skills/form-compile/references/type-system-advanced.md",
+          "git_blob_sha": "9545c148b19f9902adffae8eeba02b2ff33dae85",
+          "size": 5498
+        },
+        {
+          "path": ".agents/skills/form-compile/scripts/form-compile.py",
+          "git_blob_sha": "3a3ca140cd747d79bca2f6caad0dde5b921d24c6",
+          "size": 591564
+        },
+        {
+          "path": ".agents/skills/form-decompile/SKILL.md",
+          "git_blob_sha": "f19c7f80df946d4308372bf412cfc8144b8b30b5",
+          "size": 3285
+        },
+        {
+          "path": ".agents/skills/form-decompile/scripts/form-decompile.py",
+          "git_blob_sha": "474504b648e2560582274065321e4cf39d281b06",
+          "size": 156001
+        },
+        {
+          "path": ".agents/skills/form-edit/SKILL.md",
+          "git_blob_sha": "ac55f71ef0a555cbaf7dea496c79b68c621f4927",
+          "size": 21361
+        },
+        {
+          "path": ".agents/skills/form-edit/references/appearance.md",
+          "git_blob_sha": "302eba782b8f9188dcbb4a7ba631cc6ce9b3f3af",
+          "size": 9375
+        },
+        {
+          "path": ".agents/skills/form-edit/references/attributes-advanced.md",
+          "git_blob_sha": "687eed9f8df342053b09b56096f8497887e97de5",
+          "size": 3551
+        },
+        {
+          "path": ".agents/skills/form-edit/references/buttons-commands.md",
+          "git_blob_sha": "2bd72c6707b384a744155d873f54b076fd9a5dc3",
+          "size": 7355
+        },
+        {
+          "path": ".agents/skills/form-edit/references/charts.md",
+          "git_blob_sha": "0a422022535a0201fe063958df7293bddf7da2f8",
+          "size": 10887
+        },
+        {
+          "path": ".agents/skills/form-edit/references/choice-params.md",
+          "git_blob_sha": "5d5c5c8def6deb46de996b81164cd5d3a0745416",
+          "size": 4243
+        },
+        {
+          "path": ".agents/skills/form-edit/references/command-interface.md",
+          "git_blob_sha": "a318ab325142dd608c266a870102a2f20a860a3c",
+          "size": 4684
+        },
+        {
+          "path": ".agents/skills/form-edit/references/dynamic-list.md",
+          "git_blob_sha": "0e68cbadfe9d9efd66d0c76de713c20c4988b289",
+          "size": 8729
+        },
+        {
+          "path": ".agents/skills/form-edit/references/events.md",
+          "git_blob_sha": "8b81106e52485a06e5b9a2f2b4223d4b0329d7c1",
+          "size": 36742
+        },
+        {
+          "path": ".agents/skills/form-edit/references/form-properties.md",
+          "git_blob_sha": "26158411f86ff2fd25dc16da68cc5069034ebe2a",
+          "size": 3770
+        },
+        {
+          "path": ".agents/skills/form-edit/references/groups-pages.md",
+          "git_blob_sha": "9facd85e0c794dcc3cb8599ccd0f22bbc06e5ad1",
+          "size": 5217
+        },
+        {
+          "path": ".agents/skills/form-edit/references/input-fields.md",
+          "git_blob_sha": "359d2755dd08263ca939c26144c46c6274f17e14",
+          "size": 7970
+        },
+        {
+          "path": ".agents/skills/form-edit/references/layout-advanced.md",
+          "git_blob_sha": "3869a03b56787dc210eb4a8d680ef96ca5817e8e",
+          "size": 2537
+        },
+        {
+          "path": ".agents/skills/form-edit/references/layout-patterns.md",
+          "git_blob_sha": "a78d00754ccd108fea44478913dd0bdf42f65d96",
+          "size": 13993
+        },
+        {
+          "path": ".agents/skills/form-edit/references/pictures.md",
+          "git_blob_sha": "08b27671b953c6b4a19205e3563732741ccd03a6",
+          "size": 2923
+        },
+        {
+          "path": ".agents/skills/form-edit/references/report-form.md",
+          "git_blob_sha": "942fab64894353420487fb082908f3a1925d31d0",
+          "size": 3936
+        },
+        {
+          "path": ".agents/skills/form-edit/references/roles-access.md",
+          "git_blob_sha": "4994eb55b9423ef8c3396832d3be948d1e4dc5f0",
+          "size": 3051
+        },
+        {
+          "path": ".agents/skills/form-edit/references/special-fields.md",
+          "git_blob_sha": "fb4db760976ea8ee3bef5cb7311f4cd89812050d",
+          "size": 2294
+        },
+        {
+          "path": ".agents/skills/form-edit/references/spreadsheet.md",
+          "git_blob_sha": "58df95f80ec58dface2dabde198f95c991c48a29",
+          "size": 1978
+        },
+        {
+          "path": ".agents/skills/form-edit/references/table-advanced.md",
+          "git_blob_sha": "0e2c9b8b445587592616afc0b1accbf57e159f2e",
+          "size": 8471
+        },
+        {
+          "path": ".agents/skills/form-edit/references/tooltips-text.md",
+          "git_blob_sha": "287d1dbdd8daa5b3088a284aabd9d10dddcbb0ac",
+          "size": 3002
+        },
+        {
+          "path": ".agents/skills/form-edit/references/type-system-advanced.md",
+          "git_blob_sha": "9545c148b19f9902adffae8eeba02b2ff33dae85",
+          "size": 5498
+        },
+        {
+          "path": ".agents/skills/form-edit/scripts/form-edit.py",
+          "git_blob_sha": "f28de7f2f397a1657aed4483dd8569dd75c97e18",
+          "size": 655047
+        },
+        {
+          "path": ".agents/skills/form-info/SKILL.md",
+          "git_blob_sha": "d0ab273ca60958ac025feab46ca2054eec475436",
+          "size": 2203
+        },
+        {
+          "path": ".agents/skills/form-info/scripts/form-info.py",
+          "git_blob_sha": "b98e1aa7e07f2f665c5ca73e797088df240c64a0",
+          "size": 41617
+        },
+        {
+          "path": ".agents/skills/form-validate/SKILL.md",
+          "git_blob_sha": "6087ca7d91c316296b688747b59b97a9d2e74cba",
+          "size": 1239
+        },
+        {
+          "path": ".agents/skills/form-validate/scripts/form-validate.py",
+          "git_blob_sha": "9eb5cfdb35c6a91419dc6dbdc6cbcd6d7ed43519",
+          "size": 185948
+        },
+        {
+          "path": ".agents/skills/help-add/SKILL.md",
+          "git_blob_sha": "7473df2a4ed311e5e2df51598891fa2a6d10da3a",
+          "size": 2313
+        },
+        {
+          "path": ".agents/skills/help-add/scripts/add-help.py",
+          "git_blob_sha": "dd8bee9a2d3fc19fb9d033892060ffbe6caea528",
+          "size": 23060
+        },
+        {
+          "path": ".agents/skills/interface-edit/SKILL.md",
+          "git_blob_sha": "1f242081ef384db8fa08c6a2b1eefaf452f9e2c3",
+          "size": 2979
+        },
+        {
+          "path": ".agents/skills/interface-edit/scripts/interface-edit.py",
+          "git_blob_sha": "0b1317aed75df940b25dcbf0ef1dbcefe172672b",
+          "size": 40027
+        },
+        {
+          "path": ".agents/skills/interface-validate/SKILL.md",
+          "git_blob_sha": "44ef95ac8c5f3564d455207f6218cdd68fcc8b90",
+          "size": 1583
+        },
+        {
+          "path": ".agents/skills/interface-validate/scripts/interface-validate.py",
+          "git_blob_sha": "208cc46453946f7ae071f53e1440b39b62353002",
+          "size": 25204
+        },
+        {
+          "path": ".agents/skills/meta-compile/SKILL.md",
+          "git_blob_sha": "ad8125bfb074b080bf2a4505a417dc38eabb877e",
+          "size": 7768
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/attributes.md",
+          "git_blob_sha": "5e19fb3aa13c5693e9837bc21755d449150d14c7",
+          "size": 8736
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/blocks.md",
+          "git_blob_sha": "bfcb74b27c077630291f846552cec644f23a8e4b",
+          "size": 6935
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/catalog.md",
+          "git_blob_sha": "7504cbf9b3c2c2d419f9736cd6d68f147ad24dca",
+          "size": 4350
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/charts.md",
+          "git_blob_sha": "243942ceb2262606fc57452b76e43436bd356dec",
+          "size": 6610
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/code.md",
+          "git_blob_sha": "db35ac9b4cabe56c1a8a1ce69e50f3ba2eecee4a",
+          "size": 3130
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/document.md",
+          "git_blob_sha": "9797ecdb2cef81c03519ad1e28db41fd8aebb688",
+          "size": 4605
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/exchangeplan.md",
+          "git_blob_sha": "228eaa452c6e11c093d47bad845d776e71852f4f",
+          "size": 2544
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/external-data-source.md",
+          "git_blob_sha": "94537110dd02b2ecdacfe97114ee0c2e484b7a23",
+          "size": 9021
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/other-types.md",
+          "git_blob_sha": "e9fa36fed3d535ddef93662bead9843a0ad40e70",
+          "size": 6212
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/process.md",
+          "git_blob_sha": "c6a6138770af8ac4557dd4133361462f7b9aff13",
+          "size": 3020
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/registers.md",
+          "git_blob_sha": "1dabf6a40bfcd63b7a9314852ee66a8a93f4b1e1",
+          "size": 4508
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/report-dataprocessor.md",
+          "git_blob_sha": "5fc79652b233380c82deb1de1704d39b39801f4a",
+          "size": 2998
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/simple.md",
+          "git_blob_sha": "eb881b1e27bd22e483d6f2add3652f9025aac848",
+          "size": 1611
+        },
+        {
+          "path": ".agents/skills/meta-compile/reference/web.md",
+          "git_blob_sha": "74c8f877ad06fe84bbd242afe11df3d2ad13292a",
+          "size": 4210
+        },
+        {
+          "path": ".agents/skills/meta-compile/scripts/meta-compile.py",
+          "git_blob_sha": "96f8b33d6398034abe39f4aba52f777a5291fd94",
+          "size": 361194
+        },
+        {
+          "path": ".agents/skills/meta-decompile/SKILL.md",
+          "git_blob_sha": "88306e8984c6106be3f26a3e7eec26563bbd0615",
+          "size": 4810
+        },
+        {
+          "path": ".agents/skills/meta-decompile/scripts/meta-decompile.py",
+          "git_blob_sha": "0e24903b7672a0731ce1b5e7f7ab01b615f2528a",
+          "size": 114387
+        },
+        {
+          "path": ".agents/skills/meta-edit/SKILL.md",
+          "git_blob_sha": "8d87cfd94c644a9937b9b0c7b57ed96dd8a564b5",
+          "size": 5879
+        },
+        {
+          "path": ".agents/skills/meta-edit/reference/attributes.md",
+          "git_blob_sha": "e8b8e09336d74c1184ffb52158e9b8c456ab7661",
+          "size": 5291
+        },
+        {
+          "path": ".agents/skills/meta-edit/reference/external-data-source.md",
+          "git_blob_sha": "d44661176547cc6fe45cf5b8a992813d32180fdc",
+          "size": 2753
+        },
+        {
+          "path": ".agents/skills/meta-edit/reference/json-dsl.md",
+          "git_blob_sha": "17089bccd5ae21ebcf1f7e0762ccad2e372913a1",
+          "size": 5199
+        },
+        {
+          "path": ".agents/skills/meta-edit/reference/other-children.md",
+          "git_blob_sha": "2d7fc0cfd8bbc0cb4637227c29a044a5d6540694",
+          "size": 999
+        },
+        {
+          "path": ".agents/skills/meta-edit/reference/predefined.md",
+          "git_blob_sha": "fbb2f93449663f474015df92117e1777a9d2897a",
+          "size": 1109
+        },
+        {
+          "path": ".agents/skills/meta-edit/reference/properties.md",
+          "git_blob_sha": "5e7cc55c11c99034c96c0d5155ea386fc7a6719e",
+          "size": 4232
+        },
+        {
+          "path": ".agents/skills/meta-edit/reference/tabular-sections.md",
+          "git_blob_sha": "952bbb835e204b63c1c3f8c1faea5623ef727086",
+          "size": 2478
+        },
+        {
+          "path": ".agents/skills/meta-edit/scripts/meta-edit.py",
+          "git_blob_sha": "4d36575c8729d80cba51efebcf26e26352c17671",
+          "size": 220471
+        },
+        {
+          "path": ".agents/skills/meta-info/SKILL.md",
+          "git_blob_sha": "b823aefbd37f9010719ac96d8d93fb0b8ef9b0a2",
+          "size": 5378
+        },
+        {
+          "path": ".agents/skills/meta-info/scripts/meta-info.py",
+          "git_blob_sha": "9e138a40cb5d5e9c948bbb9a356ba41e367e26d4",
+          "size": 90110
+        },
+        {
+          "path": ".agents/skills/meta-validate/SKILL.md",
+          "git_blob_sha": "f1240569afa39182eeb2fec39e57f795cf655562",
+          "size": 1606
+        },
+        {
+          "path": ".agents/skills/meta-validate/scripts/meta-validate.py",
+          "git_blob_sha": "91001e791834ed04f0b566556da220ab26891a49",
+          "size": 139676
+        },
+        {
+          "path": ".agents/skills/mxl-compile/SKILL.md",
+          "git_blob_sha": "c5e9862806ec4ff51adf9144f5773131f82dfa64",
+          "size": 13203
+        },
+        {
+          "path": ".agents/skills/mxl-compile/reference/drawings.md",
+          "git_blob_sha": "2d035c07f7ee47a4ece024e0934e41691c7d253b",
+          "size": 5178
+        },
+        {
+          "path": ".agents/skills/mxl-compile/reference/groups.md",
+          "git_blob_sha": "dfe48f8f50c19c3872facefc523c7fdd59acdffc",
+          "size": 1377
+        },
+        {
+          "path": ".agents/skills/mxl-compile/reference/input-cells.md",
+          "git_blob_sha": "3414219137c42227eb8799f18ce8eed7283ddf58",
+          "size": 3265
+        },
+        {
+          "path": ".agents/skills/mxl-compile/reference/layout.md",
+          "git_blob_sha": "dc6a79a8b6a7b1a9ffff38c43b96ef792cdf823f",
+          "size": 4957
+        },
+        {
+          "path": ".agents/skills/mxl-compile/reference/notes.md",
+          "git_blob_sha": "b5c292429142ce3113ebc86270edcf48394f5d44",
+          "size": 1977
+        },
+        {
+          "path": ".agents/skills/mxl-compile/reference/print.md",
+          "git_blob_sha": "95fb48a150b82e6787d2e908a2e8306a88bfbde3",
+          "size": 3313
+        },
+        {
+          "path": ".agents/skills/mxl-compile/reference/style-properties.md",
+          "git_blob_sha": "96918d9a9d1ba22ec1d579b5ed022295fd574399",
+          "size": 4977
+        },
+        {
+          "path": ".agents/skills/mxl-compile/scripts/mxl-compile.py",
+          "git_blob_sha": "d10fb6c504fcff2523ed620fa1b3754ad38533b0",
+          "size": 148192
+        },
+        {
+          "path": ".agents/skills/mxl-decompile/SKILL.md",
+          "git_blob_sha": "0c0e35704dce01ecf4b77513edccce7afa116655",
+          "size": 4371
+        },
+        {
+          "path": ".agents/skills/mxl-decompile/scripts/mxl-decompile.py",
+          "git_blob_sha": "388ab3db6776bbeb325f9735b7023835546632a4",
+          "size": 84533
+        },
+        {
+          "path": ".agents/skills/mxl-info/SKILL.md",
+          "git_blob_sha": "886e007e77ced1068f1df49c9a5eb10dfca0ce7f",
+          "size": 7280
+        },
+        {
+          "path": ".agents/skills/mxl-info/scripts/mxl-info.py",
+          "git_blob_sha": "d63861c96ec082661eefabcd4e8e61c77c1ab9f1",
+          "size": 23581
+        },
+        {
+          "path": ".agents/skills/mxl-validate/SKILL.md",
+          "git_blob_sha": "9c9f674e8468f4843b9046e2ece11dedd737945e",
+          "size": 1604
+        },
+        {
+          "path": ".agents/skills/mxl-validate/scripts/mxl-validate.py",
+          "git_blob_sha": "005a7fbf11138cc94a54ec4e425178839dbf3ef5",
+          "size": 34661
+        },
+        {
+          "path": ".agents/skills/role-compile/SKILL.md",
+          "git_blob_sha": "f622618b1ebec89657bb36b50d8d8b01f36265cb",
+          "size": 6939
+        },
+        {
+          "path": ".agents/skills/role-compile/dsl-reference.md",
+          "git_blob_sha": "18458a0c4720538d20557c6b485db4c4aa57a8f0",
+          "size": 11522
+        },
+        {
+          "path": ".agents/skills/role-compile/scripts/role-compile.py",
+          "git_blob_sha": "769e2ce1d3b391a8f5b9bb61bdac32b15ae598b4",
+          "size": 105045
+        },
+        {
+          "path": ".agents/skills/role-edit/SKILL.md",
+          "git_blob_sha": "2a0c5678d35be3ea70953c021fd793761617bde7",
+          "size": 7836
+        },
+        {
+          "path": ".agents/skills/role-edit/scripts/role-edit.py",
+          "git_blob_sha": "713eee8735ae7afe52f2e1fe06d682adc0775091",
+          "size": 120229
+        },
+        {
+          "path": ".agents/skills/role-info/SKILL.md",
+          "git_blob_sha": "3115457fd2708cf1ffd6db8eb50c574b329eb3c8",
+          "size": 2129
+        },
+        {
+          "path": ".agents/skills/role-info/scripts/role-info.py",
+          "git_blob_sha": "873ea35ffef534d3623bf91a4be14379d5743c6d",
+          "size": 12570
+        },
+        {
+          "path": ".agents/skills/role-validate/SKILL.md",
+          "git_blob_sha": "f6efb641e8c7ea4454e2712171f3c37aa505e7ab",
+          "size": 2763
+        },
+        {
+          "path": ".agents/skills/role-validate/scripts/role-validate.py",
+          "git_blob_sha": "380468f66a3ea262bc92d323071f6376a1cb2f2b",
+          "size": 38840
+        },
+        {
+          "path": ".agents/skills/skd-compile/SKILL.md",
+          "git_blob_sha": "cac04e048a4ec95488224b3544b51107118430e2",
+          "size": 25009
+        },
+        {
+          "path": ".agents/skills/skd-compile/examples/skd-styles.json",
+          "git_blob_sha": "0ec0468880b5134a744471dc8832864be1b81b5e",
+          "size": 628
+        },
+        {
+          "path": ".agents/skills/skd-compile/scripts/skd-compile.py",
+          "git_blob_sha": "a36451dc0b1bcc0707bc94351b15213f5a83e72d",
+          "size": 200843
+        },
+        {
+          "path": ".agents/skills/skd-decompile/SKILL.md",
+          "git_blob_sha": "5ff9d12e4f973ea37759e241f6ee3ddb4fb8c00d",
+          "size": 4733
+        },
+        {
+          "path": ".agents/skills/skd-decompile/scripts/skd-decompile.py",
+          "git_blob_sha": "c1528ce1a556f86e2a92a15932478bf9a8bb07e5",
+          "size": 140572
+        },
+        {
+          "path": ".agents/skills/skd-edit/SKILL.md",
+          "git_blob_sha": "eefbbbab39d26c276778c48cc253a0d391a20944",
+          "size": 24329
+        },
+        {
+          "path": ".agents/skills/skd-edit/scripts/skd-edit.py",
+          "git_blob_sha": "3630ce1acff61b72c07839b255edcafa89e4a7d9",
+          "size": 181839
+        },
+        {
+          "path": ".agents/skills/skd-info/SKILL.md",
+          "git_blob_sha": "8638b7b4cdcf5c53ac4d680265e78ee1f827b358",
+          "size": 5313
+        },
+        {
+          "path": ".agents/skills/skd-info/scripts/skd-info.py",
+          "git_blob_sha": "41eca9d8a71a3392f55245be03e85c6ef881b39e",
+          "size": 81650
+        },
+        {
+          "path": ".agents/skills/skd-validate/SKILL.md",
+          "git_blob_sha": "510e67709e5345d163c1de5113d641fe921a8d26",
+          "size": 3325
+        },
+        {
+          "path": ".agents/skills/skd-validate/scripts/skd-validate.py",
+          "git_blob_sha": "75217922e78689cd394560922dbc020a1328b0ca",
+          "size": 59921
+        },
+        {
+          "path": ".agents/skills/subsystem-compile/SKILL.md",
+          "git_blob_sha": "4fde978a2991f992e9ab2555e2d3cf50a7b59953",
+          "size": 2371
+        },
+        {
+          "path": ".agents/skills/subsystem-compile/scripts/subsystem-compile.py",
+          "git_blob_sha": "afceffc0328df90889265a35816fc0d30761b08c",
+          "size": 44998
+        },
+        {
+          "path": ".agents/skills/subsystem-edit/SKILL.md",
+          "git_blob_sha": "a9bf1b7d64369ad0f3ef666de07963ecc47678de",
+          "size": 2877
+        },
+        {
+          "path": ".agents/skills/subsystem-edit/scripts/subsystem-edit.py",
+          "git_blob_sha": "82352433a7aa1476bf004a6115805e99a686bd4a",
+          "size": 46555
+        },
+        {
+          "path": ".agents/skills/subsystem-info/SKILL.md",
+          "git_blob_sha": "d8fd3f9e498166ba5816dd56c2e8572dcfa5b097",
+          "size": 3163
+        },
+        {
+          "path": ".agents/skills/subsystem-info/scripts/subsystem-info.py",
+          "git_blob_sha": "d0180530a750f9932f3dc210a2fa9309befad6cd",
+          "size": 25309
+        },
+        {
+          "path": ".agents/skills/subsystem-validate/SKILL.md",
+          "git_blob_sha": "1e1d004a678fdec4e665af624ff23f4b59810300",
+          "size": 1497
+        },
+        {
+          "path": ".agents/skills/subsystem-validate/scripts/subsystem-validate.py",
+          "git_blob_sha": "7a53ef9d4aacf94440b1e27b2318193a79e5c019",
+          "size": 24891
+        },
+        {
+          "path": ".agents/skills/template-add/SKILL.md",
+          "git_blob_sha": "cd83c3a2bd4e22bb8418b84f169d2042c473bd93",
+          "size": 6114
+        },
+        {
+          "path": ".agents/skills/template-add/scripts/add-template.py",
+          "git_blob_sha": "1eb93c2232cb28d5929991367d5cfdd1fee5737f",
+          "size": 44691
+        },
+        {
+          "path": ".agents/skills/xdto-compile/SKILL.md",
+          "git_blob_sha": "b34f2f01be2c9d253e32fc96367e0df2d6ba4df6",
+          "size": 7210
+        },
+        {
+          "path": ".agents/skills/xdto-compile/scripts/xdto-compile.py",
+          "git_blob_sha": "3182b3f2371b5d6e7f7c4e428559211905ac07c0",
+          "size": 61969
+        },
+        {
+          "path": ".agents/skills/xdto-compile/xsd-reference.md",
+          "git_blob_sha": "daa577b01a1e82d3881cfa2081a95ea09539c9d1",
+          "size": 5884
+        },
+        {
+          "path": ".agents/skills/xdto-decompile/SKILL.md",
+          "git_blob_sha": "661ce94775d9fe80be5ab0cd957d634af2e5f57a",
+          "size": 3957
+        },
+        {
+          "path": ".agents/skills/xdto-decompile/scripts/xdto-decompile.py",
+          "git_blob_sha": "c1459d7d58ac0dc0d9ecf52f8d327338d886281a",
+          "size": 23085
+        },
+        {
+          "path": ".agents/skills/xdto-edit/SKILL.md",
+          "git_blob_sha": "33bf5fc70ac1a86283e1da35a3c9b1581a1f3af1",
+          "size": 6318
+        },
+        {
+          "path": ".agents/skills/xdto-edit/scripts/xdto-edit.py",
+          "git_blob_sha": "cd2da3e3fc52bd4ac441bc635f2128e8e8042607",
+          "size": 32911
+        },
+        {
+          "path": ".agents/skills/xdto-info/SKILL.md",
+          "git_blob_sha": "73c904441ba6739c294f3a10b627e78420ac3444",
+          "size": 5562
+        },
+        {
+          "path": ".agents/skills/xdto-info/scripts/xdto-info.py",
+          "git_blob_sha": "1a5eabcb77566d1d0f36451a80687fd8cbbd045a",
+          "size": 30261
+        },
+        {
+          "path": ".agents/skills/xdto-validate/SKILL.md",
+          "git_blob_sha": "b3d59df9cd3200a2feba330738b459cb33cb1431",
+          "size": 2617
+        },
+        {
+          "path": ".agents/skills/xdto-validate/scripts/xdto-validate.py",
+          "git_blob_sha": "b69951deaa673864f11696ab673f87ba1da37acb",
+          "size": 29642
+        },
+        {
+          "path": "LICENSE",
+          "git_blob_sha": "24af5d172fbb17f629ff5f4ac3a9afaae246b3f8",
+          "size": 1096
+        }
+      ]
+    }
+  ]
+}

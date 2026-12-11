@@ -1,0 +1,2 @@
+# Runtime for the selected upstream Python XML skills; not auto-installed.
+lxml==6.2.1

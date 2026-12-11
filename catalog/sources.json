@@ -1,0 +1,477 @@
+{
+  "schema_version": "1.0",
+  "reviewed_at": "2026-12-11",
+  "method": "Primary READMEs/license files plus official documentation. Repository commit pins are observations of reviewed refs, not stable-release guarantees.",
+  "runtime_tested": false,
+  "components": [
+    {
+      "id": "ai-rules-1c",
+      "name": "ai_rules_1c",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/comol/ai_rules_1c",
+      "repository": "comol/ai_rules_1c",
+      "author": "comol and contributors",
+      "license": "LicenseRef-Informal-Permission",
+      "license_note": "README содержит неформальное разрешение; стандартная лицензия не найдена. Не переопределять как MIT.",
+      "license_url": "https://github.com/comol/ai_rules_1c/blob/8058b6086896e09b5e13c0412b6f5c124070a85b/README.md",
+      "commit_sha": "8058b6086896e09b5e13c0412b6f5c124070a85b",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/comol/ai_rules_1c/blob/8058b6086896e09b5e13c0412b6f5c124070a85b/README.md"
+      ],
+      "purpose": "Правила, skills и роли для разработки 1С",
+      "platforms": "portable-text",
+      "dependencies": [
+        "Соответствующий AI host",
+        "MCP по выбранному сценарию"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Существующие правила разработки и аналитики; альтернатива собственной разработке аналогичных skills.",
+      "alternatives": "cc-1c-skills",
+      "security": "Инструкции требуют аудита на prompt injection, зависимости и изменение настроек.",
+      "redistribution": "link-only; no vendoring",
+      "decision": "link-only",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "onec-mcp-directory",
+      "name": "1c-mcp",
+      "kind": "directory",
+      "url": "https://github.com/Untru/1c-mcp",
+      "repository": "Untru/1c-mcp",
+      "author": "Untru and contributors",
+      "license": "CC0-1.0",
+      "license_note": "Лицензия CC0 указана в конце README.",
+      "license_url": "https://github.com/Untru/1c-mcp/blob/e81686cff3be6e187b957bc56b207d1c416fc154/README.md",
+      "commit_sha": "e81686cff3be6e187b957bc56b207d1c416fc154",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/Untru/1c-mcp/blob/e81686cff3be6e187b957bc56b207d1c416fc154/README.md"
+      ],
+      "purpose": "Каталог MCP-серверов и skills для экосистемы 1С",
+      "platforms": "portable-text",
+      "dependencies": [],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Использовать для поиска кандидатов; это каталог, а не запускаемый MCP-сервер.",
+      "alternatives": "GitHub topics 1c-enterprise/mcp",
+      "security": "Каждую карточку перепроверять по проекту автора; статус каталога не доказывает безопасность.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "discovery",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "bsl-language-server",
+      "name": "bsl-language-server",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/1c-syntax/bsl-language-server",
+      "repository": "1c-syntax/bsl-language-server",
+      "author": "1c-syntax contributors",
+      "license": "LGPL-3.0-or-later",
+      "license_note": "COPYING.md содержит LGPL v3; license/HEADER.txt задаёт LGPL-3.0-or-later. Проверять дополнительные file-level notices при включении кода.",
+      "license_url": "https://github.com/1c-syntax/bsl-language-server/blob/5d91f8bd5e6d4b198a8cc2cb358d3545e6e78e11/COPYING.md",
+      "commit_sha": "5d91f8bd5e6d4b198a8cc2cb358d3545e6e78e11",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/1c-syntax/bsl-language-server/blob/5d91f8bd5e6d4b198a8cc2cb358d3545e6e78e11/README.md"
+      ],
+      "purpose": "LSP, статический анализ и экспериментальный MCP для BSL/OneScript",
+      "platforms": "Windows/Linux/macOS",
+      "dependencies": [
+        "Java 17+ по системным требованиям; сверять выбранный бинарник",
+        "Выгрузка исходников",
+        "MCP-клиент для режима mcp"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Диагностики, символы, ссылки и контекст типов. Анализ исходников доступен без запуска 1С.",
+      "alternatives": "bsl-analyzer; platform syntax checker",
+      "security": "MCP получает доступ к объявленным roots; не индексировать секреты и клиентские исходники без разрешения.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "optional-tool",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "vanessa-automation",
+      "name": "vanessa-automation",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/Pr-Mex/vanessa-automation",
+      "repository": "Pr-Mex/vanessa-automation",
+      "author": "Leonid Pautov and contributors",
+      "license": "BSD-3-Clause",
+      "license_note": "LICENSE BSD 3-Clause, copyright 2018 Pautov Leonid.",
+      "license_url": "https://github.com/Pr-Mex/vanessa-automation/blob/b4f81897367c032efc46649818ab2eb8ac3aeb86/LICENSE",
+      "commit_sha": "b4f81897367c032efc46649818ab2eb8ac3aeb86",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/Pr-Mex/vanessa-automation/blob/b4f81897367c032efc46649818ab2eb8ac3aeb86/README.md"
+      ],
+      "purpose": "Функциональные BDD/UI тесты 1С",
+      "platforms": "1C-supported OS; UI driver compatibility must be checked",
+      "dependencies": [
+        "1С:Предприятие",
+        "Тестовая ИБ",
+        "Тест-клиент/менеджер тестирования согласно версии"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Приёмка пользовательского поведения и UI регресс; выбирать существующие шаги библиотеки.",
+      "alternatives": "Vanessa-ADD; YAxUnit для другого уровня тестов",
+      "security": "Тесты меняют данные и могут открывать внешние компоненты. Только изолированная ИБ.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "optional-tool",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "onescript",
+      "name": "OneScript",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/EvilBeaver/OneScript",
+      "repository": "EvilBeaver/OneScript",
+      "author": "EvilBeaver and contributors",
+      "license": "MPL-2.0",
+      "license_note": "LICENSE содержит MPL 2.0.",
+      "license_url": "https://github.com/EvilBeaver/OneScript/blob/9d0e4598f2e6a8e6b4858674aa6c9f5152a6b2a1/LICENSE",
+      "commit_sha": "9d0e4598f2e6a8e6b4858674aa6c9f5152a6b2a1",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/EvilBeaver/OneScript/blob/9d0e4598f2e6a8e6b4858674aa6c9f5152a6b2a1/README.md"
+      ],
+      "purpose": "Самостоятельная среда исполнения скриптов на языке, близком к BSL",
+      "platforms": "Windows/Linux/macOS",
+      "dependencies": [
+        "Для 2.x FDD .NET 8 Runtime; SCD включает runtime",
+        "Для 1.x Mono на Linux"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Автоматизация сборок и локальные библиотеки oscript-library. Не заменяет рантайм платформы 1С.",
+      "alternatives": "Python/PowerShell automation",
+      "security": "Пакеты opm исполняют код с правами пользователя; pin и аудит зависимостей.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "optional-tool",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "yaxunit",
+      "name": "yaxunit",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/bia-technologies/yaxunit",
+      "repository": "bia-technologies/yaxunit",
+      "author": "BIA Technologies and contributors",
+      "license": "Apache-2.0",
+      "license_note": "LICENSE Apache 2.0; дополнительные notices для используемых ресурсов.",
+      "license_url": "https://github.com/bia-technologies/yaxunit/blob/8b225d1bd5ff8682a7a393cf967946316b566f38/LICENSE",
+      "commit_sha": "8b225d1bd5ff8682a7a393cf967946316b566f38",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/bia-technologies/yaxunit/blob/8b225d1bd5ff8682a7a393cf967946316b566f38/README.md"
+      ],
+      "purpose": "Расширение для модульных/интеграционных тестов 1С",
+      "platforms": "1C-supported OS; target platform constraints apply",
+      "dependencies": [
+        "1С:Предприятие",
+        "Тестовая ИБ",
+        "Совместимое расширение YAxUnit"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Утверждения, fixtures и отчёты тестов; оптимально проверять бизнес-логику отдельно от UI.",
+      "alternatives": "xUnitFor1C; Vanessa-ADD",
+      "security": "Загрузка расширения и тестовые fixtures изменяют ИБ; не запускать на продуктиве.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "optional-tool",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "platform-context",
+      "name": "mcp-bsl-platform-context",
+      "kind": "mcp",
+      "url": "https://github.com/alkoleft/mcp-bsl-platform-context",
+      "repository": "alkoleft/mcp-bsl-platform-context",
+      "author": "Koryakin Aleksey and contributors",
+      "license": "MIT",
+      "license_note": "LICENSE MIT, copyright 2025 Koryakin Aleksey.",
+      "license_url": "https://github.com/alkoleft/mcp-bsl-platform-context/blob/4ffa5550da78160d490b8d38d80fd6da4c4b1663/LICENSE",
+      "commit_sha": "4ffa5550da78160d490b8d38d80fd6da4c4b1663",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/alkoleft/mcp-bsl-platform-context/blob/4ffa5550da78160d490b8d38d80fd6da4c4b1663/README.md"
+      ],
+      "purpose": "MCP поиск по синтакс-помощнику и объектной модели платформы",
+      "platforms": "Windows/Linux/macOS",
+      "dependencies": [
+        "Java 17+",
+        "Локальная установка платформы для чтения справки"
+      ],
+      "agent_compatibility": "MCP clients; client-specific config required",
+      "practical_value": "Проверка сигнатур методов и доступных свойств без выдумывания API.",
+      "alternatives": "BSL LS type_info; local syntax assistant",
+      "security": "Использовать stdio; HTTP/SSE не публиковать в сеть без явной защиты. Справка 1С не становится MIT.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "optional-mcp",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "metr",
+      "name": "mcp-onec-test-runner",
+      "kind": "mcp",
+      "url": "https://github.com/alkoleft/mcp-onec-test-runner",
+      "repository": "alkoleft/mcp-onec-test-runner",
+      "author": "alkoleft and contributors",
+      "license": "GPL-3.0-or-later",
+      "license_note": "COPYING содержит GPL v3; COPYRIGHT_HEADER.txt задаёт версию 3 или более позднюю.",
+      "license_url": "https://github.com/alkoleft/mcp-onec-test-runner/blob/1cca6d040b1ed8a2d70c465ed3b09bacfd0fdb2b/COPYING",
+      "commit_sha": "1cca6d040b1ed8a2d70c465ed3b09bacfd0fdb2b",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/alkoleft/mcp-onec-test-runner/blob/1cca6d040b1ed8a2d70c465ed3b09bacfd0fdb2b/README.md"
+      ],
+      "purpose": "MCP сборка и запуск YaXUnit в тестовых проектах 1С",
+      "platforms": "Windows/Linux (verify actual build environment)",
+      "dependencies": [
+        "JDK 17+",
+        "1С 8.3.10+ согласно README",
+        "YaXUnit",
+        "Настроенный application.yml"
+      ],
+      "agent_compatibility": "MCP clients; client-specific config required",
+      "practical_value": "Замыкает цикл редактирование → сборка → тесты; поддерживает проектные настройки.",
+      "alternatives": "vanessa-runner",
+      "security": "Сборка обновляет конфигурацию ИБ; ограничить соединение тестовой базой, не раздавать административные учётные данные.",
+      "redistribution": "GPL permits redistribution under its conditions; external optional tool, not vendored",
+      "decision": "optional-mcp",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "cc-1c-skills",
+      "name": "cc-1c-skills",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/Nikolay-Shirokov/cc-1c-skills",
+      "repository": "Nikolay-Shirokov/cc-1c-skills",
+      "author": "Nick Shirokov and contributors",
+      "license": "MIT",
+      "license_note": "LICENSE MIT, copyright 2025-2026 Nick Shirokov.",
+      "license_url": "https://github.com/Nikolay-Shirokov/cc-1c-skills/blob/6083b0202bdebf5ffb88725451aedf83244c415f/LICENSE",
+      "commit_sha": "6083b0202bdebf5ffb88725451aedf83244c415f",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/Nikolay-Shirokov/cc-1c-skills/blob/6083b0202bdebf5ffb88725451aedf83244c415f/README.md"
+      ],
+      "purpose": "Готовые skills полного цикла разработки 1С и работы с XML/CLI",
+      "platforms": "Windows PowerShell; Python ports in separate branches",
+      "dependencies": [
+        "Совместимый AI host",
+        "PowerShell для основной ветки",
+        "1С для сборки/запуска",
+        "Python зависимости для Py-port"
+      ],
+      "agent_compatibility": "Upstream documents Claude Code/Cursor/Codex variants; runtime not tested here",
+      "practical_value": "Основной кандидат для повторного использования с атрибуцией; задачи XML, форм, расширений и приёмки.",
+      "alternatives": "ai_rules_1c",
+      "security": "Skills могут собирать, загружать ИБ и публиковать веб-клиент. Проверять скрипты, fixtures и полномочия.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "reuse-candidate",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "v8unpack",
+      "name": "v8unpack",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/e8tools/v8unpack",
+      "repository": "e8tools/v8unpack",
+      "author": "Denis Demidov; e8tools contributors",
+      "license": "MPL-2.0",
+      "license_note": "LICENSE MPL 2.0.",
+      "license_url": "https://github.com/e8tools/v8unpack/blob/84c2ab5ea0717d505b35745038e625f4917352f1/LICENSE",
+      "commit_sha": "84c2ab5ea0717d505b35745038e625f4917352f1",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/e8tools/v8unpack/blob/84c2ab5ea0717d505b35745038e625f4917352f1/README.md"
+      ],
+      "purpose": "Распаковка/упаковка контейнеров CF, EPF, ERF",
+      "platforms": "Windows/POSIX",
+      "dependencies": [
+        "C++/CMake/Boost для сборки",
+        "Проверенный бинарник при использовании готовой сборки"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Низкоуровневый анализ контейнеров, когда штатная XML выгрузка недоступна.",
+      "alternatives": "Штатная XML выгрузка 1С; v8unpack Python variants",
+      "security": "README содержит старые репозитории пакетов и HTTP ссылки. Не воспроизводить их автоматически; обрабатывать недоверенные файлы в изоляции.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "optional-tool",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "vanessa-add",
+      "name": "add",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/vanessa-opensource/add",
+      "repository": "vanessa-opensource/add",
+      "author": "vanessa-opensource contributors",
+      "license": "MPL-2.0 AND LicenseRef-Mixed",
+      "license_note": "Основной код MPL 2.0; сторонний код имеет разные лицензии; документация CC-BY-SA-4.0.",
+      "license_url": "https://github.com/vanessa-opensource/add/blob/88204e19742a0078dcd52b8afbd4f90b0b3e0432/README.md",
+      "commit_sha": "88204e19742a0078dcd52b8afbd4f90b0b3e0432",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/vanessa-opensource/add/blob/88204e19742a0078dcd52b8afbd4f90b0b3e0432/README.md"
+      ],
+      "purpose": "Vanessa Automation Driven Development",
+      "platforms": "1C-supported OS; exact UI stack must be verified",
+      "dependencies": [
+        "1С:Предприятие",
+        "Тестовая ИБ",
+        "Выбранные внешние компоненты"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Альтернативный стек BDD и модульных тестов; не устанавливать дублирующий стек без причины.",
+      "alternatives": "Vanessa Automation; YAxUnit",
+      "security": "Смешанные лицензии: не считать весь пакет MIT/MPL. Тесты могут изменять данные.",
+      "redistribution": "link-only until package-level license audit",
+      "decision": "link-only",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "vanessa-runner",
+      "name": "vanessa-runner",
+      "kind": "tool-or-skills",
+      "url": "https://github.com/vanessa-opensource/vanessa-runner",
+      "repository": "vanessa-opensource/vanessa-runner",
+      "author": "vanessa-opensource contributors",
+      "license": "MPL-2.0",
+      "license_note": "LICENSE MPL 2.0.",
+      "license_url": "https://github.com/vanessa-opensource/vanessa-runner/blob/643ac63ec338ddda1343182c6da4a4518e16a145/LICENSE",
+      "commit_sha": "643ac63ec338ddda1343182c6da4a4518e16a145",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/vanessa-opensource/vanessa-runner/blob/643ac63ec338ddda1343182c6da4a4518e16a145/README.md"
+      ],
+      "purpose": "CLI сборки, обновления ИБ, тестирования и MCP",
+      "platforms": "Windows/Linux; 1C and component availability apply",
+      "dependencies": [
+        "OneScript 2.2.1+ для 3.0",
+        "Локальная платформа 1С для операций с ИБ"
+      ],
+      "agent_compatibility": "Through local CLI/files; no universal agent runtime claim",
+      "practical_value": "Готовая автоматизация вместо нового runner; 3.0 несовместима с 2.x.",
+      "alternatives": "METR; штатный CLI 1С",
+      "security": "Команды сборки/обновления/кластера изменяют состояние. Проверять target и не хранить секреты в settings.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "optional-tool",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    },
+    {
+      "id": "hermes-agent",
+      "name": "hermes-agent",
+      "kind": "agent",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "repository": "NousResearch/hermes-agent",
+      "author": "Nous Research and contributors",
+      "license": "MIT",
+      "license_note": "LICENSE начинается с MIT и содержит дополнительные notices; не копировать секреты провайдеров.",
+      "license_url": "https://github.com/NousResearch/hermes-agent/blob/4ec59a0c741a7ed6ad0369f5e898fd7a719c2c69/LICENSE",
+      "commit_sha": "4ec59a0c741a7ed6ad0369f5e898fd7a719c2c69",
+      "reviewed_at": "2026-12-11",
+      "evidence": [
+        "https://github.com/NousResearch/hermes-agent/blob/4ec59a0c741a7ed6ad0369f5e898fd7a719c2c69/README.md"
+      ],
+      "purpose": "AI host, потребляющий Agent Skills и MCP",
+      "platforms": "Upstream-supported OS/WSL; host version must be checked",
+      "dependencies": [
+        "Python/зависимости выбранного релиза",
+        "Настроенный провайдер модели"
+      ],
+      "agent_compatibility": "host; adapter status tracked separately",
+      "practical_value": "Приоритетный хост; формат и размещение skills проверяются отдельным адаптером.",
+      "alternatives": "Claude Code; Codex; OpenCode; Cursor",
+      "security": "Скиллы и MCP могут запускать локальные команды. Права хоста не должны превышать задачу.",
+      "redistribution": "License permits reuse subject to notices and applicable conditions; not vendored by research",
+      "decision": "target-agent",
+      "testing_status": "documentation-reviewed-runtime-not-tested",
+      "freshness": "Pinned repository commit reviewed; not a claim of latest stable release"
+    }
+  ],
+  "sources": [
+    {
+      "id": "agent-skills-spec",
+      "name": "Agent Skills specification",
+      "url": "https://agentskills.io/specification",
+      "author": "Agent Skills maintainers",
+      "kind": "standard",
+      "license": "See upstream website/repository terms",
+      "purpose": "Открытый формат SKILL.md, frontmatter и progressive disclosure.",
+      "reviewed_at": "2026-12-11",
+      "redistribution": "link-only",
+      "testing_status": "documentation-reviewed"
+    },
+    {
+      "id": "onec-platform",
+      "name": "1С:Предприятие — платформа",
+      "url": "https://v8.1c.ru/platforma/",
+      "author": "1C",
+      "kind": "official-documentation",
+      "license": "Proprietary",
+      "purpose": "Официальная карта механизмов, требования, интеграция, администрирование и EDT.",
+      "reviewed_at": "2026-12-11",
+      "redistribution": "link-only; do not redistribute platform/docs",
+      "testing_status": "public-page-reviewed"
+    },
+    {
+      "id": "onec-its",
+      "name": "1С:ИТС",
+      "url": "https://its.1c.ru/",
+      "author": "1C",
+      "kind": "official-documentation",
+      "license": "Proprietary/access-controlled",
+      "purpose": "Авторизованная документация и методики по установленной версии платформы/конфигурации.",
+      "reviewed_at": "2026-12-11",
+      "redistribution": "link-only; no subscription content included",
+      "testing_status": "public-landing-reviewed"
+    },
+    {
+      "id": "onec-syntax-organization",
+      "name": "1c-syntax organization",
+      "url": "https://github.com/1c-syntax",
+      "author": "1c-syntax community",
+      "kind": "organization",
+      "license": "Per repository",
+      "purpose": "Первичный каталог синтаксических инструментов; организация не является лицензией всех компонентов.",
+      "reviewed_at": "2026-12-11",
+      "redistribution": "links; verify each repository license",
+      "testing_status": "public-page-reviewed"
+    },
+    {
+      "id": "vanessa-organization",
+      "name": "vanessa-opensource organization",
+      "url": "https://github.com/vanessa-opensource",
+      "author": "vanessa-opensource community",
+      "kind": "organization",
+      "license": "Per repository",
+      "purpose": "Источники Vanessa-ADD и vanessa-runner.",
+      "reviewed_at": "2026-12-11",
+      "redistribution": "links; verify code/docs licenses separately",
+      "testing_status": "public-page-reviewed"
+    },
+    {
+      "id": "infostart",
+      "name": "Инфостарт",
+      "url": "https://infostart.ru/",
+      "author": "Infostart and individual authors",
+      "kind": "discovery",
+      "license": "Per publication/product; not blanket open source",
+      "purpose": "Поиск практических статей и коммерческих/открытых инструментов; проверять утверждения по первичным проектам.",
+      "reviewed_at": "2026-12-11",
+      "redistribution": "link-only unless exact item license permits reuse",
+      "testing_status": "public-landing-reviewed"
+    }
+  ]
+}

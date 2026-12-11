@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "1C Agent Toolkit skill catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "skills"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/skill"
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "nonempty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringSet": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "category",
+        "version",
+        "tags",
+        "status",
+        "risk",
+        "supported_agents",
+        "platform_versions",
+        "dependencies",
+        "license",
+        "origin",
+        "source_url",
+        "path",
+        "testing"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "category": {
+          "$ref": "#/$defs/identifier"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
+        "tags": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "status": {
+          "enum": [
+            "stable",
+            "beta",
+            "experimental",
+            "planned",
+            "deprecated"
+          ]
+        },
+        "risk": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supported_agents": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "platform_versions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonempty"
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "python_dependencies": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "license": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "origin": {
+          "enum": [
+            "adapted-upstream",
+            "upstream",
+            "original"
+          ]
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\:]+$"
+        },
+        "testing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "static",
+            "runtime"
+          ],
+          "properties": {
+            "static": {
+              "$ref": "#/$defs/nonempty"
+            },
+            "runtime": {
+              "$ref": "#/$defs/nonempty"
+            },
+            "evidence": {
+              "$ref": "#/$defs/stringSet"
+            }
+          }
+        }
+      }
+    }
+  }
+}

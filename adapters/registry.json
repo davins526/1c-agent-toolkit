@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at": "2026-12-11",
+  "agents": [
+    {
+      "id": "hermes",
+      "display_name": "Hermes Agent",
+      "skills_dir": ".hermes/skills",
+      "status": "documented-only",
+      "version_command": ["hermes", "--version"],
+      "source_url": "https://hermesagent.com/docs/user-guide/features/skills",
+      "subagents_dir": null,
+      "subagents_format": "delegate-task-context",
+      "subagents_status": "documented-runtime-delegation-no-file-adapter",
+      "subagents_source_url": "https://hermesagent.com/docs/user-guide/features/delegation",
+      "mcp": {
+        "config_file": ".hermes/config.yaml",
+        "format": "yaml",
+        "servers_key": "mcp_servers",
+        "status": "documented-only",
+        "source_url": "https://hermesagent.com/docs/reference/mcp-config-reference"
+      },
+      "notes": "Primary target. Default agent home only; HERMES_HOME and named profiles can relocate skills. Preserve existing config.yaml; use an explicit target for nondefault profiles. Actual skill discovery and execution were not tested by this research."
+    },
+    {
+      "id": "claude-code",
+      "display_name": "Claude Code",
+      "skills_dir": ".claude/skills",
+      "status": "documented-only",
+      "version_command": ["claude", "--version"],
+      "source_url": "https://code.claude.com/docs/en/skills",
+      "subagents_dir": ".claude/agents",
+      "subagents_format": "markdown-yaml-name-description-body",
+      "subagents_status": "documented-only",
+      "subagents_source_url": "https://code.claude.com/docs/en/sub-agents",
+      "mcp": {
+        "config_file": ".claude.json",
+        "format": "json",
+        "servers_key": "mcpServers",
+        "status": "documented-only",
+        "source_url": "https://code.claude.com/docs/en/mcp"
+      },
+      "notes": "Personal local skills. Project scope uses .claude/skills. Do not place a toolkit ownership manifest named manifest.json directly in this root; older Claude Code releases assigned it synchronization semantics. Runtime untested."
+    },
+    {
+      "id": "codex",
+      "display_name": "OpenAI Codex CLI / IDE",
+      "skills_dir": ".agents/skills",
+      "status": "documented-only",
+      "version_command": ["codex", "--version"],
+      "source_url": "https://learn.chatgpt.com/docs/build-skills",
+      "subagents_dir": ".codex/agents",
+      "subagents_format": "toml-name-description-developer-instructions",
+      "subagents_status": "documented-only",
+      "subagents_source_url": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+      "mcp": {
+        "config_file": ".codex/config.toml",
+        "format": "toml",
+        "servers_key": "mcp_servers",
+        "status": "documented-only",
+        "source_url": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
+      },
+      "notes": "Documented local user directory is ~/.agents/skills. Same-name skills in multiple scanned roots are not merged. This adapter does not install into ChatGPT's hosted personal-skills service. Runtime untested."
+    },
+    {
+      "id": "opencode",
+      "display_name": "OpenCode",
+      "skills_dir": ".config/opencode/skills",
+      "status": "documented-only",
+      "version_command": ["opencode", "--version"],
+      "source_url": "https://opencode.ai/docs/skills/",
+      "subagents_dir": ".config/opencode/agents",
+      "subagents_format": "markdown-yaml-description-mode-subagent-body-v2",
+      "subagents_status": "documented-only",
+      "subagents_source_url": "https://opencode.ai/docs/agents/",
+      "mcp": {
+        "config_file": ".config/opencode/opencode.json",
+        "format": "jsonc",
+        "servers_key": "mcp.servers",
+        "status": "documented-only-v2",
+        "source_url": "https://opencode.ai/docs/mcp-servers/"
+      },
+      "notes": "Default global path. Also reads shared ~/.agents/skills and ~/.claude/skills. Current V2 docs resolve duplicate skill IDs by source priority; keep the same folder ID across adapters. Custom config roots require explicit selection. Runtime untested."
+    },
+    {
+      "id": "cursor",
+      "display_name": "Cursor local Agent Skills",
+      "skills_dir": ".cursor/skills",
+      "status": "documented-only",
+      "version_command": null,
+      "source_url": "https://cursor.com/docs/skills",
+      "subagents_dir": ".cursor/agents",
+      "subagents_format": "markdown-yaml-name-description-body",
+      "subagents_status": "documented-only-editor-local",
+      "subagents_source_url": "https://cursor.com/docs/subagents",
+      "mcp": {
+        "config_file": ".cursor/mcp.json",
+        "format": "json",
+        "servers_key": "mcpServers",
+        "status": "documented-only",
+        "source_url": "https://cursor.com/docs/mcp"
+      },
+      "notes": "Original official documentation URL redirected to https://docs.grok.com/build/agents-window/skills when checked. That page still documents ~/.cursor/skills and ~/.agents/skills for the Agents Window. Local copying does not provision Cloud Agents. Recheck the installed product's own skill list. No generic CLI version command assumed; runtime untested."
+    },
+    {
+      "id": "github-copilot",
+      "display_name": "GitHub Copilot CLI",
+      "skills_dir": ".copilot/skills",
+      "status": "documented-only",
+      "version_command": ["copilot", "--version"],
+      "source_url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills",
+      "subagents_dir": ".copilot/agents",
+      "subagents_format": "markdown-yaml-agent-profile",
+      "subagents_status": "documented-only",
+      "subagents_source_url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/invoke-custom-agents",
+      "mcp": {
+        "config_file": ".copilot/mcp-config.json",
+        "format": "json",
+        "servers_key": "mcpServers",
+        "status": "documented-only",
+        "source_url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers"
+      },
+      "notes": "This adapter targets personal Copilot CLI skills. Project scope can use .github/skills; cloud agent and code review require repository-scoped distribution, not this home-directory install. Runtime untested."
+    },
+    {
+      "id": "gemini-cli",
+      "display_name": "Gemini CLI",
+      "skills_dir": ".gemini/skills",
+      "status": "documented-only",
+      "version_command": ["gemini", "--version"],
+      "source_url": "https://geminicli.com/docs/cli/skills/",
+      "subagents_dir": ".gemini/agents",
+      "subagents_format": "markdown-yaml-name-description-kind-local-body",
+      "subagents_status": "documented-only",
+      "subagents_source_url": "https://geminicli.com/docs/core/subagents/",
+      "mcp": {
+        "config_file": ".gemini/settings.json",
+        "format": "json",
+        "servers_key": "mcpServers",
+        "status": "documented-only",
+        "source_url": "https://geminicli.com/docs/tools/mcp-server/"
+      },
+      "notes": "Personal local skills. Shared ~/.agents/skills aliases are higher priority within the same tier; duplicate IDs can hide this copy. Reload and inspect /skills list after installation. Runtime untested."
+    },
+    {
+      "id": "deepseek-harness",
+      "display_name": "DeepSeek Harness",
+      "skills_dir": ".dsh/skills",
+      "status": "documented-only",
+      "version_command": null,
+      "source_url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md",
+      "subagents_dir": null,
+      "subagents_format": "composition-service-provider-consumer",
+      "subagents_status": "documented-runtime-delegation-no-file-adapter",
+      "subagents_source_url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/subagent/subagent/README.md",
+      "mcp": {
+        "config_file": null,
+        "format": "cordis-yaml-composition",
+        "servers_key": "mcp-manager.config.servers",
+        "status": "documented-composition-no-automatic-config-adapter",
+        "source_url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md"
+      },
+      "notes": "Documented filesystem provider, not a guessed compatibility layer. Requires dsh-skill registry, dsh-skill-filesystem provider and dsh-tool-skill consumer in the active composition. DSH_HOME overrides ~/.dsh; DSH_AGENTS_HOME overrides shared ~/.agents. Bundles must be direct children of the scanned root. No CLI version command assumed; runtime untested."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.cache/
+.toolkit/
+dist/
+*.log
+*.dt
+*.cf
+*.cfe
+*.epf
+*.erf
+.env
+!.env.example

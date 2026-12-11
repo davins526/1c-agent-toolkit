@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.0.0",
+  "profiles": {
+    "minimal": {
+      "description": "Read-only XML inspection and validation; no platform execution",
+      "skills": [
+        "cf-info",
+        "cf-validate",
+        "meta-info",
+        "meta-validate",
+        "form-info",
+        "form-validate"
+      ]
+    },
+    "developer": {
+      "description": "Offline XML development tools; BSL authoring itself is not covered by this upstream subset",
+      "skills": [
+        "cf-info",
+        "cf-validate",
+        "cfe-borrow",
+        "cfe-diff",
+        "cfe-init",
+        "cfe-patch-method",
+        "cfe-validate",
+        "epf-bsp-add-command",
+        "epf-bsp-init",
+        "epf-init",
+        "epf-validate",
+        "erf-init",
+        "erf-validate",
+        "form-add",
+        "form-compile",
+        "form-decompile",
+        "form-edit",
+        "form-info",
+        "form-validate",
+        "help-add",
+        "interface-edit",
+        "interface-validate",
+        "meta-compile",
+        "meta-decompile",
+        "meta-edit",
+        "meta-info",
+        "meta-validate",
+        "mxl-compile",
+        "mxl-decompile",
+        "mxl-info",
+        "mxl-validate",
+        "role-compile",
+        "role-edit",
+        "role-info",
+        "role-validate",
+        "skd-compile",
+        "skd-decompile",
+        "skd-edit",
+        "skd-info",
+        "skd-validate",
+        "subsystem-compile",
+        "subsystem-edit",
+        "subsystem-info",
+        "subsystem-validate",
+        "template-add"
+      ]
+    },
+    "analyst": {
+      "description": "Existing metadata/form/report inspection tools; business-analysis prompts remain in workflows",
+      "skills": [
+        "cf-info",
+        "cf-validate",
+        "form-info",
+        "form-validate",
+        "meta-info",
+        "meta-validate",
+        "role-info",
+        "role-validate",
+        "skd-info",
+        "skd-validate"
+      ]
+    },
+    "architect": {
+      "description": "Metadata and extension inspection; no fabricated dependencies from code",
+      "skills": [
+        "cf-info",
+        "cf-validate",
+        "cfe-diff",
+        "cfe-validate",
+        "interface-validate",
+        "meta-info",
+        "meta-validate",
+        "subsystem-info",
+        "subsystem-validate"
+      ]
+    },
+    "tester": {
+      "description": "Source XML validators; Vanessa and YAxUnit are external documented tools",
+      "skills": [
+        "cf-validate",
+        "cfe-validate",
+        "epf-validate",
+        "erf-validate",
+        "form-validate",
+        "interface-validate",
+        "meta-validate",
+        "mxl-validate",
+        "role-validate",
+        "skd-validate",
+        "subsystem-validate",
+        "xdto-validate"
+      ]
+    },
+    "integration": {
+      "description": "XDTO XML source tooling; SOAP/HTTP runtime diagnostics require separate tools",
+      "skills": [
+        "xdto-compile",
+        "xdto-decompile",
+        "xdto-edit",
+        "xdto-info",
+        "xdto-validate"
+      ]
+    },
+    "devops": {
+      "description": "Read-only source validators; no server or live database administration tools in beta",
+      "skills": [
+        "cf-info",
+        "cf-validate",
+        "cfe-diff",
+        "cfe-validate"
+      ]
+    },
+    "housing": {
+      "description": "Metadata/role/report source inspection usable in housing projects; no proprietary housing knowledge or metadata assumed",
+      "skills": [
+        "cf-info",
+        "cf-validate",
+        "form-info",
+        "form-validate",
+        "meta-info",
+        "meta-validate",
+        "role-info",
+        "role-validate",
+        "skd-info",
+        "skd-validate"
+      ]
+    },
+    "full": {
+      "description": "All curated offline skills, all beta with 1C runtime untested",
+      "skills": [
+        "cf-info",
+        "cf-validate",
+        "cfe-borrow",
+        "cfe-diff",
+        "cfe-init",
+        "cfe-patch-method",
+        "cfe-validate",
+        "epf-bsp-add-command",
+        "epf-bsp-init",
+        "epf-init",
+        "epf-validate",
+        "erf-init",
+        "erf-validate",
+        "form-add",
+        "form-compile",
+        "form-decompile",
+        "form-edit",
+        "form-info",
+        "form-validate",
+        "help-add",
+        "interface-edit",
+        "interface-validate",
+        "meta-compile",
+        "meta-decompile",
+        "meta-edit",
+        "meta-info",
+        "meta-validate",
+        "mxl-compile",
+        "mxl-decompile",
+        "mxl-info",
+        "mxl-validate",
+        "role-compile",
+        "role-edit",
+        "role-info",
+        "role-validate",
+        "skd-compile",
+        "skd-decompile",
+        "skd-edit",
+        "skd-info",
+        "skd-validate",
+        "subsystem-compile",
+        "subsystem-edit",
+        "subsystem-info",
+        "subsystem-validate",
+        "template-add",
+        "xdto-compile",
+        "xdto-decompile",
+        "xdto-edit",
+        "xdto-info",
+        "xdto-validate"
+      ]
+    }
+  }
+}

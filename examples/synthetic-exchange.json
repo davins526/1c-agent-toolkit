@@ -1,0 +1,16 @@
+{
+  "schema_version": "example-1",
+  "message_id": "example-message-0001",
+  "organization_id": "example-organization-A",
+  "period": "2026-01",
+  "operations": [
+    {
+      "external_id": "example-operation-0001",
+      "account_id": "example-account-001",
+      "operation_date": "2026-01-15",
+      "amount": "1250.50",
+      "currency": "RUB",
+      "kind": "payment"
+    }
+  ]
+}

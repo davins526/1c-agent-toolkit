@@ -1,0 +1,15 @@
+1C Agent Toolkit
+Copyright (c) 2026 Daniil Goncharov
+
+Original toolkit instructions, scripts and documentation are provided under the
+repository LICENSE. Third-party products linked from this toolkit remain the
+property of their respective authors and retain their own licenses.
+
+No third-party source distribution or proprietary 1C documentation is included
+by the initial documentation scaffold. A hyperlink is not a sublicense or a
+claim of authorship. Before adding third-party bytes, record the exact source,
+revision, license and modifications in third-party/ and preserve required notices.
+
+1C, 1C:Enterprise and other product names belong to their respective owners.
+This community project is not an official 1C product and is not affiliated with
+the named upstream projects unless explicitly documented otherwise.

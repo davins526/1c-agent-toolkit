@@ -1,0 +1,16 @@
+name: Component proposal
+description: Suggest an existing upstream component or a documented gap
+labels: [enhancement]
+body:
+  - type: input
+    id: upstream
+    attributes:
+      label: Original repository URL
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: License, quality, safety, alternatives and intended use
+    validations:
+      required: true

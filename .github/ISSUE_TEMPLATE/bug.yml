@@ -1,0 +1,23 @@
+name: Bug report
+description: Reproducible defect in the toolkit or adapter
+labels: [bug]
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and pinned versions
+      description: OS, Python, agent version, toolkit version, selected profile. No secrets or customer data.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
