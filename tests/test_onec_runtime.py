@@ -57,7 +57,7 @@ class RuntimePolicyTests(unittest.TestCase):
         config=r.configure('hermes',self.path,'test')
         self.assertNotIn('Bearer',config)
         self.assertNotIn('http://',config)
-        self.assertIn(str(Path(r.__file__).resolve()),config)
+        self.assertEqual(json.loads(config)['mcp_servers']['onec-runtime-test']['args'][0], str(Path(r.__file__).resolve()))
         self.assertIn('serve',config)
     def test_unknown_base_rejected(self):
         with self.assertRaises(r.PolicyError):self.load('missing')
