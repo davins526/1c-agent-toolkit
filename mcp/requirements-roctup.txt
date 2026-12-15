@@ -1,3 +1,3 @@
 # Official MCP Python SDK used by the local policy gateway, not the upstream proxy.
-mcp==1.29.0
+mcp==2.3.0
 psutil==7.2.2
