@@ -1,18 +1,6 @@
-# v0.2.0-beta.1
+# v0.2.0-beta.2
 
-Исправления по независимому QA и интеграция ROCTUP/1c-mcp-toolkit.
-
-- Восемь детерминированных patches покрывают девять исходных FAIL-сценариев.
-- Исходные 50 ID, CLI и профили сохранены; кеш и dependency-lock не переписаны.
-- Установка/update применяют проверенные по SHA-256 patches; provenance их фиксирует.
-- ROCTUP закреплён на ca14a987fa642c8268f77ff2b1ea78716658b1c8, GPL v3.
-- Готовые скиллы запросов/REST переиспользуются как опциональные GPL references.
-- MCP SDK gateway фиксирует alias базы и разрешённые инструменты. Production
-  execute_query/execute_code закрыты; тестовый доступ требует явных opt-in.
-- Настоящие серверные роли, ACL и изоляция секретов обязательны; gateway не может
-  защитить от агента с доступом к сырым credentials/endpoint через shell.
-
-8 focused checks исправлений и 13 проверок политики/SDK выполнены при реализации.
-161 сценарий повторно не запускался. Исходные отчёты не изменены, stable не присвоен.
-Реальная 1С, HTTP-авторизация, запросы/BSL и полная регрессия ожидают независимой
-приёмки. Инструкции, команды и ограничения: docs/qa-handoff-0.2.md.
+- D-02. Mandatory migration to isolated OpenSSH forced command, ROCTUP loopback bind and Bearer rejection probes. Rotate old tokens. [Setup](https://github.com/davins526/1c-agent-toolkit/blob/v0.2.0-beta.2/docs/onec-runtime.md).
+- D-01. Checkout-local LF and strict SHA-256 verification of canonical Git bytes.
+- D-03. Validate parameters against advertised tool schemas before forwarding.
+- [Synthetic benchmark](https://github.com/davins526/1c-agent-toolkit/tree/v0.2.0-beta.2/benchmark) prepared, not executed. 50 skills, 8 patches. Independent 1C and SSH acceptance pending.

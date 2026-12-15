@@ -7,7 +7,7 @@ upstream endpoint and exposes only reviewed tools from its actual tools/list.
 import argparse
 import asyncio
 import hashlib
-import ipaddress
+import secrets
 import json
 import os
 from pathlib import Path
@@ -42,17 +42,10 @@ def load_base(registry, identifier):
             raise PolicyError('Base IDs must be simple lowercase identifiers')
         if not isinstance(base, dict) or base.get('environment') not in ('test', 'production'):
             raise PolicyError('Every base needs an explicit environment')
-        url = urlsplit(base.get('url', ''))
-        if url.scheme not in ('https', 'http') or not url.hostname or url.username or url.password or url.query or url.fragment or url.path != '/mcp':
-            raise PolicyError('Use a fixed /mcp endpoint without credentials, channels or redirects')
-        if url.scheme == 'http':
-            try:
-                local = ipaddress.ip_address(url.hostname).is_loopback
-            except ValueError:
-                local = url.hostname == 'localhost'
-            if not local:
-                raise PolicyError('Remote endpoints require HTTPS')
-        origin = (url.scheme, url.hostname.lower(), url.port or (443 if url.scheme == 'https' else 80))
+        match = re.fullmatch(r'http://127[.]0[.]0[.]1:([1-9][0-9]{0,4})/mcp', base.get('url', ''))
+        if not match or int(match[1]) > 65535:
+            raise PolicyError('ROCTUP must listen on http://127.0.0.1:PORT/mcp on the isolated gateway host')
+        origin = int(match[1])
         if origin in origins:
             raise PolicyError('Each base requires a dedicated endpoint; channels are not an access boundary')
         origins.add(origin)
@@ -108,6 +101,11 @@ def skill_resources(checkout):
         if not path.resolve().is_relative_to(checkout) or any(x.is_symlink() for x in (path,*path.parents) if x!=checkout and x.is_relative_to(checkout)):
             raise PolicyError('Linked upstream resources are not accepted')
         data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != expected and b'\r\n' in data:
+            # Legacy autocrlf checkout: allow only the exact Git text expansion.
+            blob = subprocess.check_output(['git','-C',str(checkout),'show',COMMIT+':'+relative])
+            if b'\x00' not in blob and b'\r\n' not in blob and data == blob.replace(b'\n',b'\r\n'):
+                data = blob
         if hashlib.sha256(data).hexdigest() != expected:
             raise PolicyError('Upstream resource hash mismatch')
         destination = relative.removeprefix('skills/') if relative != 'LICENSE' else 'UPSTREAM-LICENSE'
@@ -117,7 +115,8 @@ def skill_resources(checkout):
 
 def configure(agent, registry, identifier):
     base = load_base(registry, identifier)
-    command = [sys.executable, str(Path(__file__).resolve()), 'serve', '--registry', str(Path(registry).resolve()), '--base', identifier]
+    command = ['ssh', '-T', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes',
+               '-oClearAllForwardings=yes', '-oForwardAgent=no', 'onec-'+identifier, 'onec-'+identifier]
     entry = {'command': command[0], 'args': command[1:]}
     if agent == 'codex':
         return '[mcp_servers.onec_runtime_'+identifier+']\ncommand = '+json.dumps(command[0])+'\nargs = '+json.dumps(command[1:])+'\n'
@@ -147,17 +146,79 @@ def load_sdk():
         sys.path[:]=before
 
 
-async def serve(base):
+def check_listener(base):
+    import psutil
+    port = urlsplit(base['url']).port
+    listeners = {c.laddr.ip for c in psutil.net_connections(kind='tcp')
+                 if c.status == psutil.CONN_LISTEN and c.laddr.port == port}
+    if listeners != {'127.0.0.1'}:
+        raise PolicyError('Missing or exposed ROCTUP listener. Bind exclusively to 127.0.0.1')
+
+
+def private_token(base, registry):
+    # Forced SSH command, with a dedicated account and one private registry per VM.
+    import psutil
+    import ipaddress
+    if list(json.loads(registry.read_text(encoding='utf-8'))['bases']) != [base['id']]:
+        raise PolicyError('Use exactly one base per gateway host')
+    connection = os.environ.get('SSH_CONNECTION','').split()
+    if len(connection)!=4 or os.environ.get('SSH_ORIGINAL_COMMAND') != 'onec-'+base['id'] or os.environ.get('SSH_TTY'):
+        raise PolicyError('Use a restricted remote SSH stdio session with fixed alias and no PTY')
+    peer = ipaddress.ip_address(connection[0])
+    local = {a.address.split('%')[0] for records in psutil.net_if_addrs().values() for a in records}
+    if peer.is_loopback or peer.is_unspecified or str(peer) in local or peer in ipaddress.ip_network('::ffff:0:0/96'):
+        raise PolicyError('Gateway and agent must run on separate hosts')
+    path = registry.resolve().parent / base['token_env']
+    if path.is_symlink() or (os.name!='nt' and (path.stat().st_mode & 0o077 or path.parent.stat().st_mode & 0o077)):
+        raise PolicyError('Private token file and directory required')
+    if os.environ.get(base['token_env']) is not None:
+        raise PolicyError('Remove legacy token environment variable and rotate credentials')
+    token = path.read_text(encoding='ascii').rstrip('\r\n')
+    if not re.fullmatch(r'[A-Za-z0-9._~-]{32,128}',token):
+        raise PolicyError('Generate a new ROCTUP Bearer token')
+    return token
+
+
+async def check_auth(client, url):
+    # Never send the credential to a server accepting anonymous/invalid requests.
+    for headers in ({}, {'Authorization':'Bearer '+secrets.token_hex(24)}):
+        response = await client.post(url, headers=headers,
+            json={'jsonrpc':'2.0','id':1,'method':'tools/list','params':{}})
+        if response.status_code != 401:
+            raise PolicyError('ROCTUP must reject missing and invalid Bearer credentials with HTTP 401')
+
+
+def check_arguments(tool, arguments):
+    from jsonschema.validators import validator_for
+    schema = tool.inputSchema
+    validator = validator_for(schema)
+    validator.check_schema(schema)
+    fields = schema.get('properties', {})
+    expected = ', '.join(fields) or '(none)'
+    if fields and 'additionalProperties' not in schema and not schema.get('patternProperties') and arguments.keys()-fields.keys():
+        return 'Unknown parameter. Expected: '+expected
+    error = next(validator(schema).iter_errors(arguments), None)
+    if error:
+        key = next(iter(error.path), None)
+        if error.validator == 'required':
+            return 'Missing required parameter(s): '+', '.join(k for k in error.validator_value if k not in error.instance)
+        field = key if key in fields else 'arguments'
+        return f'Invalid parameter {field}: {error.validator}={error.validator_value}. Expected fields: {expected}'
+
+
+async def serve(base, registry):
+    token = private_token(base, registry)
     load_sdk()
-    # Official SDK owns both MCP protocols. No hand-written JSON-RPC or REST shim.
     import httpx
     from mcp import ClientSession, types
     from mcp.client.streamable_http import streamablehttp_client
     from mcp.server import Server
     from mcp.server.stdio import stdio_server
-    token = os.environ.get(base['token_env'])
-    if not token or any(c in token for c in '\r\n'):
-        raise PolicyError('Configured upstream token is missing or invalid')
+
+    check_listener(base)
+    async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as probe:
+        await check_auth(probe, base['url'])
+
     def http_factory(headers=None, timeout=None, auth=None):
         return httpx.AsyncClient(headers=headers, timeout=timeout or 30, auth=auth, follow_redirects=False, trust_env=False)
     async with streamablehttp_client(base['url'], headers={'Authorization':'Bearer '+token}, timeout=30, sse_read_timeout=200, httpx_client_factory=http_factory) as (read, write, _):
@@ -171,12 +232,14 @@ async def serve(base):
                 cursor = page.nextCursor
                 if not cursor:
                     break
+            if base['environment']=='production' and any(t.name in TEST_EXECUTION for t in listed):
+                raise PolicyError('Disable query and code tools in the production ROCTUP profile')
             allowed = {tool.name:tool for tool in listed if tool.name in allowed_tools(base)}
             server = Server('1c-toolkit-roctup-'+base['id'])
             @server.list_tools()
             async def list_tools():
                 return list(allowed.values())
-            @server.call_tool()
+            @server.call_tool(validate_input=False)  # redact values in validation errors
             async def call_tool(name, arguments):
                 try:
                     authorize(base,name,arguments)
@@ -186,6 +249,10 @@ async def serve(base):
                     return types.CallToolResult(isError=True,content=[types.TextContent(type='text',text='Access denied by fixed-base policy')])
                 # No retry: an upstream timeout must never duplicate BSL writes.
                 try:
+                    problem = check_arguments(allowed[name],arguments)
+                    if problem:
+                        return types.CallToolResult(isError=True,content=[types.TextContent(type='text',text=problem)])
+                    check_listener(base)
                     return await upstream.call_tool(name, arguments)
                 except Exception:
                     return types.CallToolResult(isError=True,content=[types.TextContent(type='text',text='Upstream call failed; outcome unknown. Inspect 1C before any retry.')])
@@ -206,7 +273,7 @@ def main(argv=None):
             if args.checkout is None:
                 raise PolicyError('--checkout is required')
             if not args.checkout.exists():
-                subprocess.run(['git','clone','--no-checkout',REPOSITORY,str(args.checkout)],check=True)
+                subprocess.run(['git','clone','--config','core.autocrlf=false','--no-checkout',REPOSITORY,str(args.checkout)],check=True)
                 subprocess.run(['git','-C',str(args.checkout),'checkout','--detach',COMMIT],check=True)
             path=verified_checkout(args.checkout)
             lock=json.loads((ROOT/'mcp/roctup-lock.json').read_text())
@@ -221,7 +288,7 @@ def main(argv=None):
             if args.command=='configure':
                 print(configure(args.agent,args.registry,args.base))
             else:
-                asyncio.run(serve(load_base(args.registry,args.base)))
+                asyncio.run(serve(load_base(args.registry,args.base), args.registry))
     except PolicyError as exc:
         print('ERROR: '+str(exc),file=sys.stderr)
         return 1

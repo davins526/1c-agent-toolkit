@@ -107,3 +107,5 @@ EPF, двумя готовыми скиллами и отдельным SDK gate
 сохранён. Не направляйте legacy JAR-команду на ROCTUP: используйте
 `python scripts/toolkit.py runtime --help` и приватный реестр alias.
 [Задание независимому тестировщику](../docs/qa-handoff-0.2.md).
+
+Beta.2 requires an isolated SSH forced command. See [runtime setup](../docs/onec-runtime.md).

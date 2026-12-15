@@ -16,7 +16,7 @@ class RuntimePolicyTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.path=Path(self.tmp.name)/'bases.json'
-        self.data={'bases':{'test':{'url':'http://127.0.0.1:6003/mcp','environment':'test','confirmed_test_copy':True,'allow_query':True,'allow_code':True,'token_env':'ONEC_TEST_TOKEN'},'production':{'url':'https://prod.example.org/mcp','environment':'production','read_only_identity':True,'token_env':'ONEC_PROD_TOKEN'}}}
+        self.data={'bases':{'test':{'url':'http://127.0.0.1:6003/mcp','environment':'test','confirmed_test_copy':True,'allow_query':True,'allow_code':True,'token_env':'ONEC_TEST_TOKEN'},'production':{'url':'http://127.0.0.1:6004/mcp','environment':'production','read_only_identity':True,'token_env':'ONEC_PROD_TOKEN'}}}
     def load(self, identifier='test'):
         self.path.write_text(json.dumps(self.data))
         self.path.chmod(0o600)
@@ -57,8 +57,9 @@ class RuntimePolicyTests(unittest.TestCase):
         config=r.configure('hermes',self.path,'test')
         self.assertNotIn('Bearer',config)
         self.assertNotIn('http://',config)
-        self.assertEqual(json.loads(config)['mcp_servers']['onec-runtime-test']['args'][0], str(Path(r.__file__).resolve()))
-        self.assertIn('serve',config)
+        self.assertEqual(json.loads(config)['mcp_servers']['onec-runtime-test']['args'][-1], 'onec-test')
+        self.assertIn('ssh',config)
+        self.assertNotIn(str(self.path),config)
     def test_unknown_base_rejected(self):
         with self.assertRaises(r.PolicyError):self.load('missing')
     def test_malformed_identifier_rejected(self):
@@ -72,5 +73,43 @@ class RuntimePolicyTests(unittest.TestCase):
     def test_policy_flags_do_not_accept_string_true(self):
         self.data['bases']['test']['confirmed_test_copy']='true'
         with self.assertRaises(r.PolicyError):self.load()
+
+    def test_remote_https_is_not_local(self):
+        self.data['bases']['test']['url']='https://remote.example.org/mcp'
+        with self.assertRaises(r.PolicyError):self.load()
+
+    def test_no_local_serve(self):
+        from unittest.mock import patch
+        self.data['bases'].pop('production')
+        with patch.dict(os.environ,{},clear=True):
+            with self.assertRaises(r.PolicyError):r.private_token(self.load(),self.path)
+
+    def test_wildcard_listener(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace as Obj
+        import psutil
+        def listener(ip):return Obj(status=psutil.CONN_LISTEN,laddr=Obj(ip=ip,port=6003))
+        with patch.object(psutil,'net_connections',return_value=[listener('127.0.0.1'),listener('::')]):
+            with self.assertRaises(r.PolicyError):r.check_listener(self.load())
+
+    def test_auth_probes(self):
+        from unittest.mock import AsyncMock
+        from types import SimpleNamespace as Obj
+        import asyncio
+        for codes in [(200,), (401,200), (401,401)]:
+            client=Obj(post=AsyncMock(side_effect=[Obj(status_code=c) for c in codes]))
+            probe=r.check_auth(client,self.load()['url'])
+            if codes==(401,401):asyncio.run(probe)
+            else:
+                with self.assertRaises(r.PolicyError):asyncio.run(probe)
+
+    def test_parameter_diagnostics(self):
+        from types import SimpleNamespace as Obj
+        tool=Obj(inputSchema={'type':'object','properties':{'query':{'type':'string'}},'required':['query']})
+        for args in [{},{'query':42},{'sql':'private-value'}]:
+            message=r.check_arguments(tool,args)
+            self.assertIn('query',message)
+            self.assertNotIn('private-value',message)
+        self.assertIsNone(r.check_arguments(tool,{'query':'example'}))
 
 if __name__=='__main__':unittest.main()

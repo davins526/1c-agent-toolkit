@@ -7,7 +7,7 @@ A distribution and adaptation layer for existing open-source skills used in
 a pinned upstream revision, verifies files and installs the selected components.
 Optional role guides, workflows and MCP configuration support are included.
 
-**Version `0.1.0-beta.1` is preliminary.** Filesystem installation checks do not
+**Version `0.2.0-beta.2` is preliminary.** Filesystem installation checks do not
 prove live-agent discovery, skill execution quality or 1C runtime correctness.
 See [compatibility](docs/compatibility.md) and the
 [implementation report](docs/implementation-report.md) for actual evidence.
@@ -153,7 +153,9 @@ licenses and attribution; see [NOTICE](NOTICE). This is a community project,
 not an official 1C product.
 
 
-## 0.2.0-beta.1: independent QA fixes and live 1C
+## 0.2.0-beta.2
+
+**MCP migration required:** [isolated SSH setup and token rotation](docs/onec-runtime.md) · [Benchmark](benchmark/README.md)
 
 Сохранены 50 XML-скиллов и CLI. Исправления применяются из версионированных
 patches после проверки исходных хешей; кеш оригинала не изменяется.

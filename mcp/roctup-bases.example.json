@@ -3,15 +3,15 @@
     "test": {
       "url": "http://127.0.0.1:6003/mcp",
       "environment": "test",
-      "confirmed_test_copy": true,
-      "allow_query": true,
-      "allow_code": true,
+      "confirmed_test_copy": false,
+      "allow_query": false,
+      "allow_code": false,
       "token_env": "ONEC_TEST_TOKEN"
     },
     "production": {
-      "url": "https://one-c-production.example.org/mcp",
+      "url": "http://127.0.0.1:6004/mcp",
       "environment": "production",
-      "read_only_identity": true,
+      "read_only_identity": false,
       "token_env": "ONEC_PRODUCTION_TOKEN"
     }
   }

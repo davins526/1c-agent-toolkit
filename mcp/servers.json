@@ -59,19 +59,11 @@
       "author": "ROCTUP and contributors",
       "license": "GPL-3.0 (see pinned LICENSE)",
       "transport": "Streamable HTTP upstream / official SDK stdio downstream",
-      "command_template": [
-        "python",
-        "scripts/onec_runtime.py",
-        "serve",
-        "--registry",
-        "PRIVATE_REGISTRY_PATH",
-        "--base",
-        "EXPLICIT_BASE_ALIAS"
-      ],
+      "command_template": ["ssh", "-T", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes", "-oClearAllForwardings=yes", "-oForwardAgent=no", "onec-ALIAS", "onec-ALIAS"],
       "configuration_adapter": "scripts/onec_runtime.py configure",
       "distribution": "external pinned checkout and optional original reference pack",
       "status": "beta",
-      "testing": "13 policy/SDK engineering checks; actual 1C acceptance pending",
+      "testing": "Focused policy/SDK engineering checks; actual 1C acceptance pending",
       "lock": "mcp/roctup-lock.json"
     }
   ]
