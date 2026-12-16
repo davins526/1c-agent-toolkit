@@ -92,6 +92,28 @@
         "error-broken-value"
       ],
       "patch_sha256": "418296b4be416d4fbf69b98455648487a6ea4c53205cd91928ff02aaf703ccb8"
+    },
+    {
+      "id": "qa-web-publish-srroot-py",
+      "path": ".agents/skills/web-publish/scripts/web-publish.py",
+      "file": "web-publish-srroot-py.json",
+      "input_sha256": "3319bf2cdb57f7b919619316f4a4da58d764a9b911dac9e50c009abea533a41c",
+      "output_sha256": "07cdd448ad2c7cbfe03b74a3a94527f6ce2baee4350bd449763f6be5f05edf96",
+      "scenarios": [
+        "custom-apache-root"
+      ],
+      "patch_sha256": "54ba5e89709a85ee5c73939e9b286b1f766ceadf9ad1d226518e8f82ff17bd99"
+    },
+    {
+      "id": "qa-web-publish-srroot-ps1",
+      "path": ".agents/skills/web-publish/scripts/web-publish.ps1",
+      "file": "web-publish-srroot-ps1.json",
+      "input_sha256": "ababafd7a8dad5c088c424314b9c1c5810ae8dbf3d8341fc3bdc69f7e0674966",
+      "output_sha256": "11fdb1a937d87cf28a313813b6ce738a9865e70d635416bea4e86e8535f1a63b",
+      "scenarios": [
+        "custom-apache-root"
+      ],
+      "patch_sha256": "3c6afd607ab2f718c254feffa812b834fb97c90cafefa8562cd5244ccf9f73be"
     }
   ]
 }

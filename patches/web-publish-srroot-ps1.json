@@ -1,0 +1,15 @@
+{
+  "path": ".agents/skills/web-publish/scripts/web-publish.ps1",
+  "input_sha256": "ababafd7a8dad5c088c424314b9c1c5810ae8dbf3d8341fc3bdc69f7e0674966",
+  "output_sha256": "11fdb1a937d87cf28a313813b6ce738a9865e70d635416bea4e86e8535f1a63b",
+  "edits": [
+    {
+      "before": "if (-not (Test-Path $wsapDll)) {\n    Write-Host \"Error: wsap24.dll не найден в $V8Path\" -ForegroundColor Red\n    exit 1\n}",
+      "after": "if (-not (Test-Path $wsapDll)) {\n    Write-Host \"Error: wsap24.dll не найден в $V8Path\" -ForegroundColor Red\n    Write-Host \"       Нужен модуль веб-сервера 1С (wsap24.dll входит в поставку платформы, например 8.5.x; в 8.3.x он может отсутствовать).\" -ForegroundColor Yellow\n    Write-Host \"       Установите совместимую платформу или укажите -V8Path к каталогу bin с wsap24.dll.\" -ForegroundColor Yellow\n    exit 1\n}"
+    },
+    {
+      "before": "    Write-Host \"Apache установлен: $ApachePath\" -ForegroundColor Green\n}\n\n# --- Derive AppName ---",
+      "after": "    Write-Host \"Apache установлен: $ApachePath\" -ForegroundColor Green\n}\n\n# Patch ServerRoot for both downloaded and pre-installed Apache paths\n$confFile = Join-Path (Join-Path $ApachePath \"conf\") \"httpd.conf\"\nif (Test-Path $confFile) {\n    $apachePathFwd = $ApachePath -replace '\\\\','/'\n    $confContent = [System.IO.File]::ReadAllText($confFile)\n    $newContent = $confContent -replace '(?m)^Define SRVROOT .*$', \"Define SRVROOT `\"$apachePathFwd`\"\"\n    if ($newContent -ne $confContent) {\n        [System.IO.File]::WriteAllText($confFile, $newContent)\n        Write-Host \"ServerRoot обновлён: $apachePathFwd\" -ForegroundColor Green\n    }\n}\n\n# --- Derive AppName ---"
+    }
+  ]
+}

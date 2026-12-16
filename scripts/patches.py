@@ -48,5 +48,6 @@ def apply_patch(source_path, data):
     result = text.encode('utf-8')
     if _digest(result) != patch['output_sha256']:
         raise ValueError(f'Patch postimage mismatch: {source_path}')
-    compile(result, source_path, 'exec')
+    if source_path.endswith('.py'):
+        compile(result, source_path, 'exec')
     return result

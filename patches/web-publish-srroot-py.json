@@ -1,0 +1,15 @@
+{
+  "path": ".agents/skills/web-publish/scripts/web-publish.py",
+  "input_sha256": "3319bf2cdb57f7b919619316f4a4da58d764a9b911dac9e50c009abea533a41c",
+  "output_sha256": "07cdd448ad2c7cbfe03b74a3a94527f6ce2baee4350bd449763f6be5f05edf96",
+  "edits": [
+    {
+      "before": "    if not os.path.exists(wsap_dll):\n        print(f'Error: wsap24.dll не найден в {v8_path}')\n        sys.exit(1)",
+      "after": "    if not os.path.exists(wsap_dll):\n        print(f'Error: wsap24.dll не найден в {v8_path}')\n        print('       Нужен модуль веб-сервера 1С (wsap24.dll входит в поставку платформы, например 8.5.x; в 8.3.x он может отсутствовать).')\n        print('       Установите совместимую платформу или укажите -V8Path к каталогу bin с wsap24.dll.')\n        sys.exit(1)"
+    },
+    {
+      "before": "        print(f'Apache установлен: {apache_path}')\n\n    # --- Derive AppName ---",
+      "after": "        print(f'Apache установлен: {apache_path}')\n\n    # Patch ServerRoot for both downloaded and pre-installed Apache paths\n    conf_file = os.path.join(apache_path, 'conf', 'httpd.conf')\n    if os.path.exists(conf_file):\n        apache_path_fwd = apache_path.replace('\\\\', '/')\n        with open(conf_file, 'r', encoding='utf-8-sig') as f:\n            conf_content = f.read()\n        new_content = re.sub(\n            r'(?m)^Define SRVROOT .*$',\n            f'Define SRVROOT \"{apache_path_fwd}\"',\n            conf_content,\n        )\n        if new_content != conf_content:\n            with open(conf_file, 'w', encoding='utf-8') as f:\n                f.write(new_content)\n            print(f'ServerRoot обновлён: {apache_path_fwd}')\n\n    # --- Derive AppName ---"
+    }
+  ]
+}
