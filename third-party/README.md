@@ -42,9 +42,9 @@ unknown inputs fail closed. Each installed provenance includes applied patch IDs
 | Источник | https://github.com/Nikolay-Shirokov/cc-1c-skills |
 | Ревизия | `052f5bb18f7120f033f2f302fd4ddb5945db3edb` (закреплена в `catalog/dependency-lock.json`) |
 | Лицензия | MIT, `Copyright (c) 2025-2026 Nick Shirokov`; файл LICENSE входит в lock |
-| Файлы | 402 файла в lock; все 81 каталог `.agents/skills/<id>/` + LICENSE |
+| Файлы | 402 файла primary + 26 файлов tooling в lock (428 всего); все 81 каталог `.agents/skills/<id>/` + LICENSE |
 | Изменения | 8 текстовых patches при установке; адаптация frontmatter/путей/runtime; lock кеша не меняется |
-| Компонент | `cc-1c-skills-tooling` — hooks, `switch.py`, `switch-to-*.py`, `.v8-project.example.json`, руководства, `requirements.txt` |
+| Компонент | `cc-1c-skills-tooling` — hooks, `.v8-project.example.json`, руководства, `requirements.txt`, `tests/common/fsutil.mjs` (зависимость hook-тестов); upstream `switch.py` не упаковывается как несовместимый дубликат |
 | Ревизия tooling | `84ea5e14e9dcd17ef433973321d1521d8ce525a9` (та же MIT-лицензия) |
 | Изменения tooling | без изменений; опциональная упаковка в project scope через `--with-hooks`/`--with-upstream-tools` |
 

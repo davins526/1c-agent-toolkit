@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.0-beta.2 — исправления по независимой приёмке этапа 1
+
+- D-9a: runtime CLI policy guard (Python/PowerShell/web-test) — deny-by-default,
+  проверка `.v8-project.json` на каждую операцию (production, confirmed_test_copy,
+  read_only, allow_code, capabilities/operations, secureCommandLine), запрет
+  альтернативных путей/параметров запуска/паролей в argv; `diagnose --strict`
+  диагностирует неизолированное окружение. SSH-архитектура MCP не изменена.
+- D-4a: неработоспособный дубликат upstream `switch.py` больше не упаковывается;
+  переключение runtime интегрировано в `update --runtime`; в tooling-lock добавлен
+  `tests/common/fsutil.mjs` (hook-тесты: 64 passed, всего 428 файлов).
+- D-erf: объявлены зависимости `erf-build → epf-build`, `erf-dump → epf-dump`;
+  проверена установка отдельных скиллов и отсутствие других незадекларированных ссылок.
+- D-8a: `install-deps --apply` использует node + npm-cli.js, безопасно декодирует
+  вывод Windows, сохраняет диагностику и тайм-ауты; `diagnose` корректно определяет npm.
+- D-8b: Chromium recovery — очистка partial/`__dirlock`, stdlib-распаковка с маркером
+  `INSTALLATION_COMPLETE`; `web-publish` патчит SRVROOT для любого каталога Apache и
+  диагностирует отсутствие `wsap24.dll` (2 новых overlay-патча).
+- L-3/L-10: uninstall удаляет пустые каталоги Toolkit, offline-подсказка `fetch`,
+  актуализированный NOTICE; версия 0.3.0-beta.2.
+
 ## v0.3.0-beta.1 — этап 1 (ожидает независимой приёмки)
 
 - Полный закреплённый набор `cc-1c-skills` 81/81: добавлены 31 скилл и оба runtime-порта

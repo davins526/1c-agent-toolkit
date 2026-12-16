@@ -151,9 +151,12 @@ python scripts/toolkit.py install --agent claude-code --scope project --project-
 ```
 
 `--with-hooks` упаковывает штатные hooks upstream в `.claude/hooks` (Claude Code) или
-`.opencode/plugins/cc-1c-skills-hooks` (OpenCode); `--with-upstream-tools` кладёт
-`switch.py`, `switch-to-*.py`, пример `.v8-project.json` и справочники в
-`.1c-agent-toolkit/upstream`. Эти файлы учитываются в manifest и удаляются при
+`.opencode/plugins/cc-1c-skills-hooks` (OpenCode); `--with-upstream-tools` кладёт пример
+`.v8-project.json`, `requirements.txt` и справочники в `.1c-agent-toolkit/upstream`.
+Upstream `switch.py`/`switch-to-*.py` из ревизии 84ea5e несовместимы с закреплённой
+раскладкой 052f5bb и намеренно не упаковываются; переключение runtime выполняется
+встроенно: `python scripts/toolkit.py update --agent <agent> --runtime powershell|python`
+(с теми же `--allow`, `--scope`/`--project-dir`, что и установка). Эти файлы учитываются в manifest и удаляются при
 `uninstall`. Настройка `settings.json`/включение в цикл разработки не выполняется
 автоматически — это этап 2. Команды `update` и `uninstall` в project scope требуют
 повторять `--scope project --project-dir <dir>`.
@@ -192,8 +195,10 @@ python scripts/toolkit.py install --agent hermes --profile developer --offline
 поставки. Основной компонент — `Nikolay-Shirokov/cc-1c-skills`, ревизия
 `052f5bb18f7120f033f2f302fd4ddb5945db3edb`, MIT, Nick Shirokov (все 81 скилл, Python и PowerShell).
 Отдельный опциональный компонент `cc-1c-skills-tooling` — та же MIT-лицензия, ревизия
-`84ea5e14e9dcd17ef433973321d1521d8ce525a9`: hooks, `switch.py`, `.v8-project.example.json` и
-выбранные руководства; по умолчанию он не устанавливается.
+`84ea5e14e9dcd17ef433973321d1521d8ce525a9`: hooks, `.v8-project.example.json`, руководства,
+`requirements.txt` и `tests/common/fsutil.mjs` для hook-тестов; upstream `switch.py` не
+упаковывается (runtime-переключение интегрировано в `update --runtime`). По умолчанию
+компонент не устанавливается.
 Кэш по умолчанию — `.toolkit/sources`; `--cache` выбирает другой корень.
 `--offline` требует полного подходящего кэша и не подменяет отсутствие файлов
 непроверенной версией из сети. Передавайте одинаковый `--cache` при подготовке
@@ -294,3 +299,30 @@ python scripts/toolkit.py uninstall --agent hermes
 (права, конфликт, неполный кэш, повреждённое состояние), затем повторите dry-run.
 Не редактируйте служебный manifest вслепую и не удаляйте чужие каталоги ради
 «чистой установки». Для отчёта используйте [шаблон дефекта](../templates/bug-report.md).
+
+
+## beta.2: политика CLI, зависимости и диагностика
+
+- Live-скиллы (`build`/`database`/`web-testing`/`admin`) при каждом запуске проверяют
+  `.v8-project.json` через runtime guard (`_toolkit_policy.py/.ps1/.mjs`): только
+  зарегистрированная тестовая база с `confirmed_test_copy: true`, production закрыт,
+  запись требует `read_only: false`, исполнение — `allow_code: true`, пароли — только
+  через проект и `secureCommandLine: true`, параметры запуска/альтернативные пути
+  запрещены. Подробно: [cli-policy.md](cli-policy.md). Guard — defense in depth, не
+  граница: `diagnose --strict` возвращает `security.isolation = NOT_ISOLATED`, если
+  production-база доступна учётной записи агента.
+- `install-deps --apply` запускает npm через `node` + `npm-cli.js` (без Windows `.cmd`
+  shim), декодирует вывод в cp866/UTF-8 без `UnicodeDecodeError`, показывает хвост
+  диагностики и тайм-аут. Для Chromium при зависании штатного extractor выполняется
+  безопасная очистка partial-каталогов/`__dirlock` и повторная установка stdlib-распаковкой
+  с маркером `INSTALLATION_COMPLETE`. Диагностика Playwright проверяет реальный
+  исполняемый файл Chromium, а не только наличие каталога.
+- `web-publish` патчит `Define SRVROOT` и для заранее распакованного Apache в
+  нестандартном каталоге; при отсутствии `wsap24.dll` выводит подсказку о модуле
+  веб-сервера 1С/версии платформы.
+- `update --runtime` переключает установленные скиллы между Python и PowerShell;
+  uninstall удаляет пустые каталоги Toolkit, сохраняя пользовательские файлы;
+  сообщение offline-кэша подсказывает `fetch`; `NOTICE` актуализирован.
+- Ограничения среды (лицензия веб-клиента 1С, GitHub API rate limit, отсутствие CLI
+  других платформ, один Hermes gateway на хост, отсутствие второго хоста SSH)
+  фиксируются как BLOCKED с инструкциями, а не обходятся отключением защит.

@@ -7,7 +7,7 @@ A distribution and adaptation layer for existing open-source skills used in
 a pinned upstream revision, verifies files and installs the selected components.
 Optional role guides, workflows and MCP configuration support are included.
 
-**Version `0.3.0-beta.1` (stage 1, pending independent acceptance) is preliminary.** Filesystem installation checks do not
+**Version `0.3.0-beta.2` (stage 1, pending independent acceptance) is preliminary.** Filesystem installation checks do not
 prove live-agent discovery, skill execution quality or 1C runtime correctness.
 See [compatibility](docs/compatibility.md), the [stage 1 report](docs/stage1-report.md)
 and the [QA handoff](docs/qa-handoff-stage1.md) for actual evidence.
@@ -17,8 +17,9 @@ and the [QA handoff](docs/qa-handoff-stage1.md) for actual evidence.
 The main skill source is [cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills),
 copyright **Nick Shirokov**, MIT, pinned to commit
 `052f5bb18f7120f033f2f302fd4ddb5945db3edb` (all 81 skills, Python and PowerShell,
-Node.js web-test assets). Optional tooling (hooks, `switch.py`, `.v8-project` example,
-guides) is pinned separately at `84ea5e14e9dcd17ef433973321d1521d8ce525a9` under MIT.
+Node.js web-test assets). Optional tooling (hooks, `.v8-project` example, guides, `tests/common/fsutil.mjs`) is pinned
+separately at `84ea5e14e9dcd17ef433973321d1521d8ce525a9` under MIT; runtime switching is
+integrated into `toolkit.py update --runtime`.
 Installed components retain `UPSTREAM-LICENSE` and `TOOLKIT-PROVENANCE.json` recording
 their source, revision and adaptations. Dependency/resource licenses are listed in
 [NOTICE](NOTICE) and [third-party/README.md](third-party/README.md).
@@ -169,13 +170,13 @@ licenses and attribution; see [NOTICE](NOTICE). This is a community project,
 not an official 1C product.
 
 
-## 0.3.0-beta.1 (stage 1)
+## 0.3.0-beta.2 (stage 1)
 
 Full 81/81 pinned skill set, 15 agent adapters, user/project scopes, `python`/`powershell`
 runtime, explicit opt-in for `build`/`database`/`web-testing`/`admin`, `diagnose`,
 `install-deps`, isolated manifests for Hermes profiles and optional packaging of upstream
-hooks/`switch.py`. See [stage 1 report](docs/stage1-report.md) and
-[QA handoff](docs/qa-handoff-stage1.md). Beta until independent acceptance; stage 2 is not started.
+hooks/guides, CLI runtime policy guard. See [beta.2 report](docs/stage1-beta2-report.md) and
+[QA handoff](docs/qa-handoff-beta2.md). Beta until independent acceptance; stage 2 is not started.
 
 ## 0.2.0-beta.2
 

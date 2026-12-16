@@ -11,7 +11,7 @@
 проверит файлы и разместит выбранные компоненты с учётом формата агента.
 Дополнительно доступны инструкции ролей, рабочие сценарии и настройка MCP.
 
-**Текущая версия — `0.3.0-beta.1` (этап 1, ожидает независимой приёмки).** Это предварительная версия дистрибутива.
+**Текущая версия — `0.3.0-beta.2` (этап 1, ожидает независимой приёмки).** Это предварительная версия дистрибутива.
 Проверка файлов и установки не доказывает обнаружение скиллов живым агентом,
 корректность их выполнения или работу примеров в 1С. Статусы и ограничения
 смотрите в [совместимости](docs/compatibility.md), [отчёте этапа 1](docs/stage1-report.md)
@@ -25,7 +25,7 @@
 - Явный opt-in для `build`, `database`, `web-testing` и `admin` (`--allow ...`) и выбор runtime `python`/`powershell`.
 - Личная (`--scope user`) и проектная (`--scope project --project-dir`) установка для 15 агентных платформ.
 - Обнаружение доступных агентов и отдельные адаптеры размещения; универсальный формат Agent Skills не считается отдельной платформой.
-- Опциональная упаковка upstream hooks и `switch.py`/`.v8-project.json` в project scope.
+- Опциональная упаковка upstream hooks и `.v8-project.json`/справочников в project scope; переключение runtime встроено в `update --runtime`.
 - Опциональные [роли](agents/developer/AGENT.md), [сценарии](workflows/README.md)
   и [проверочные задания](benchmarks/README.md).
 - Опциональная настройка MCP из локального проверенного JAR; сервер не скачивается автоматически.
@@ -40,8 +40,8 @@
 автор **Nick Shirokov**, лицензия MIT. Закреплена ревизия
 `052f5bb18f7120f033f2f302fd4ddb5945db3edb`: все 81 скилл, Python- и PowerShell-реализации,
 ресурсы Playwright/web-test. Опциональный компонент `cc-1c-skills-tooling` использует ту же
-MIT-лицензию на ревизии `84ea5e14e9dcd17ef433973321d1521d8ce525a9` (hooks, `switch.py`,
-`.v8-project.example.json`, руководства). Установленные компоненты получают
+MIT-лицензию на ревизии `84ea5e14e9dcd17ef433973321d1521d8ce525a9` (hooks,
+`.v8-project.example.json`, руководства, `tests/common/fsutil.mjs`). Установленные компоненты получают
 `UPSTREAM-LICENSE` и `TOOLKIT-PROVENANCE.json`, где зафиксированы источник,
 ревизия и изменения адаптации. Лицензии зависимостей и ресурсов — в [NOTICE](NOTICE) и
 [third-party/README.md](third-party/README.md).
@@ -229,14 +229,15 @@ python scripts/toolkit.py uninstall --agent hermes
 сторонние компоненты сохраняют свои лицензии и авторство — см. [NOTICE](NOTICE).
 
 
-## 0.3.0-beta.1 (этап 1)
+## 0.3.0-beta.2 (этап 1)
 
 Полный набор 81/81 из `cc-1c-skills`, 15 агентных адаптеров, user/project scope,
 runtime `python`/`powershell`, явный opt-in `build`/`database`/`web-testing`/`admin`,
 `diagnose`, `install-deps`, изолированные manifest Hermes-профилей и опциональная
-упаковка upstream hooks/`switch.py`. Отчёт: [docs/stage1-report.md](docs/stage1-report.md),
-инструкция QA: [docs/qa-handoff-stage1.md](docs/qa-handoff-stage1.md). Статус beta до
-независимой приёмки; этап 2 не начат.
+упаковка upstream hooks/справочников, runtime guard CLI и [политика безопасности](docs/cli-policy.md).
+Отчёт beta.2: [docs/stage1-beta2-report.md](docs/stage1-beta2-report.md), инструкция QA:
+[docs/qa-handoff-beta2.md](docs/qa-handoff-beta2.md). Статус beta до независимой приёмки;
+этап 2 не начат.
 
 ## 0.2.0-beta.2
 
