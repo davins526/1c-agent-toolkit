@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "requirement_id": "R-DEMO-001",
+  "revision": "c0a0569",
+  "title": "Synthetic example: button calculates and saves a value on a test form",
+  "ui_impact": true,
+  "criteria": [
+    {
+      "id": "AC-1",
+      "level": "L1",
+      "statement": "Form and metadata validate without errors",
+      "expected": "form-validate and epf-validate return 0 errors",
+      "client": "none"
+    },
+    {
+      "id": "AC-2",
+      "level": "L2",
+      "statement": "Server procedure computes the documented result",
+      "expected": "Result equals 120.11 for the synthetic input",
+      "client": "server"
+    },
+    {
+      "id": "AC-3",
+      "level": "L3",
+      "statement": "The button on the form shows the computed result",
+      "expected": "Field Результат shows 120,11 and the form stays open",
+      "element": "Кнопка Рассчитать",
+      "client": "web"
+    },
+    {
+      "id": "AC-4",
+      "level": "L4",
+      "statement": "Target role runs the full scenario and the record is saved",
+      "expected": "Record is saved; reopening shows the saved value",
+      "element": "Кнопка Рассчитать",
+      "role": "Менеджер",
+      "role_kind": "target",
+      "client": "web"
+    },
+    {
+      "id": "AC-5",
+      "level": "L4",
+      "statement": "Restricted role cannot run the operation",
+      "expected": "Button is unavailable or the operation is denied without saving",
+      "element": "Кнопка Рассчитать",
+      "role": "Кладовщик",
+      "role_kind": "restricted",
+      "client": "web",
+      "negative": true
+    }
+  ]
+}

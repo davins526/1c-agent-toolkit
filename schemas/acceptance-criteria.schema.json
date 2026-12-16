@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/davins526/1c-agent-toolkit/schemas/acceptance-criteria.schema.json",
+  "title": "Acceptance criteria for a 1C change (levels L1-L4)",
+  "description": "Machine-readable criteria consumed by scripts/acceptance.py check and by stage 3. One file per requirement and revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "requirement_id", "revision", "title", "ui_impact", "criteria"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "requirement_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "title": { "type": "string", "minLength": 1 },
+    "ui_impact": {
+      "type": "boolean",
+      "description": "True when the change affects user-facing behaviour: at least one L3 or L4 criterion is then mandatory."
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/criterion" }
+    }
+  },
+  "$defs": {
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "level", "statement", "expected"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$" },
+        "level": { "enum": ["L1", "L2", "L3", "L4"] },
+        "statement": { "type": "string", "minLength": 1 },
+        "expected": { "type": "string", "minLength": 1 },
+        "element": { "type": "string", "minLength": 1, "description": "UI element / command / form from the change matrix" },
+        "role": { "type": "string", "minLength": 1 },
+        "role_kind": { "enum": ["target", "restricted", "admin"] },
+        "client": { "enum": ["web", "thin", "thick", "server", "none"] },
+        "negative": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "level": { "const": "L4" } }, "required": ["level"] },
+          "then": { "required": ["role", "role_kind"] }
+        }
+      ]
+    }
+  }
+}

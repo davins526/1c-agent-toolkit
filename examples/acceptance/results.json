@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "requirement_id": "R-DEMO-001",
+  "revision": "c0a0569",
+  "environment": {
+    "description": "Synthetic example only: isolated test infobase in a scratch directory",
+    "platform": "8.3.27.1688",
+    "publication": "http://127.0.0.1:18790/demo",
+    "test_base": "scratch/demo-ib"
+  },
+  "client": "web",
+  "results": [
+    {
+      "id": "AC-1",
+      "status": "PASS",
+      "role": "",
+      "steps": ["epf-validate -ObjectPath scratch/demo", "form-validate -FormPath scratch/demo/Forms/Форма.xml"],
+      "expected": "form-validate and epf-validate return 0 errors",
+      "actual": "0 errors, 0 warnings",
+      "evidence": {
+        "kind": "static",
+        "artifact": "artifacts/synthetic/l1-validate.txt",
+        "observed": "epf-validate: Validation OK; form-validate: Validation OK"
+      }
+    },
+    {
+      "id": "AC-2",
+      "status": "PASS",
+      "role": "Менеджер",
+      "steps": ["Synthetic input passed to the server procedure in the test infobase"],
+      "expected": "Result equals 120.11 for the synthetic input",
+      "actual": "120.11",
+      "evidence": {
+        "kind": "data",
+        "artifact": "artifacts/synthetic/l2-probe.json",
+        "observed": "{\"result\": 120.11}"
+      }
+    },
+    {
+      "id": "AC-3",
+      "status": "PASS",
+      "role": "Менеджер",
+      "steps": ["navigateSection('Демо')", "openCommand('Демонстрационная форма')", "clickElement('Рассчитать')", "getFormState()"],
+      "expected": "Field Результат shows 120,11 and the form stays open",
+      "actual": "Поле Результат = 120,11; форма активна; сообщений об ошибках нет",
+      "evidence": {
+        "kind": "ui",
+        "artifact": "artifacts/synthetic/l3-form-state.json",
+        "observed": "formState.fields[Результат].value == '120,11'"
+      }
+    },
+    {
+      "id": "AC-4",
+      "status": "PASS",
+      "role": "Менеджер",
+      "steps": ["Login as Менеджер", "navigateSection('Демо')", "openCommand('Демонстрационная форма')", "clickElement('Рассчитать')", "clickElement('Записать и закрыть')", "Reopen the record"],
+      "expected": "Record is saved; reopening shows the saved value",
+      "actual": "Запись сохранена; повторное открытие показывает 120,11; контрольная выборка MCP подтверждает значение",
+      "evidence": {
+        "kind": "ui",
+        "artifact": "artifacts/synthetic/l4-scenario.log",
+        "observed": "web-test run exit 0; форма показывает 120,11"
+      }
+    },
+    {
+      "id": "AC-5",
+      "status": "BLOCKED",
+      "role": "Кладовщик",
+      "steps": ["Login as Кладовщик"],
+      "expected": "Button is unavailable or the operation is denied without saving",
+      "actual": "",
+      "blocked_reason": "Synthetic example: restricted test role was not created in the test infobase"
+    }
+  ]
+}

@@ -444,6 +444,17 @@ class Audit:
                 self.fail("skills.json", f"JSON Schema {pointer}: {error.message}")
         except jsonschema.SchemaError as exc:
             self.fail("skills.schema.json", "invalid schema: " + exc.message)
+        for example_name, schema_name in (("examples/acceptance/criteria.json", "schemas/acceptance-criteria.schema.json"),
+                                          ("examples/acceptance/results.json", "schemas/acceptance-results.schema.json")):
+            example_schema, example = self.required_json(schema_name), self.required_json(example_name)
+            try:
+                jsonschema.Draft202012Validator.check_schema(example_schema)
+                checker = jsonschema.Draft202012Validator(example_schema)
+                for error in checker.iter_errors(example):
+                    pointer = "/".join(map(str, error.absolute_path)) or "/"
+                    self.fail(example_name, f"JSON Schema {pointer}: {error.message}")
+            except jsonschema.SchemaError as exc:
+                self.fail(schema_name, "invalid schema: " + exc.message)
         self.notes.append("Full mode: PyYAML syntax and Draft 2020-12 JSON Schema checks executed.")
 
 
