@@ -1,0 +1,17 @@
+{
+  "id": "web-test-ambiguous-target",
+  "path": ".agents/skills/web-test/scripts/dom/forms.mjs",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "c70b7c870b7a0936c1a106e1a3e1a16e66e5df08041067d60b3744838bddb7de",
+  "output_sha256": "700ba4ae60a4b5936dcbb40cb5f4833d8fe4eef8d58ec15789b5e53eeb59d552",
+  "scenarios": [
+    "ambiguous-target-rejected"
+  ],
+  "edits": [
+    {
+      "before": "    // Fuzzy match: exact name -> exact label -> exact tooltip -> startsWith name -> startsWith label -> includes name -> includes label -> includes tooltip\n    // Skip includes() for short strings (< 4 chars) to avoid false positives\n    // e.g. \"Да\" matching \"КомандаУстановитьВсе\"\n    let found = items.find(i => i.name.toLowerCase() === target);\n    if (!found) found = items.find(i => i.label && i.label.toLowerCase() === target);\n    if (!found) found = items.find(i => i.tooltip && i.tooltip.toLowerCase() === target);\n    if (!found) found = items.find(i => i.name.toLowerCase().startsWith(target));\n    if (!found) found = items.find(i => i.label && i.label.toLowerCase().startsWith(target));\n    if (!found && target.length >= 4) found = items.find(i => i.name.toLowerCase().includes(target));\n    if (!found && target.length >= 4) found = items.find(i => i.label && i.label.toLowerCase().includes(target));\n    if (!found && target.length >= 4) found = items.find(i => i.tooltip && i.tooltip.toLowerCase().includes(target));\n\n",
+      "after": "    // Fuzzy match: exact name -> exact label -> exact tooltip -> startsWith name -> startsWith label -> includes name -> includes label -> includes tooltip\n    // Skip includes() for short strings (< 4 chars) to avoid false positives\n    // e.g. \"Да\" matching \"КомандаУстановитьВсе\"\n    // Ambiguity guard: several controls matching at the winning rank are reported, never picked arbitrarily.\n    const ranks = [\n      i => i.name.toLowerCase() === target,\n      i => !!i.label && i.label.toLowerCase() === target,\n      i => !!i.tooltip && i.tooltip.toLowerCase() === target,\n      i => i.name.toLowerCase().startsWith(target),\n      i => !!i.label && i.label.toLowerCase().startsWith(target),\n      i => target.length >= 4 && i.name.toLowerCase().includes(target),\n      i => target.length >= 4 && !!i.label && i.label.toLowerCase().includes(target),\n      i => target.length >= 4 && !!i.tooltip && i.tooltip.toLowerCase().includes(target),\n    ];\n    let found;\n    for (const rank of ranks) {\n      const hits = items.filter(rank);\n      if (hits.length === 1) { found = hits[0]; break; }\n      if (hits.length > 1) {\n        return { error: 'ambiguous', candidates: hits.map(i => ({ id: i.id, kind: i.kind, name: i.name, label: i.label })) };\n      }\n    }\n\n"
+    }
+  ]
+}

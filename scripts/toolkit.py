@@ -26,7 +26,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.3.0-beta.2"
+VERSION = "0.4.0-beta.1"
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 MAX_FILE = 8 * 1024 * 1024
 CAPABILITIES = ("build", "database", "web-testing", "admin")
@@ -342,15 +342,37 @@ def playwright_browser_cache():
     return dirs
 
 
-def chromium_executables():
+def expected_chromium_revision(scripts_dir):
+    """Chromium revision required by the Playwright package installed next to web-test."""
+    if not scripts_dir:
+        return None
+    for relative in ("node_modules/playwright-core/browsers.json", "node_modules/playwright/browsers.json"):
+        path = Path(scripts_dir) / relative
+        if not path.is_file():
+            continue
+        try:
+            data = read_json(path)
+        except (ToolkitError, OSError):
+            return None
+        for browser in data.get("browsers", []) if isinstance(data, dict) else []:
+            if isinstance(browser, dict) and browser.get("name") == "chromium" and browser.get("revision"):
+                return str(browser["revision"])
+    return None
+
+
+def chromium_executables(revision=None):
     found = []
+    patterns = ("chromium-*/chrome-win*/chrome.exe", "chromium-*/chrome-linux*/chrome",
+                "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
+                "chromium_headless_shell-*/chrome-win*/headless_shell.exe",
+                "chromium_headless_shell-*/chrome-linux*/headless_shell")
+    if revision:
+        # A browser of another Playwright revision is not usable by the installed package.
+        patterns = tuple(p.replace("chromium-*", "chromium-" + revision) for p in patterns[:3])
     for root in playwright_browser_cache():
         if not root.is_dir():
             continue
-        for pattern in ("chromium-*/chrome-win*/chrome.exe", "chromium-*/chrome-linux*/chrome",
-                        "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
-                        "chromium_headless_shell-*/chrome-win*/headless_shell.exe",
-                        "chromium_headless_shell-*/chrome-linux*/headless_shell"):
+        for pattern in patterns:
             for item in root.glob(pattern):
                 marker = item.parents[1] / "INSTALLATION_COMPLETE" if item.parent.name.startswith("chrome-") else item.parent / "INSTALLATION_COMPLETE"
                 if item.is_file() and (item.parent / "INSTALLATION_COMPLETE").is_file() or (item.is_file() and marker.is_file()):
@@ -1124,12 +1146,16 @@ def python_package_status(names):
 
 def playwright_status(args=None, agent=None):
     browser_dirs = playwright_browser_cache()
-    executables = chromium_executables()
     package_paths = []
+    scripts_dir = None
     if agent is not None and args is not None:
-        package_paths.append(args.home / agent["skills_dir"] / "web-test/scripts/node_modules/playwright/package.json")
+        scripts_dir = args.home / agent["skills_dir"] / "web-test/scripts"
+        package_paths.append(scripts_dir / "node_modules/playwright/package.json")
+    revision = expected_chromium_revision(scripts_dir) if scripts_dir and scripts_dir.is_dir() else None
+    executables = chromium_executables(revision) if revision else chromium_executables()
     return {"package_installed": any(path.is_file() for path in package_paths),
             "package_path_checked": [str(path) for path in package_paths],
+            "expected_chromium_revision": revision,
             "browsers_downloaded": bool(executables),
             "browser_cache": [str(path) for path in browser_dirs if path.exists()],
             "chromium_executables": [str(path) for path in executables]}
@@ -1433,8 +1459,9 @@ def install_deps(args):
             cli = scripts / "node_modules/playwright/cli.js"
             if not cli.is_file():
                 raise ToolkitError("Playwright CLI is missing after npm ci: " + str(cli))
-            if chromium_executables():
-                # Idempotent repeat install: Chromium with INSTALLATION_COMPLETE is already usable.
+            revision = expected_chromium_revision(scripts)
+            if (chromium_executables(revision) if revision else chromium_executables()):
+                # Idempotent repeat install: Chromium of the required revision is already usable.
                 rc, out, err, timed_out, mode = 0, "", "", False, "already-installed"
             else:
                 timeout = int(os.environ.get("TOOLKIT_PLAYWRIGHT_TIMEOUT", "180"))
@@ -1457,7 +1484,7 @@ def install_deps(args):
                     raise ToolkitError("playwright install failed (%s); recovery failed: %s; diagnostics: %s"
                                        % (diagnostics["reason"], exc, json.dumps(diagnostics, ensure_ascii=False)[:900]))
                 print(json.dumps({"playwright_recovery": diagnostics}, ensure_ascii=False, indent=2))
-            if not chromium_executables():
+            if not (chromium_executables(revision) if revision else chromium_executables()):
                 raise ToolkitError("Chromium executable not found after install; check browser cache permissions")
     print(json.dumps({"applied": True, "agent": agent["id"], "skills": plan["skills"]}, ensure_ascii=False, indent=2))
     return 0

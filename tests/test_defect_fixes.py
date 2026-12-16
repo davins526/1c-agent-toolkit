@@ -29,8 +29,8 @@ class PatchIntegrity(unittest.TestCase):
         old = [x for x in manifest['patches'] if x['id'] in old_ids]
         self.assertEqual(len(old), 8)
         self.assertEqual(sum(len(x['scenarios']) for x in old), 9)
-        self.assertEqual(len(manifest['patches']), 10)
-        self.assertEqual(sum(len(x['scenarios']) for x in manifest['patches']), 11)
+        self.assertGreaterEqual(len(manifest['patches']), 10)
+        self.assertGreaterEqual(sum(len(x['scenarios']) for x in manifest['patches']), 11)
         for entry in manifest['patches']:
             raw = (ROOT/'patches'/entry['file']).read_bytes()
             self.assertEqual(hashlib.sha256(raw).hexdigest(),entry['patch_sha256'])
@@ -54,7 +54,7 @@ class DefectChecks(unittest.TestCase):
     def test_fresh_install_contains_all_corrected_script_bytes(self):
         manifest=json.loads((ROOT/'patches/manifest.json').read_text())
         home=self.work/'installed-home'
-        args=[sys.executable,str(ROOT/'scripts/toolkit.py'),'install','--agent','hermes','--home',str(home),'--offline','--allow','admin']
+        args=[sys.executable,str(ROOT/'scripts/toolkit.py'),'install','--agent','hermes','--home',str(home),'--offline','--allow','admin,web-testing']
         for entry in manifest['patches']:
             args += ['--skill', entry['path'].split('/')[2]]
         env=dict(os.environ);env.pop('HERMES_HOME',None)

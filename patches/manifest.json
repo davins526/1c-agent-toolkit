@@ -114,6 +114,52 @@
         "custom-apache-root"
       ],
       "patch_sha256": "3c6afd607ab2f718c254feffa812b834fb97c90cafefa8562cd5244ccf9f73be"
+    },
+    {
+      "id": "web-test-openfile-gate",
+      "path": ".agents/skills/web-test/scripts/engine/nav/navigation.mjs",
+      "file": "web-test-openfile-gate.json",
+      "input_sha256": "366702609467e259a8aa8db451fb19215322366cfe8b8079023bdcbf76362b21",
+      "output_sha256": "21b69ee859b068e8147dd9cf16b711f08506e7462cd8898299b5a32f160f84af",
+      "scenarios": [
+        "unverified-external-processing-not-confirmed",
+        "verified-external-processing-open"
+      ],
+      "patch_sha256": "e1d96e8f62dcb53306367cab8d9f7cf9b4f6aeb199c721bd4d3ea64779438610"
+    },
+    {
+      "id": "web-test-safety-doc",
+      "path": ".agents/skills/web-test/SKILL.md",
+      "file": "web-test-safety-doc.json",
+      "input_sha256": "833821d6871e2302b0cac5aa0fdcd93fac5ff5e477d15403cd79544001b737aa",
+      "output_sha256": "d27daf0fba2df6a50d5b1612e68652fb5bcbc5fba447dd4fa93391ad32352636",
+      "scenarios": [
+        "unverified-external-processing-not-confirmed",
+        "ambiguous-target-rejected"
+      ],
+      "patch_sha256": "939c91d0d1ab68352bd4932d15dee32f9cd1199408ceb4d879f74a5ade292f72"
+    },
+    {
+      "id": "web-test-ambiguous-target",
+      "path": ".agents/skills/web-test/scripts/dom/forms.mjs",
+      "file": "web-test-ambiguous-target.json",
+      "input_sha256": "c70b7c870b7a0936c1a106e1a3e1a16e66e5df08041067d60b3744838bddb7de",
+      "output_sha256": "700ba4ae60a4b5936dcbb40cb5f4833d8fe4eef8d58ec15789b5e53eeb59d552",
+      "scenarios": [
+        "ambiguous-target-rejected"
+      ],
+      "patch_sha256": "8e63b039f218adc3997bf6841509ca23f66ceece605d07a9e438d0a705c7b3e7"
+    },
+    {
+      "id": "web-test-ambiguous-click",
+      "path": ".agents/skills/web-test/scripts/engine/core/click.mjs",
+      "file": "web-test-ambiguous-click.json",
+      "input_sha256": "a7b65ada54480ae08800792b4458837d897c1f9055d10bdb2749bf7e5f83e222",
+      "output_sha256": "3bd742aab7ee52990ff0b3bbf23c8f60771655fb5af34a6c8f6a557b160cd627",
+      "scenarios": [
+        "ambiguous-target-rejected"
+      ],
+      "patch_sha256": "c3c2dac978dbf8f99dd2a3c449519a2fba403cf22519fbb34d2bdc766ffbad09"
     }
   ]
 }

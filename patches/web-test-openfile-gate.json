@@ -1,0 +1,26 @@
+{
+  "id": "web-test-openfile-gate",
+  "path": ".agents/skills/web-test/scripts/engine/nav/navigation.mjs",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "366702609467e259a8aa8db451fb19215322366cfe8b8079023bdcbf76362b21",
+  "output_sha256": "21b69ee859b068e8147dd9cf16b711f08506e7462cd8898299b5a32f160f84af",
+  "scenarios": [
+    "unverified-external-processing-not-confirmed",
+    "verified-external-processing-open"
+  ],
+  "edits": [
+    {
+      "before": "import { getFormState } from '../forms/state.mjs';\n",
+      "after": "import { getFormState } from '../forms/state.mjs';\nimport { createHash } from 'node:crypto';\nimport { readFileSync } from 'node:fs';\n"
+    },
+    {
+      "before": "/**\n * Open an external data processor or report (EPF/ERF) via File → Open menu.\n * Handles the security confirmation dialog on first open.\n * @param {string} filePath - path to EPF/ERF file (absolute or relative to cwd)\n * @returns {Promise<object>} form state of the opened processor/report\n */\nexport async function openFile(filePath) {\n  ensureConnected();\n  await dismissPendingErrors();\n  const absPath = resolveProjectPath(filePath.replace(/\\\\/g, '/'));\n",
+      "after": "/**\n * Open an external data processor or report (EPF/ERF) via File → Open menu.\n * The 1C security confirmation dialog is never confirmed automatically: without\n * `{ confirmSecurity: true, approvedSha256 }` matching the file's SHA-256 the call\n * stops and returns `securityConfirmation` for an explicit human/agent decision.\n * @param {string} filePath - path to EPF/ERF file (absolute or relative to cwd)\n * @param {{confirmSecurity?: boolean, approvedSha256?: string}} [opts]\n * @returns {Promise<object>} form state of the opened processor/report\n */\nexport async function openFile(filePath, opts = {}) {\n  ensureConnected();\n  await dismissPendingErrors();\n  const absPath = resolveProjectPath(filePath.replace(/\\\\/g, '/'));\n  const { confirmSecurity = false, approvedSha256 = '' } = opts || {};\n"
+    },
+    {
+      "before": "    if (err?.confirmation) {\n      // Security confirmation — click the positive button (Продолжить/Да/OK)\n",
+      "after": "    if (err?.confirmation) {\n      // Security confirmation — only confirm an artifact whose SHA-256 the caller verified.\n      if (!confirmSecurity) {\n        return returnFormState({\n          securityConfirmation: { file: absPath, message: err.confirmation.message || '', buttons: err.confirmation.buttons },\n          opened: { file: absPath, attempt: attempt + 1, confirmed: false },\n        });\n      }\n      let actualSha256 = '';\n      try {\n        actualSha256 = createHash('sha256').update(readFileSync(absPath)).digest('hex');\n      } catch (hashError) {\n        throw new Error(`openFile: cannot read ${absPath} for SHA-256 verification: ${hashError.message}`);\n      }\n      if (!approvedSha256 || approvedSha256.toLowerCase() !== actualSha256) {\n        throw new Error(`openFile: refusing to confirm security dialog for ${absPath}; approvedSha256 does not match actual sha256=${actualSha256}`);\n      }\n      // Security confirmation — click the positive button (Продолжить/Да/OK)\n"
+    }
+  ]
+}

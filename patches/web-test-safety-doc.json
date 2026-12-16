@@ -1,0 +1,22 @@
+{
+  "id": "web-test-safety-doc",
+  "path": ".agents/skills/web-test/SKILL.md",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "833821d6871e2302b0cac5aa0fdcd93fac5ff5e477d15403cd79544001b737aa",
+  "output_sha256": "d27daf0fba2df6a50d5b1612e68652fb5bcbc5fba447dd4fa93391ad32352636",
+  "scenarios": [
+    "unverified-external-processing-not-confirmed",
+    "ambiguous-target-rejected"
+  ],
+  "edits": [
+    {
+      "before": "#### `openFile(path)` → form state\nOpen an external data processor or report (EPF/ERF) via File → Open. Handles the security confirmation dialog automatically.\n",
+      "after": "#### `openFile(path, opts?)` → form state\nOpen an external data processor or report (EPF/ERF) via File → Open. The 1C security confirmation dialog is NOT confirmed automatically: the call stops and returns `securityConfirmation` unless the caller passes `{ confirmSecurity: true, approvedSha256: '<sha256 of the verified build artifact>' }` and it matches the file's actual SHA-256. Never confirm an artifact whose hash you did not verify.\n"
+    },
+    {
+      "before": "- **Fuzzy matching** — all name lookups: exact > startsWith > includes\n",
+      "after": "- **Fuzzy matching** — all name lookups: exact > startsWith > includes. If several controls match at the winning rank, the call throws `ambiguous` with the candidate list instead of clicking one of them — refine the name or pass `{ table }`\n"
+    }
+  ]
+}

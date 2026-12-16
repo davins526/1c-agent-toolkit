@@ -1,0 +1,21 @@
+{
+  "id": "web-test-ambiguous-click",
+  "path": ".agents/skills/web-test/scripts/engine/core/click.mjs",
+  "license": "MIT",
+  "source_commit": "052f5bb18f7120f033f2f302fd4ddb5945db3edb",
+  "input_sha256": "a7b65ada54480ae08800792b4458837d897c1f9055d10bdb2749bf7e5f83e222",
+  "output_sha256": "3bd742aab7ee52990ff0b3bbf23c8f60771655fb5af34a6c8f6a557b160cd627",
+  "scenarios": [
+    "ambiguous-target-rejected"
+  ],
+  "edits": [
+    {
+      "before": "  // Retry: if not found, a modal form may still be loading (e.g. after F4).\n  if (target?.error) {\n",
+      "after": "  // Retry: if not found, a modal form may still be loading (e.g. after F4).\n  if (target?.error === 'not_found') {\n"
+    },
+    {
+      "before": "  // Spreadsheet fallback: search iframes for text match before giving up.\n  if (target?.error) {\n",
+      "after": "  // Ambiguous match: never click one of several equally matching controls.\n  if (target?.error === 'ambiguous') {\n    const list = (target.candidates || []).map(c => `${c.kind}:${c.name}${c.label ? ' [' + c.label + ']' : ''}`).join('; ');\n    throw new Error(`clickElement: \"${text}\" is ambiguous (${(target.candidates || []).length} matches: ${list}). Refine the name or pass { table }`);\n  }\n\n  // Spreadsheet fallback: search iframes for text match before giving up.\n  if (target?.error) {\n"
+    }
+  ]
+}
