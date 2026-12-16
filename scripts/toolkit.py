@@ -23,9 +23,13 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.2.0-beta.2"
+VERSION = "0.3.0-beta.1"
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 MAX_FILE = 8 * 1024 * 1024
+CAPABILITIES = ("build", "database", "web-testing", "admin")
+RUNTIMES = ("python", "powershell")
+EXTRAS_DIRS = (".claude/hooks", ".opencode/plugins/cc-1c-skills-hooks", ".1c-agent-toolkit/upstream")
+PINNED_PYTHON = {"lxml": "6.2.1", "Pillow": "13.0.0", "psutil": "7.2.2"}
 
 
 class ToolkitError(Exception):
@@ -104,6 +108,61 @@ def detect(home):
     return result
 
 
+PROFILE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
+
+
+def hermes_root():
+    env = os.environ.get("HERMES_HOME")
+    if env:
+        home = no_links(Path(env).absolute())
+        if home.parent.name == "profiles":
+            return home.parent.parent
+        return home
+    if os.name == "nt":
+        base = os.environ.get("LOCALAPPDATA")
+        return no_links((Path(base) if base else Path.home() / "AppData" / "Local").absolute() / "hermes")
+    for candidate in (Path.home() / ".local/share/hermes", Path.home() / ".hermes"):
+        if candidate.is_dir():
+            return no_links(candidate.absolute())
+    return Path.home() / ".local/share/hermes"
+
+
+def resolve_hermes_profile(name):
+    if not isinstance(name, str) or not PROFILE_NAME.fullmatch(name) or name in (".", ".."):
+        raise ToolkitError(f"Invalid Hermes profile name: {name!r}")
+    env = os.environ.get("HERMES_HOME")
+    root = hermes_root()
+    candidates = []
+    if name == "default":
+        if env:
+            home = no_links(Path(env).absolute())
+            if home.parent.name == "profiles":
+                candidates.append(home.parent.parent)
+            else:
+                candidates.append(home)
+        candidates += [root, Path.home() / ".hermes", Path.home() / ".local/share/hermes"]
+    else:
+        if env:
+            home = no_links(Path(env).absolute())
+            if home.parent.name == "profiles" and home.name == name:
+                candidates.append(home)
+            if home.parent.name == "profiles":
+                candidates.append(home.parent / name)
+            else:
+                candidates.append(home / "profiles" / name)
+        candidates += [root / "profiles" / name, Path.home() / ".hermes" / "profiles" / name,
+                       Path.home() / ".local/share/hermes" / "profiles" / name]
+    seen = []
+    for candidate in candidates:
+        candidate = no_links(candidate)
+        if str(candidate) in seen:
+            continue
+        seen.append(str(candidate))
+        if candidate.is_dir():
+            return candidate
+    raise ToolkitError(f"Hermes profile not found: {name}; checked " + ", ".join(seen))
+
+
 def get_agent(args):
     agents = load_agents()
     if args.agent == "auto":
@@ -115,18 +174,45 @@ def get_agent(args):
     if args.agent not in agents:
         raise ToolkitError(f"Unknown agent: {args.agent}")
     agent = dict(agents[args.agent])
+    agent["_default_skills_dir"] = agent["skills_dir"]
+    agent["_scope"] = getattr(args, "scope", "user")
     explicit = getattr(args, "skills_dir", None)
+    if agent["_scope"] == "project":
+        if explicit:
+            target = no_links(Path(explicit).absolute())
+            if not target.is_relative_to(args.home):
+                raise ToolkitError("--skills-dir must be inside --home so ownership stays confined")
+            agent["skills_dir"] = target.relative_to(args.home).as_posix()
+        else:
+            project_dir = agent.get("project_skills_dir")
+            if not project_dir:
+                raise ToolkitError(f"Project-scope skill directory is not documented for {agent['id']}")
+            agent["skills_dir"] = project_dir
+        return agent
+    hermes_profile = getattr(args, "hermes_profile", None)
     if explicit:
         target = no_links(Path(explicit).absolute())
         if not target.is_relative_to(args.home):
             raise ToolkitError("--skills-dir must be inside --home so ownership stays confined")
         agent["skills_dir"] = target.relative_to(args.home).as_posix()
-    elif agent["id"] == "hermes" and os.environ.get("HERMES_HOME"):
+    elif agent["id"] == "hermes" and hermes_profile:
+        profile_dir = resolve_hermes_profile(hermes_profile)
+        if not profile_dir.is_relative_to(args.home):
+            raise ToolkitError("Hermes profile is outside --home; choose a common --home explicitly")
+        agent["skills_dir"] = (profile_dir / "skills").relative_to(args.home).as_posix()
+        agent["hermes_profile"] = hermes_profile
+    elif agent["id"] == "hermes" and os.environ.get("HERMES_HOME") and args.home == Path.home().absolute():
         target = no_links(Path(os.environ["HERMES_HOME"]).absolute() / "skills")
         if not target.is_relative_to(args.home):
             raise ToolkitError("HERMES_HOME is outside --home; choose a common --home explicitly")
         agent["skills_dir"] = target.relative_to(args.home).as_posix()
-    if agent["id"] == "hermes" and os.environ.get("HERMES_HOME"):
+    if agent["id"] == "hermes" and hermes_profile and not explicit:
+        profile_dir = resolve_hermes_profile(hermes_profile)
+        config = no_links(profile_dir / "config.yaml")
+        if config.is_relative_to(args.home):
+            agent["mcp"] = dict(agent.get("mcp", {}))
+            agent["mcp"]["config_file"] = config.relative_to(args.home).as_posix()
+    elif agent["id"] == "hermes" and os.environ.get("HERMES_HOME") and not explicit and args.home == Path.home().absolute():
         config = no_links(Path(os.environ["HERMES_HOME"]).absolute() / "config.yaml")
         if not config.is_relative_to(args.home):
             raise ToolkitError("HERMES_HOME config is outside --home")
@@ -140,23 +226,46 @@ def get_agent(args):
     return agent
 
 
-def component_lock():
+def lock_components():
     lock = read_json(ROOT / "catalog/dependency-lock.json")
-    components = lock["components"]
-    if len(components) != 1:
-        raise ToolkitError("This release expects one audited skills component")
-    component = components[0]
-    if not re.fullmatch(r"[0-9a-f]{40}", component["commit"]):
-        raise ToolkitError("Dependency must use an immutable commit SHA")
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", component["repository"]):
-        raise ToolkitError("Invalid repository")
-    for f in component["files"]:
-        safe_relative(f["path"])
-        if not re.fullmatch(r"[0-9a-f]{40}", f["git_blob_sha"]):
-            raise ToolkitError("Invalid blob hash")
-    if len({f["path"].casefold() for f in component["files"]}) != len(component["files"]):
-        raise ToolkitError("Case-insensitive duplicate source paths")
-    return component
+    components = lock.get("components")
+    if not isinstance(components, list) or not components:
+        raise ToolkitError("Dependency lock has no components")
+    identifiers = set()
+    for component in components:
+        if not isinstance(component, dict) or not isinstance(component.get("id"), str) or component["id"] in identifiers:
+            raise ToolkitError("Invalid or duplicate dependency component id")
+        identifiers.add(component["id"])
+        if not re.fullmatch(r"[0-9a-f]{40}", component.get("commit", "")):
+            raise ToolkitError("Dependency must use an immutable commit SHA")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", component.get("repository", "")):
+            raise ToolkitError("Invalid repository")
+        files = component.get("files")
+        if not isinstance(files, list) or not files:
+            raise ToolkitError(f"Component {component['id']} has no locked files")
+        for f in files:
+            safe_relative(f["path"])
+            if not re.fullmatch(r"[0-9a-f]{40}", f.get("git_blob_sha", "")):
+                raise ToolkitError("Invalid blob hash")
+        if len({f["path"].casefold() for f in files}) != len(files):
+            raise ToolkitError("Case-insensitive duplicate source paths")
+    return components
+
+
+def component_lock():
+    components = lock_components()
+    primary = [c for c in components if c["id"] == "cc-1c-skills"]
+    if len(primary) != 1:
+        raise ToolkitError("Dependency lock must contain exactly one cc-1c-skills component")
+    return primary[0]
+
+
+def tooling_component():
+    components = lock_components()
+    found = [c for c in components if c["id"] == "cc-1c-skills-tooling"]
+    if len(found) > 1:
+        raise ToolkitError("Duplicate tooling component")
+    return found[0] if found else None
 
 
 def source_cache(args, component):
@@ -212,6 +321,19 @@ def catalog():
     return read_json(ROOT / "catalog/skills.json")["skills"]
 
 
+def allowed_capabilities(args):
+    raw = getattr(args, "allow", None) or []
+    values = []
+    if isinstance(raw, str):
+        raw = [raw]
+    for item in raw:
+        values.extend(part.strip() for part in str(item).split(",") if part.strip())
+    unknown = sorted(set(values) - set(CAPABILITIES))
+    if unknown:
+        raise ToolkitError("Unknown capability: " + ", ".join(unknown) + "; allowed: " + ", ".join(CAPABILITIES))
+    return set(values)
+
+
 def select_skills(args):
     entries = {x["id"]: x for x in catalog()}
     profiles = read_json(ROOT / "catalog/profiles.json")["profiles"]
@@ -237,6 +359,13 @@ def select_skills(args):
         raise ToolkitError("Experimental selection requires --experimental")
     if any(args.agent not in x["supported_agents"] for x in selected):
         raise ToolkitError("Selected skill has no adapter for this agent")
+    required = sorted({cap for skill in selected for cap in skill.get("capabilities", [])})
+    allowed = allowed_capabilities(args)
+    missing = [cap for cap in required if cap not in allowed]
+    if missing:
+        raise ToolkitError("Selected skills require explicit opt-in capabilities: " + ", ".join(missing)
+                           + "; re-run with --allow " + ",".join(missing)
+                           + " (and verify an explicitly permitted, isolated environment)")
     return selected
 
 
@@ -257,6 +386,29 @@ def adapt_markdown(data, target, skill_file=True):
             fields[field] = m.group(1).strip()
         text = "---\n" + "\n".join(f"{k}: {v}" for k, v in fields.items()) + "\n---" + text[end + 4:]
     return text.replace(".agents/skills/", target.as_posix().rstrip("/") + "/").encode("utf-8")
+
+
+PY_INVOCATION = re.compile(r"python\s+(?P<q>[\"']?)(?P<path>[^\"\s]+?)\.py(?P=q)")
+
+
+def adapt_runtime(text, runtime, agent_id, ps_relative_paths):
+    """Rewrite Python invocations to PowerShell only when the same skill ships the .ps1 twin."""
+    if runtime != "powershell":
+        return text
+    bypass = " -ExecutionPolicy Bypass" if agent_id == "codex" else ""
+
+    def replace(match):
+        path = match.group("path")
+        quote = match.group("q")
+        candidates = []
+        for index, char in enumerate(path):
+            if char in "/\\":
+                candidates.append(path[index + 1:])
+        if not any((candidate + ".ps1") in ps_relative_paths for candidate in candidates):
+            return match.group(0)
+        return f"powershell.exe -NoProfile{bypass} -File {quote}{path}.ps1{quote}"
+
+    return PY_INVOCATION.sub(replace, text)
 
 
 def role_files(agent, home):
@@ -285,7 +437,13 @@ def role_files(agent, home):
 
 
 def state_path(home, agent):
-    return inside(home, f".local/share/1c-agent-toolkit/{agent['id']}/manifest.json")
+    if agent.get("_scope") == "project":
+        return inside(home, f".1c-agent-toolkit/{agent['id']}/manifest.json")
+    default = agent.get("_default_skills_dir", agent["skills_dir"])
+    if agent["skills_dir"] == default:
+        return inside(home, f".local/share/1c-agent-toolkit/{agent['id']}/manifest.json")
+    key = hashlib.sha256(agent["skills_dir"].encode("utf-8")).hexdigest()[:12]
+    return inside(home, f".local/share/1c-agent-toolkit/{agent['id']}/instances/{key}/manifest.json")
 
 
 @contextmanager
@@ -307,6 +465,15 @@ def install_lock(home, agent):
 
 def read_state(home, agent):
     path = state_path(home, agent)
+    if not path.exists() and agent["skills_dir"] != agent.get("_default_skills_dir", agent["skills_dir"]):
+        legacy = inside(home, f".local/share/1c-agent-toolkit/{agent['id']}/manifest.json")
+        if legacy.exists():
+            candidate = read_json(legacy)
+            prefix = agent["skills_dir"] + "/"
+            files = candidate.get("files") if isinstance(candidate, dict) else None
+            if isinstance(files, dict) and files and all(name.startswith(prefix) or
+                    any(name.startswith(root + "/") for root in EXTRAS_DIRS) for name in files):
+                path = legacy
     if not path.exists():
         return {"schema_version": 1, "agent": agent["id"], "files": {}}
     result = read_json(path)
@@ -315,6 +482,10 @@ def read_state(home, agent):
     roots = [agent["skills_dir"] + "/"]
     if agent.get("subagents_dir"):
         roots.append(agent["subagents_dir"] + "/1c-toolkit-")
+    extras = result.get("extras", [])
+    if not isinstance(extras, list) or any(not isinstance(e, str) or e not in EXTRAS_DIRS for e in extras):
+        raise ToolkitError("Invalid ownership manifest extras")
+    roots.extend(extra + "/" for extra in extras)
     catalog_ids = {x["id"] for x in catalog()}
     for relative, info in result["files"].items():
         inside(home, relative)
@@ -355,9 +526,12 @@ def apply_files(home, agent, desired, state, args, remove=False):
         new_state.update(version=VERSION, component=component_lock()["commit"],
                          skills=sorted(set(state.get("skills", [])) | set(args.skill or [])),
                          profile=args.profile,
+                         runtime=getattr(args, "runtime", state.get("runtime")),
+                         scope=getattr(args, "scope", state.get("scope", "user")),
                          roctup_checkout=str(args.roctup_skills.resolve()) if getattr(args, "roctup_skills", None) else state.get("roctup_checkout"))
     else:
         new_state["skills"] = []
+        new_state["extras"] = []
     new_manifest = json_bytes(new_state)
     old_manifest = manifest.read_bytes() if manifest.exists() else None
     if changes or new_manifest != old_manifest:
@@ -399,8 +573,96 @@ def apply_files(home, agent, desired, state, args, remove=False):
     print(f"Verified write transaction; original files saved in {backup}")
 
 
+def check_runtime(args):
+    runtime = getattr(args, "runtime", "python") or "python"
+    if runtime == "auto":
+        runtime = "python"
+    if runtime not in RUNTIMES:
+        raise ToolkitError("Unknown runtime: " + str(runtime) + "; allowed: " + ", ".join(RUNTIMES))
+    if runtime == "powershell" and not (shutil.which("powershell") or shutil.which("pwsh")):
+        raise ToolkitError("PowerShell runtime requested but neither powershell nor pwsh is available on this host")
+    args.runtime = runtime
+    return runtime
+
+
+def build_tooling_extras(args):
+    """Return (desired_files, owned_prefixes, note) for optional upstream tooling."""
+    desired = {}
+    prefixes = set()
+    if not getattr(args, "hooks", False) and not getattr(args, "with_upstream_tools", False):
+        return desired, prefixes, None
+    if args.scope != "project":
+        raise ToolkitError("--with-hooks and --with-upstream-tools require --scope project --project-dir")
+    component = tooling_component()
+    if component is None:
+        raise ToolkitError("Dependency lock has no cc-1c-skills-tooling component")
+    cache = fetch_source(args, component)
+    license_data = inside(cache, component["license_path"]).read_bytes()
+    files = {entry["path"]: entry for entry in component["files"]}
+    note = None
+    if getattr(args, "hooks", False):
+        if args.agent == "claude-code":
+            root = ".claude/hooks"
+            for path in files:
+                if not path.startswith("hooks/") or path.startswith(("hooks/opencode/", "hooks/test/")):
+                    continue
+                rel = root + "/" + path[len("hooks/"):]
+                desired[rel] = inside(cache, path).read_bytes()
+            prefixes.add(root)
+            note = ("Claude Code hooks packaged in .claude/hooks. Merging hooks/hooks.json into project "
+                    ".claude/settings.json is a manual stage-2 step; the installer does not edit user settings.")
+        elif args.agent == "opencode":
+            root = ".opencode/plugins/cc-1c-skills-hooks"
+            for path in files:
+                if path.startswith("hooks/opencode/"):
+                    rel_path = path[len("hooks/opencode/"):]
+                    target = root + "/" + rel_path
+                elif path.startswith("hooks/") and path.endswith(".mjs") and not path.startswith("hooks/test/"):
+                    rel_path = path[len("hooks/"):]
+                    target = root + "/hooks/" + rel_path
+                else:
+                    continue
+                desired[target] = inside(cache, path).read_bytes()
+            prefixes.add(root)
+            note = ("OpenCode plugin packaged in .opencode/plugins/cc-1c-skills-hooks; enablement wiring "
+                    "into the development cycle is a stage-2 task.")
+        else:
+            raise ToolkitError("--with-hooks currently supports claude-code and opencode adapters")
+    if getattr(args, "with_upstream_tools", False):
+        root = ".1c-agent-toolkit/upstream"
+        mapping = {
+            "scripts/switch.py": root + "/switch.py",
+            "scripts/switch-to-python.py": root + "/switch-to-python.py",
+            "scripts/switch-to-powershell.py": root + "/switch-to-powershell.py",
+            ".v8-project.example.json": root + "/v8-project.example.json",
+            "requirements.txt": root + "/requirements.txt",
+        }
+        for path, target in mapping.items():
+            if path not in files:
+                raise ToolkitError("Tooling lock is missing " + path)
+            desired[target] = inside(cache, path).read_bytes()
+        for path in files:
+            if path.startswith("docs/") and path.endswith(".md"):
+                desired[root + "/docs/" + path[len("docs/"):]] = inside(cache, path).read_bytes()
+        prefixes.add(root)
+        note = (note + " " if note else "") + (
+            "Upstream switch.py/.v8-project example/guides packaged under .1c-agent-toolkit/upstream; "
+            "they are not wired into project settings.")
+    for prefix in prefixes:
+        provenance = json_bytes({
+            "repository": component["repository"], "commit": component["commit"],
+            "license": component["license"], "packaged_root": prefix,
+            "changes": ["packaged as optional project extras; no upstream edits"],
+            "scope": "stage-1 packaging; runtime integration belongs to stage 2",
+        })
+        desired[prefix + "/UPSTREAM-LICENSE"] = license_data
+        desired[prefix + "/TOOLKIT-PROVENANCE.json"] = provenance
+    return desired, prefixes, note
+
+
 def install(args):
     agent = get_agent(args)
+    runtime = check_runtime(args)
     selected = select_skills(args)
     component = component_lock()
     state = read_state(args.home, agent)
@@ -425,9 +687,17 @@ def install(args):
             path = inside(args.home, f"{agent['skills_dir']}/{entry['id']}")
             if path.exists() and not any(name.startswith(f"{agent['skills_dir']}/{entry['id']}/") for name in state["files"]):
                 collisions.append(str(path))
+        if getattr(args, "hooks", False) and args.scope != "project":
+            raise ToolkitError("--with-hooks requires --scope project --project-dir")
+        if getattr(args, "with_upstream_tools", False) and args.scope != "project":
+            raise ToolkitError("--with-upstream-tools requires --scope project --project-dir")
         print(json.dumps({"agent": agent["id"], "profile": args.profile,
                           "skills": [x["id"] for x in selected], "commit": component["commit"],
                           "destination": str(args.home / agent["skills_dir"]), "team": args.team,
+                          "scope": getattr(args, "scope", "user"), "runtime": runtime,
+                          "allow_capabilities": sorted(allowed_capabilities(args)),
+                          "hooks": bool(getattr(args, "hooks", False)),
+                          "upstream_tools": bool(getattr(args, "with_upstream_tools", False)),
                           "dry_run": True, "network": "none", "writes": "none",
                           "foreign_skill_directories": collisions,
                           "python_dependencies": versions,
@@ -447,15 +717,22 @@ def install(args):
             raise ToolkitError(f"SKILL.md is not locked for {skill['id']}")
         if not inside(cache, source + "/SKILL.md").is_file():
             raise ToolkitError(f"Missing SKILL.md for {skill['id']}")
-        for entry in component["files"]:
-            if not entry["path"].startswith(source + "/"):
-                continue
+        skill_files = [entry for entry in component["files"] if entry["path"].startswith(source + "/")]
+        relative_paths = {entry["path"][len(source) + 1:] for entry in skill_files}
+        ps_relative_paths = {relative for relative in relative_paths if relative.endswith(".ps1")}
+        for entry in skill_files:
             relative = entry["path"][len(source) + 1:]
+            if runtime == "python" and relative.endswith(".ps1") and relative[:-4] + ".py" in relative_paths:
+                continue
+            if runtime == "powershell" and relative.endswith(".py") and relative[:-3] + ".ps1" in relative_paths:
+                continue
             data = inside(cache, entry["path"]).read_bytes()
             from patches import apply_patch as apply_upstream_patch
             data = apply_upstream_patch(entry["path"], data)
             if relative.endswith(".md"):
                 data = adapt_markdown(data, target, relative == "SKILL.md")
+                if runtime == "powershell":
+                    data = adapt_runtime(data.decode("utf-8"), runtime, agent["id"], ps_relative_paths).encode("utf-8")
             if relative == "SKILL.md" and (ROOT / "rules/onec-runtime.md").is_file():
                 data += b"\n\n## Optional live 1C verification\nRead [runtime access rules](references/onec-runtime.md) before any live MCP call.\n"
             desired[f"{agent['skills_dir']}/{skill['id']}/{relative}"] = data
@@ -472,17 +749,26 @@ def install(args):
         desired[f"{agent['skills_dir']}/{skill['id']}/TOOLKIT-PROVENANCE.json"] = json_bytes({
             "repository": component["repository"], "commit": component["commit"],
             "license": component["license"], "source_path": source,
+            "runtime": runtime,
             "changes": ["portable name/description frontmatter", "absolute installed script paths", "versioned corrective patches (see patches/manifest.json)", "optional runtime access instructions"],
-            "patches": [item for entry in component["files"] if entry["path"].startswith(source + "/")
+            "patches": [item for entry in skill_files
                         if (item := __import__("patches").patch_provenance(entry["path"])) is not None],
             "roctup_reference_pack": bool(getattr(args, "roctup_skills", None))})
     if args.team:
         roles, note = role_files(agent, args.home)
         print(note)
         desired.update(roles)
-    # Updating a selected skill removes its obsolete owned files, but preserves
-    # other profiles and unknown user files. The shared preflight detects edits.
+    extra_files, extra_prefixes, extra_note = build_tooling_extras(args)
+    if extra_note:
+        print(extra_note)
+    desired.update(extra_files)
+    state.setdefault("files", {})
+    new_extras = sorted(set(state.get("extras", [])) | set(extra_prefixes))
+    state["extras"] = new_extras
+    # Updating a selected skill (or a packaged extra) removes obsolete owned
+    # files, but preserves other profiles and unknown user files.
     selected_prefixes = [f"{agent['skills_dir']}/{x['id']}/" for x in selected]
+    selected_prefixes += [prefix + "/" for prefix in new_extras]
     for relative in state["files"]:
         if relative not in desired and any(relative.startswith(prefix) for prefix in selected_prefixes):
             desired[relative] = None
@@ -503,7 +789,8 @@ def verify(args):
     if not state["files"]:
         raise ToolkitError("No installed files recorded")
     print(json.dumps({"verified_files": len(state["files"]), "agent_discovery": "not-tested",
-                      "platform_1c": "not-tested", "agent": agent["id"]}, indent=2))
+                      "platform_1c": "not-tested", "agent": agent["id"],
+                      "runtime": state.get("runtime", "python"), "scope": state.get("scope", "user")}, indent=2))
 
 
 def uninstall(args):
@@ -519,13 +806,264 @@ def list_catalog(args):
     print(json.dumps(selected, ensure_ascii=False, indent=2))
 
 
+def _first_version(executable, arguments):
+    try:
+        proc = subprocess.run([executable, *arguments], capture_output=True, text=True, timeout=15)
+        text = (proc.stdout or proc.stderr).strip().splitlines()
+        return text[0].strip() if text else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _tool_status(names, version_arguments):
+    for name in names:
+        path = shutil.which(name)
+        if path:
+            return {"available": True, "path": path, "version": _first_version(path, version_arguments)}
+    return {"available": False, "path": None, "version": None}
+
+
+def find_1c():
+    env_path = os.environ.get("V8PATH") or os.environ.get("V8_PATH")
+    executables = []
+    existing = shutil.which("1cv8")
+    if existing:
+        executables.append(existing)
+    if env_path:
+        for name in ("1cv8", "1cv8.exe"):
+            candidate = Path(env_path) / name
+            if candidate.is_file():
+                executables.append(str(candidate))
+    if os.name == "nt":
+        roots = [Path(os.environ.get(key, "")) / "1cv8" for key in ("ProgramFiles", "ProgramFiles(x86)") if os.environ.get(key)]
+    else:
+        roots = [Path("/opt/1cv8")]
+    for root in roots:
+        if not root.is_dir():
+            continue
+        try:
+            for candidate in sorted(root.glob("*/bin/1cv8*"), reverse=True):
+                if candidate.is_file() and candidate.name.lower() in ("1cv8", "1cv8.exe"):
+                    executables.append(str(candidate))
+        except OSError:
+            pass
+    executables = sorted(set(executables))
+    versions = []
+    for path in executables:
+        parts = Path(path).parts
+        for part in reversed(parts[:-1]):
+            if re.fullmatch(r"\d+(?:\.\d+)+", part):
+                versions.append(part)
+                break
+    return {"available": bool(executables), "executables": executables,
+            "versions": sorted(set(versions), reverse=True), "v8path_env": bool(env_path)}
+
+
+def python_package_status(names):
+    result = {}
+    for package in names:
+        try:
+            result[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            result[package] = None
+    return result
+
+
+def playwright_status(args=None, agent=None):
+    browser_dirs = [Path.home() / ".cache/ms-playwright"]
+    if os.name == "nt":
+        local = os.environ.get("LOCALAPPDATA")
+        if local:
+            browser_dirs.append(Path(local) / "ms-playwright")
+    browsers = any(path.is_dir() and any(path.iterdir()) for path in browser_dirs if path.exists())
+    package_paths = []
+    if agent is not None and args is not None:
+        package_paths.append(args.home / agent["skills_dir"] / "web-test/scripts/node_modules/playwright/package.json")
+    return {"package_installed": any(path.is_file() for path in package_paths),
+            "package_path_checked": [str(path) for path in package_paths],
+            "browsers_downloaded": browsers,
+            "browser_cache": [str(path) for path in browser_dirs if path.exists()]}
+
+
+def system_report(args=None, agent=None, selected=None):
+    node_names = ["node", "node.exe"]
+    report = {
+        "os": platform.system(),
+        "python": {"available": True, "version": platform.python_version(), "executable": sys.executable},
+        "powershell": _tool_status(["pwsh", "powershell", "powershell.exe"],
+                                   ["-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"]),
+        "node": _tool_status(node_names, ["--version"]),
+        "npm": _tool_status(["npm", "npm.cmd"], ["--version"]),
+        "git": _tool_status(["git"], ["--version"]),
+        "platform_1c": find_1c(),
+        "playwright": playwright_status(args, agent),
+        "python_packages": python_package_status(["lxml", "Pillow", "psutil"]),
+    }
+    if selected is not None:
+        packages = sorted({package for skill in selected for package in skill.get("python_dependencies", [])})
+        needs_node = any("node" in " ".join(skill.get("runtime_dependencies", [])).lower() for skill in selected)
+        caps = sorted({cap for skill in selected for cap in skill.get("capabilities", [])})
+        pkg_status = python_package_status(packages)
+        missing = [package for package, version in pkg_status.items() if version is None]
+        playwright_required = any(skill["id"] == "web-test" for skill in selected)
+        playwright_ready = bool(report["playwright"].get("package_installed") and report["playwright"].get("browsers_downloaded"))
+        report["selection"] = {
+            "skills": [skill["id"] for skill in selected],
+            "required_capabilities": caps,
+            "python_packages": pkg_status,
+            "missing_python_packages": missing,
+            "node_required": needs_node,
+            "node_available": report["node"]["available"],
+            "playwright_required": playwright_required,
+            "playwright_ready": playwright_ready,
+            "platform_1c_required": bool(caps),
+            "platform_1c_available": report["platform_1c"]["available"],
+            "status": "missing-dependencies" if (missing or (needs_node and not report["node"]["available"])
+                                                  or (playwright_required and not playwright_ready)
+                                                  or (bool(caps) and not report["platform_1c"]["available"])) else "ready",
+        }
+    return report
+
+
+def diagnose(args):
+    agent = None
+    selected = None
+    selection_error = None
+    try:
+        agent = get_agent(args) if args.agent != "auto" or args.profile != "developer" or args.skill else None
+        if args.profile != "developer" or args.skill or args.agent != "auto":
+            selected = select_skills(args)
+    except ToolkitError as exc:
+        selection_error = str(exc)
+    report = system_report(args, agent, selected)
+    if selection_error:
+        report["selection_error"] = selection_error
+    report["verification"] = "environment-diagnostics-only; no 1C or agent execution"
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if args.strict and (selection_error or (selected is not None and report["selection"]["status"] != "ready")):
+        return 1
+    return 0
+
+
+def pinned_python_versions():
+    versions = dict(PINNED_PYTHON)
+    path = ROOT / "requirements-upstream.txt"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            match = re.match(r"^([A-Za-z0-9_.-]+)==([^\s#]+)", line.strip())
+            if match:
+                versions[match.group(1)] = match.group(2)
+    return versions
+
+
+def install_deps(args):
+    agent = get_agent(args)
+    selected = select_skills(args)
+    version_mode = pinned_python_versions()
+    packages = sorted({package for skill in selected for package in skill.get("python_dependencies", [])})
+    current = python_package_status(packages)
+    node_project = None
+    playwright_required = any(skill["id"] == "web-test" for skill in selected)
+    if any("node" in " ".join(skill.get("runtime_dependencies", [])).lower() for skill in selected):
+        node_project = str(args.home / agent["skills_dir"] / "web-test/scripts")
+    plan = {
+        "agent": agent["id"], "skills": [skill["id"] for skill in selected],
+        "runtime": getattr(args, "runtime", "python"),
+        "python_packages": [{"package": package, "pinned": version_mode.get(package),
+                             "installed": current[package],
+                             "install": current[package] is None} for package in packages],
+        "node_project": node_project,
+        "playwright_required": playwright_required,
+        "playwright": playwright_status(args, agent),
+        "apply": bool(args.apply), "offline": bool(args.offline),
+        "network_required": any(current[package] is None for package in packages) or bool(node_project),
+    }
+    print(json.dumps({"plan": plan}, ensure_ascii=False, indent=2))
+    if not args.apply:
+        return 0
+    if args.offline:
+        raise ToolkitError("--apply cannot be combined with --offline")
+    for entry in plan["python_packages"]:
+        if not entry["install"]:
+            continue
+        pinned = entry["pinned"]
+        if not pinned:
+            raise ToolkitError("No pinned version recorded for " + entry["package"])
+        proc = subprocess.run([sys.executable, "-m", "pip", "install", f"{entry['package']}=={pinned}"],
+                              capture_output=True, text=True)
+        if proc.returncode:
+            raise ToolkitError(f"pip install failed for {entry['package']}: " + (proc.stderr or proc.stdout)[-400:])
+    if node_project:
+        npm = shutil.which("npm") or shutil.which("npm.cmd")
+        if not npm:
+            raise ToolkitError("npm is unavailable; cannot install Playwright for web-test")
+        scripts = Path(node_project)
+        if not scripts.is_dir():
+            raise ToolkitError("Install the web-test skill before installing its Node dependencies")
+        proc = subprocess.run([npm, "ci"], cwd=scripts, capture_output=True, text=True)
+        if proc.returncode:
+            raise ToolkitError("npm ci failed: " + (proc.stderr or proc.stdout)[-400:])
+        if playwright_required:
+            npx = shutil.which("npx") or shutil.which("npx.cmd")
+            if not npx:
+                raise ToolkitError("npx is unavailable; cannot install Chromium for Playwright")
+            proc = subprocess.run([npx, "playwright", "install", "chromium"], cwd=scripts, capture_output=True, text=True)
+            if proc.returncode:
+                raise ToolkitError("playwright install failed: " + (proc.stderr or proc.stdout)[-400:])
+    print(json.dumps({"applied": True, "agent": agent["id"], "skills": plan["skills"]}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _prompt(question, default=None, choices=None):
+    suffix = f" [{default}]" if default is not None else ""
+    sys.stdout.write(f"{question}{suffix}: ")
+    sys.stdout.flush()
+    line = sys.stdin.readline()
+    if not line:
+        raise ToolkitError("Interactive input ended")
+    value = line.strip() or (str(default) if default is not None else "")
+    if choices and value not in choices:
+        raise ToolkitError(f"Expected one of: {', '.join(choices)}")
+    return value
+
+
+def interactive(args):
+    agents = sorted(load_agents().keys())
+    profiles = sorted(read_json(ROOT / "catalog/profiles.json")["profiles"])
+    default_agent = args.agent if args.agent in agents else "hermes"
+    args.agent = _prompt("Agent", default_agent, agents)
+    args.profile = _prompt("Profile", args.profile if args.profile in profiles else "developer", profiles)
+    args.runtime = _prompt("Runtime", args.runtime if args.runtime in ("python", "powershell", "auto") else "python",
+                           ["python", "powershell", "auto"])
+    args.scope = _prompt("Scope", args.scope if args.scope in ("user", "project") else "user", ["user", "project"])
+    if args.scope == "project":
+        args.project_dir = Path(_prompt("Project directory", str(args.project_dir or Path.cwd())))
+    target = _prompt("Explicit skills directory (empty = adapter default)", "")
+    if target:
+        args.skills_dir = Path(target)
+    if args.agent == "hermes" and not target:
+        profile = _prompt("Hermes profile (empty = HERMES_HOME/default resolution)", "")
+        if profile:
+            args.hermes_profile = profile
+    entries = {x["id"]: x for x in catalog()}
+    profile_skills = read_json(ROOT / "catalog/profiles.json")["profiles"][args.profile]["skills"]
+    needed = sorted({cap for sid in profile_skills for cap in entries.get(sid, {}).get("capabilities", [])})
+    allowed = allowed_capabilities(args)
+    for capability in needed:
+        answer = _prompt(f"Explicit opt-in for capability '{capability}' (y/N)", "n", ["y", "n", "Y", "N"])
+        if answer.lower() == "y":
+            allowed.add(capability)
+    args.allow = sorted(allowed)
+
+
 def main(argv=None):
     runtime_args = list(sys.argv[1:] if argv is None else argv)
     if runtime_args and runtime_args[0] == "runtime":
         from onec_runtime import main as runtime_main
         return runtime_main(runtime_args[1:])
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command", choices=["detect", "list", "fetch", "install", "update", "uninstall", "verify"])
+    p.add_argument("command", choices=["detect", "list", "fetch", "diagnose", "install", "update", "uninstall",
+                                       "verify", "install-deps"])
     p.add_argument("--version", action="version", version=VERSION)
     p.add_argument("--agent", default="auto")
     p.add_argument("--profile", default="developer")
@@ -533,6 +1071,19 @@ def main(argv=None):
     p.add_argument("--category")
     p.add_argument("--tag")
     p.add_argument("--home", type=Path, default=Path.home(), help="Agent user home; temporary home for isolated tests")
+    p.add_argument("--project-dir", type=Path, help="Project root for --scope project")
+    p.add_argument("--scope", choices=["user", "project"], default="user")
+    p.add_argument("--hermes-profile", help="Hermes named profile (resolved under HERMES_HOME/platform Hermes root)")
+    p.add_argument("--runtime", choices=["python", "powershell", "auto"], default="python")
+    p.add_argument("--allow", action="append", default=[],
+                   help="Explicit opt-in capability; repeatable or comma-separated: build,database,web-testing,admin")
+    p.add_argument("--with-hooks", dest="hooks", action="store_true",
+                   help="Package upstream hooks into project scope (claude-code/opencode)")
+    p.add_argument("--with-upstream-tools", action="store_true",
+                   help="Package upstream switch.py, .v8-project example and guides into project scope")
+    p.add_argument("--interactive", "-i", action="store_true", help="Prompt for agent, profile, runtime, scope and opt-ins")
+    p.add_argument("--apply", action="store_true", help="Apply install-deps plan (default is dry-run)")
+    p.add_argument("--strict", action="store_true", help="diagnose exits 1 on missing selection requirements")
     p.add_argument("--cache", type=Path, default=ROOT / ".toolkit/sources")
     p.add_argument("--skills-dir", type=Path, help="Explicit skill root inside --home")
     p.add_argument("--offline", action="store_true")
@@ -543,8 +1094,23 @@ def main(argv=None):
     p.add_argument("--roctup-skills", type=Path, help="Verified pinned ROCTUP checkout; optional GPL reference pack")
     args = p.parse_args(argv)
     try:
-        args.home = no_links(args.home.absolute())
         args.cache = no_links(args.cache.absolute())
+        if args.interactive:
+            if args.command not in ("install", "update"):
+                raise ToolkitError("--interactive is supported only for install/update")
+            interactive(args)
+        if args.scope == "project":
+            if not args.project_dir:
+                raise ToolkitError("--scope project requires --project-dir")
+            project = no_links(args.project_dir.absolute())
+            if not project.is_dir():
+                raise ToolkitError("--project-dir must be an existing directory")
+            args.home = project
+            args.project_dir = project
+        else:
+            if args.project_dir:
+                raise ToolkitError("--project-dir requires --scope project")
+            args.home = no_links(args.home.absolute())
         if args.command == "detect":
             print(json.dumps({"os": platform.system(), "python": platform.python_version(),
                               "agents": detect(args.home)}, ensure_ascii=False, indent=2))
@@ -553,10 +1119,15 @@ def main(argv=None):
         elif args.command == "fetch":
             if args.dry_run:
                 print("Dry run: dependency lock inspected; no downloads or writes")
-                component_lock()
+                lock_components()
             else:
-                fetch_source(args, component_lock())
+                for component in lock_components():
+                    fetch_source(args, component)
                 print("Pinned dependency files verified")
+        elif args.command == "diagnose":
+            return diagnose(args)
+        elif args.command == "install-deps":
+            return install_deps(args)
         elif args.command in ("install", "update"):
             if args.dry_run:
                 install(args)

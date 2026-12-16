@@ -1,2 +1,8 @@
-# Runtime for the selected upstream Python XML skills; not auto-installed.
+# Pinned runtime/test Python dependencies for the pinned cc-1c-skills set; not auto-installed.
+# Runtime packages for skill profiles (lxml, Pillow, psutil) also have a hash-pinned lock in
+# requirements-runtime.lock. Install selected dependencies via `toolkit.py install-deps`.
 lxml==6.2.1
+Pillow==13.0.0
+psutil==7.2.2
+PyYAML==6.0.4
+jsonschema==4.26.0

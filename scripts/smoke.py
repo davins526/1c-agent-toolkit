@@ -34,15 +34,16 @@ def main():
             scripts_checked += 1
     results = []
     with tempfile.TemporaryDirectory(prefix="1c-toolkit-smoke-") as temp:
-        for agent in (["hermes"] if focused else t.load_agents()):
+        for agent in (["hermes"] if focused else list(t.load_agents())):
             print(f"Checking isolated adapter: {agent}", file=sys.stderr, flush=True)
             home = Path(temp) / agent
             base = ["--agent", agent, "--home", str(home), "--cache", str(cache), "--offline"]
             profile = "full" if agent == "hermes" and not focused else "minimal"
-            run(["install", *base, "--profile", profile, "--team"])
-            run(["install", *base, "--profile", profile, "--team"])
+            extra = ["--allow", "build,database,web-testing,admin"] if profile == "full" else []
+            run(["install", *base, "--profile", profile, "--team", *extra])
+            run(["install", *base, "--profile", profile, "--team", *extra])
             run(["verify", *base])
-            run(["update", *base])
+            run(["update", *base, *extra])
             run(["uninstall", *base])
             results.append({"agent": agent, "profile": profile, "file_lifecycle": "passed",
                             "agent_discovery": "not-tested"})
