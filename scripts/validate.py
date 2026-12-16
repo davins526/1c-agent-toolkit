@@ -41,6 +41,9 @@ def object_unique(pairs):
     return value
 
 
+CAPABILITY_IDS = {"build", "database", "web-testing", "admin"}
+
+
 def safe_path(value):
     if not isinstance(value, str) or not value or "\\" in value or ":" in value:
         return False
@@ -227,9 +230,40 @@ class Audit:
         agent_ids = {a["id"] for a in agents if isinstance(a, dict) and isinstance(a.get("id"), str)}
         if len(agent_ids) != len(agents):
             self.fail("adapters/registry.json", "invalid/duplicate agent ids")
+        statuses = {"VERIFIED", "DOCUMENTED", "FALLBACK", "UNSUPPORTED"}
         for a in agents:
-            if isinstance(a, dict) and not safe_path(a.get("skills_dir")):
+            if not isinstance(a, dict):
+                continue
+            if not safe_path(a.get("skills_dir")):
                 self.fail("adapters/registry.json", "unsafe skills_dir")
+            if not safe_path(a.get("project_skills_dir")):
+                self.fail("adapters/registry.json", "missing or unsafe project_skills_dir for " + str(a.get("id")))
+            if set(a.get("scopes", [])) != {"user", "project"}:
+                self.fail("adapters/registry.json", "scopes must document user and project for " + str(a.get("id")))
+            if a.get("status") not in statuses:
+                self.fail("adapters/registry.json", "invalid verification status for " + str(a.get("id")))
+            if not isinstance(a.get("source_url"), str) or not a["source_url"].startswith("https://"):
+                self.fail("adapters/registry.json", "source_url must be HTTPS for " + str(a.get("id")))
+        formats = self.required_json("adapters/registry.json").get("formats", [])
+        if not isinstance(formats, list) or not formats:
+            self.fail("adapters/registry.json", "universal format must be documented in formats")
+        else:
+            for fmt in formats:
+                if not isinstance(fmt, dict) or not safe_path(fmt.get("skills_dir")) or fmt.get("status") not in statuses:
+                    self.fail("adapters/registry.json", "invalid format record")
+                elif fmt.get("id") in agent_ids:
+                    self.fail("adapters/registry.json", "format must not be listed as an agent platform")
+        primary = [c for c in components if isinstance(c, dict) and c.get("id") == "cc-1c-skills"]
+        if len(primary) != 1:
+            self.fail("dependency-lock", "exactly one cc-1c-skills component required")
+        locked_skill_ids = set()
+        if len(primary) == 1 and isinstance(primary[0].get("skills_root"), str):
+            prefix = primary[0]["skills_root"].rstrip("/") + "/"
+            for f in primary[0].get("files", []):
+                if isinstance(f, dict) and isinstance(f.get("path"), str) and f["path"].startswith(prefix):
+                    rest = f["path"][len(prefix):]
+                    if "/" in rest:
+                        locked_skill_ids.add(rest.split("/", 1)[0])
         locked = {f["path"] for c in components for f in c["files"] if isinstance(f, dict) and isinstance(f.get("path"), str)}
         valid, ids = [], set()
         for s in skills:
@@ -255,6 +289,15 @@ class Audit:
             for key in ("tags", "supported_agents", "platform_versions", "dependencies"):
                 if not strings(s[key], key in {"supported_agents", "platform_versions"}):
                     self.fail(identifier, key + " must contain unique nonempty strings")
+            if "python_dependencies" in s and not strings(s["python_dependencies"]):
+                self.fail(identifier, "python_dependencies must contain unique nonempty strings")
+            if "runtime_dependencies" in s and not strings(s["runtime_dependencies"]):
+                self.fail(identifier, "runtime_dependencies must contain unique nonempty strings")
+            capabilities = s.get("capabilities", [])
+            if not strings(capabilities) or set(capabilities) - CAPABILITY_IDS:
+                self.fail(identifier, "invalid capabilities")
+            if s.get("risk") not in {"read-only", "source-change", "live-runtime", "network"}:
+                self.fail(identifier, "invalid risk classification")
             if strings(s["supported_agents"]) and set(s["supported_agents"]) - agent_ids:
                 self.fail(identifier, "unknown supported agent")
             if not safe_path(s["path"]):
@@ -303,7 +346,11 @@ class Audit:
                     self.fail("profiles.json " + key, "skills must contain unique identifiers")
                 elif set(profile["skills"]) - ids:
                     self.fail("profiles.json " + key, "unknown skill")
-        self.notes.append(f"Catalog: {len(valid)} records checked. Adapter list does not prove agent execution.")
+        if locked_skill_ids != ids:
+            missing = sorted(locked_skill_ids - ids)
+            extra = sorted(ids - locked_skill_ids)
+            self.fail("skills.json", f"catalog/lock ID mismatch; missing={missing}; extra={extra}")
+        self.notes.append(f"Catalog: {len(valid)} records checked; lock/catalog ID sets match ({len(locked_skill_ids)} skills). Adapter list does not prove agent execution.")
         return valid
 
     def frontmatter(self, path, text, expected):

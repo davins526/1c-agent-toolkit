@@ -49,8 +49,8 @@ def render(catalog: dict) -> str:
         "Списки ниже обозначают целевые адаптеры размещения файлов. Они не подтверждают обнаружение и исполнение скилла каждым агентом.",
         "Сверяйте фактический статус хостов в [матрице адаптеров](../adapters/registry.json).",
         "",
-        "| Идентификатор | Адаптеры | Теги | Зависимости | Лицензия |",
-        "|---|---|---|---|---|",
+        "| Идентификатор | Адаптеры | Теги | Зависимости | Python-зависимости | Opt-in возможности | Лицензия |",
+        "|---|---|---|---|---|---|---|",
     ]
     for item in skills:
         rows.append("| " + " | ".join([
@@ -58,6 +58,8 @@ def render(catalog: dict) -> str:
             cell(", ".join(item["supported_agents"])),
             cell(", ".join(item["tags"])),
             cell(", ".join(item["dependencies"]) or "—"),
+            cell(", ".join(item.get("python_dependencies", [])) or "—"),
+            cell(", ".join(item.get("capabilities", [])) or "—"),
             cell(item["license"]),
         ]) + " |")
     rows.append("")

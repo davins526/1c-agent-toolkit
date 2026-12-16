@@ -8,12 +8,37 @@
       "license": "MIT",
       "license_path": "LICENSE",
       "skills_root": ".agents/skills",
-      "selection_note": "Curated offline skills; unused PowerShell implementations and database/web administration excluded. Python port retained.",
+      "selection_note": "Full pinned set: all 81 skills, both Python and PowerShell implementations plus Node.js web-test assets. Installer selects the requested runtime; upstream cache stays original.",
       "files": [
+        {
+          "path": ".agents/skills/cf-edit/SKILL.md",
+          "git_blob_sha": "45ff422d827f7d51f255ee0c3edd06a47e132041",
+          "size": 3815
+        },
+        {
+          "path": ".agents/skills/cf-edit/reference.md",
+          "git_blob_sha": "fe4fc0c16765bf01f37dbf7c5f19f23dc75bf359",
+          "size": 8220
+        },
+        {
+          "path": ".agents/skills/cf-edit/scripts/cf-edit.ps1",
+          "git_blob_sha": "644b92f5f9a8a0e15f729839b46a7b917d864e0c",
+          "size": 67196
+        },
+        {
+          "path": ".agents/skills/cf-edit/scripts/cf-edit.py",
+          "git_blob_sha": "a72ac2416cae7726a7a733c29b939ad68433f7da",
+          "size": 66802
+        },
         {
           "path": ".agents/skills/cf-info/SKILL.md",
           "git_blob_sha": "48de91e25030695aa7cae59f2e2d27a3d0999246",
           "size": 2313
+        },
+        {
+          "path": ".agents/skills/cf-info/scripts/cf-info.ps1",
+          "git_blob_sha": "3c54f2f91435f65c94c976854f058dc5a52b61b4",
+          "size": 26822
         },
         {
           "path": ".agents/skills/cf-info/scripts/cf-info.py",
@@ -21,9 +46,29 @@
           "size": 28605
         },
         {
+          "path": ".agents/skills/cf-init/SKILL.md",
+          "git_blob_sha": "78a9c4d1603e8ef43a27932cf5b547489424750a",
+          "size": 3518
+        },
+        {
+          "path": ".agents/skills/cf-init/scripts/cf-init.ps1",
+          "git_blob_sha": "19e11c522762f3785b93c55926417c7523a18fca",
+          "size": 21519
+        },
+        {
+          "path": ".agents/skills/cf-init/scripts/cf-init.py",
+          "git_blob_sha": "fb43e2a884da73370000cc75e2a0ba697c4fa533",
+          "size": 22930
+        },
+        {
           "path": ".agents/skills/cf-validate/SKILL.md",
           "git_blob_sha": "7e1adbe01b414ae1dea5f1b0e082ce5100d15abc",
           "size": 1555
+        },
+        {
+          "path": ".agents/skills/cf-validate/scripts/cf-validate.ps1",
+          "git_blob_sha": "83bb5d6b1ac20f5057b11abc4cbe7be3c5b70449",
+          "size": 28554
         },
         {
           "path": ".agents/skills/cf-validate/scripts/cf-validate.py",
@@ -36,6 +81,11 @@
           "size": 14628
         },
         {
+          "path": ".agents/skills/cfe-borrow/scripts/cfe-borrow.ps1",
+          "git_blob_sha": "41ad8b865aa515a0cdb2452165d714e29c62aad4",
+          "size": 337488
+        },
+        {
           "path": ".agents/skills/cfe-borrow/scripts/cfe-borrow.py",
           "git_blob_sha": "7da84e61df301af5051aaaa3753cfe7a239c3f78",
           "size": 363816
@@ -44,6 +94,11 @@
           "path": ".agents/skills/cfe-diff/SKILL.md",
           "git_blob_sha": "3af7f21573c0c20ef28cbc9cc0f3f66abf4a3cee",
           "size": 2727
+        },
+        {
+          "path": ".agents/skills/cfe-diff/scripts/cfe-diff.ps1",
+          "git_blob_sha": "7069d0391e9e7c433dfdf432045b863765561306",
+          "size": 56894
         },
         {
           "path": ".agents/skills/cfe-diff/scripts/cfe-diff.py",
@@ -56,6 +111,11 @@
           "size": 4056
         },
         {
+          "path": ".agents/skills/cfe-init/scripts/cfe-init.ps1",
+          "git_blob_sha": "b1ec416296bd219cfc6f7d93524795f192e12cb1",
+          "size": 15554
+        },
+        {
           "path": ".agents/skills/cfe-init/scripts/cfe-init.py",
           "git_blob_sha": "09a2b93faa2ad8fe64346a1e61010106342aa91a",
           "size": 18490
@@ -66,9 +126,29 @@
           "size": 12734
         },
         {
+          "path": ".agents/skills/cfe-patch-method/scripts/cfe-patch-method.ps1",
+          "git_blob_sha": "fcf68e70289677e07983a0a6da782df7cfe154e8",
+          "size": 69871
+        },
+        {
           "path": ".agents/skills/cfe-patch-method/scripts/cfe-patch-method.py",
           "git_blob_sha": "b74d1d763a2b91403abc4b00547cb2414190b641",
           "size": 70377
+        },
+        {
+          "path": ".agents/skills/cfe-transfer/SKILL.md",
+          "git_blob_sha": "0e56c17c84b4987f9a25a3da2883e4483aef9bc9",
+          "size": 8499
+        },
+        {
+          "path": ".agents/skills/cfe-transfer/scripts/cfe-transfer.ps1",
+          "git_blob_sha": "3ade2b8f7291484f1622c2ab50c9cb869f6478de",
+          "size": 565929
+        },
+        {
+          "path": ".agents/skills/cfe-transfer/scripts/cfe-transfer.py",
+          "git_blob_sha": "b3a97b9c8dba77df5dff541e38004707ef415269",
+          "size": 596883
         },
         {
           "path": ".agents/skills/cfe-validate/SKILL.md",
@@ -76,9 +156,219 @@
           "size": 2878
         },
         {
+          "path": ".agents/skills/cfe-validate/scripts/cfe-validate.ps1",
+          "git_blob_sha": "807c2245e95cb8ad275b7052de6ef0e8b6bfd54a",
+          "size": 158345
+        },
+        {
           "path": ".agents/skills/cfe-validate/scripts/cfe-validate.py",
           "git_blob_sha": "3cc21511891a0c6271b8b955d8c827941a4494a6",
           "size": 176454
+        },
+        {
+          "path": ".agents/skills/db-cfe-admin/SKILL.md",
+          "git_blob_sha": "3d159c7b8db46340313ec0ad6ebfe1174f5c50f3",
+          "size": 7680
+        },
+        {
+          "path": ".agents/skills/db-cfe-admin/scripts/db-cfe-admin.ps1",
+          "git_blob_sha": "9da7b3035a5255a5c3609dde9d8a189383f6ba47",
+          "size": 90721
+        },
+        {
+          "path": ".agents/skills/db-cfe-admin/scripts/db-cfe-admin.py",
+          "git_blob_sha": "47d71e9f0cda0a2a85fbf5e25e7889a10677bf20",
+          "size": 70825
+        },
+        {
+          "path": ".agents/skills/db-create/SKILL.md",
+          "git_blob_sha": "3acf3cce85574cc9bb04dac855f972e2d9b9bb9b",
+          "size": 3558
+        },
+        {
+          "path": ".agents/skills/db-create/scripts/db-create.ps1",
+          "git_blob_sha": "03d9f3e5ab14a32372e211e5b7e5ae9b01ac3774",
+          "size": 38184
+        },
+        {
+          "path": ".agents/skills/db-create/scripts/db-create.py",
+          "git_blob_sha": "16035761452faf72147a901f40032fea2b6579ec",
+          "size": 32127
+        },
+        {
+          "path": ".agents/skills/db-dump-cf/SKILL.md",
+          "git_blob_sha": "cef035fc1332ca42c468b33f30a90140623658e4",
+          "size": 3944
+        },
+        {
+          "path": ".agents/skills/db-dump-cf/scripts/db-dump-cf.ps1",
+          "git_blob_sha": "d907f624f5df5d0f4ce33cd5d59c7ae00407a911",
+          "size": 67930
+        },
+        {
+          "path": ".agents/skills/db-dump-cf/scripts/db-dump-cf.py",
+          "git_blob_sha": "63b0f67e2f486b69cf8fed465cf22b5340bd61e9",
+          "size": 49818
+        },
+        {
+          "path": ".agents/skills/db-dump-dt/SKILL.md",
+          "git_blob_sha": "6d660bd425f3fdd12fb70c14b3092e3d55719e16",
+          "size": 4333
+        },
+        {
+          "path": ".agents/skills/db-dump-dt/scripts/db-dump-dt.ps1",
+          "git_blob_sha": "29ddcd2819186c1d8fc480bf79daa96013840099",
+          "size": 67078
+        },
+        {
+          "path": ".agents/skills/db-dump-dt/scripts/db-dump-dt.py",
+          "git_blob_sha": "561f3ad9217e67525c45922fc328e93af0ab3c4e",
+          "size": 49274
+        },
+        {
+          "path": ".agents/skills/db-dump-xml/SKILL.md",
+          "git_blob_sha": "64baa7b34d2daec003a279d6c03194f15d5bc3a5",
+          "size": 6692
+        },
+        {
+          "path": ".agents/skills/db-dump-xml/scripts/db-dump-xml.ps1",
+          "git_blob_sha": "b4a01bb59ae057537176dfcf4cb5d5ddfde98591",
+          "size": 82276
+        },
+        {
+          "path": ".agents/skills/db-dump-xml/scripts/db-dump-xml.py",
+          "git_blob_sha": "ffbdd9a2af95c671d3b3043baa36af03e816af9f",
+          "size": 62825
+        },
+        {
+          "path": ".agents/skills/db-list/SKILL.md",
+          "git_blob_sha": "9327ea38abbe2369c8606aea0eea89d03646f2cb",
+          "size": 16811
+        },
+        {
+          "path": ".agents/skills/db-load-cf/SKILL.md",
+          "git_blob_sha": "4e62f23a827edd03f8d05928f2d6279a91cd5dcf",
+          "size": 4435
+        },
+        {
+          "path": ".agents/skills/db-load-cf/scripts/db-load-cf.ps1",
+          "git_blob_sha": "81817d3bacda9252c30bcbb233d11e0cfe834a95",
+          "size": 73855
+        },
+        {
+          "path": ".agents/skills/db-load-cf/scripts/db-load-cf.py",
+          "git_blob_sha": "27178c7f816fd3fc762e9c783b332490dca26adc",
+          "size": 55880
+        },
+        {
+          "path": ".agents/skills/db-load-dt/SKILL.md",
+          "git_blob_sha": "73405629b597c7417bf8bd6bb78a5015e9ea6dbc",
+          "size": 5836
+        },
+        {
+          "path": ".agents/skills/db-load-dt/scripts/db-load-dt.ps1",
+          "git_blob_sha": "99c6432d1deacfc643111bb4798c957a40ecc6e6",
+          "size": 67627
+        },
+        {
+          "path": ".agents/skills/db-load-dt/scripts/db-load-dt.py",
+          "git_blob_sha": "348b07b698fd22669c56282b7e9324afdbb0e4fc",
+          "size": 50047
+        },
+        {
+          "path": ".agents/skills/db-load-git/SKILL.md",
+          "git_blob_sha": "30a19d16bdc95548e7e3fde98fa93ea0cbb51bae",
+          "size": 5985
+        },
+        {
+          "path": ".agents/skills/db-load-git/scripts/db-load-git.ps1",
+          "git_blob_sha": "1e9ce9871ba10f9152536329537da94619860e49",
+          "size": 99219
+        },
+        {
+          "path": ".agents/skills/db-load-git/scripts/db-load-git.py",
+          "git_blob_sha": "f6923fbc37d98951adbaab57907ba9d01793886e",
+          "size": 80386
+        },
+        {
+          "path": ".agents/skills/db-load-xml/SKILL.md",
+          "git_blob_sha": "1741c407601ca2450d3eec09d60423f8d4fdbf49",
+          "size": 6955
+        },
+        {
+          "path": ".agents/skills/db-load-xml/scripts/db-load-xml.ps1",
+          "git_blob_sha": "0ea9e02312e5be9561b6fb734e57748fb44be071",
+          "size": 91421
+        },
+        {
+          "path": ".agents/skills/db-load-xml/scripts/db-load-xml.py",
+          "git_blob_sha": "d640af1bd1adaeb1703ee631c1324d77dc12bbb2",
+          "size": 72474
+        },
+        {
+          "path": ".agents/skills/db-repo/SKILL.md",
+          "git_blob_sha": "9dc6478d498a82446a2b256d06ab664f69813ce0",
+          "size": 15680
+        },
+        {
+          "path": ".agents/skills/db-repo/references/admin.md",
+          "git_blob_sha": "6bf1579a05c8505be008969cc514ab74704b7a96",
+          "size": 2694
+        },
+        {
+          "path": ".agents/skills/db-repo/references/connect.md",
+          "git_blob_sha": "eaf75769a32c7879670ceaa2f1376493f608226a",
+          "size": 2597
+        },
+        {
+          "path": ".agents/skills/db-repo/references/history.md",
+          "git_blob_sha": "1dd8294bf340bcd7886fa4418b29542df23497b6",
+          "size": 1559
+        },
+        {
+          "path": ".agents/skills/db-repo/references/service.md",
+          "git_blob_sha": "5210d552b569506cbc1c5a81e131feb1c542f420",
+          "size": 1352
+        },
+        {
+          "path": ".agents/skills/db-repo/scripts/db-repo.ps1",
+          "git_blob_sha": "dd6e9510533391afdbd6ae74b9ec19f94d12c9e3",
+          "size": 114001
+        },
+        {
+          "path": ".agents/skills/db-repo/scripts/db-repo.py",
+          "git_blob_sha": "efd7a44c88032b18c20e9c60d3de61d470bbdfc9",
+          "size": 90923
+        },
+        {
+          "path": ".agents/skills/db-run/SKILL.md",
+          "git_blob_sha": "78573019ed519f78a5032ab0354c38ab8da5f3dd",
+          "size": 4046
+        },
+        {
+          "path": ".agents/skills/db-run/scripts/db-run.ps1",
+          "git_blob_sha": "0fd269086ab4bbc77088b7944f137f4edd7ee808",
+          "size": 53168
+        },
+        {
+          "path": ".agents/skills/db-run/scripts/db-run.py",
+          "git_blob_sha": "b1b196fa63072a1ebf56964720e54d67da0e1641",
+          "size": 41828
+        },
+        {
+          "path": ".agents/skills/db-update/SKILL.md",
+          "git_blob_sha": "25a8f9e8b94d403732203058d30f7fb5fd7a8222",
+          "size": 4744
+        },
+        {
+          "path": ".agents/skills/db-update/scripts/db-update.ps1",
+          "git_blob_sha": "5c10e4426293005aef1c7449113c6c7b384656a5",
+          "size": 80470
+        },
+        {
+          "path": ".agents/skills/db-update/scripts/db-update.py",
+          "git_blob_sha": "926713d7c4702a38c67553fc7cb8fe0db41b2a6e",
+          "size": 61657
         },
         {
           "path": ".agents/skills/epf-bsp-add-command/SKILL.md",
@@ -91,9 +381,54 @@
           "size": 13158
         },
         {
+          "path": ".agents/skills/epf-build/SKILL.md",
+          "git_blob_sha": "c39133a8b6a0dec2097aad6bcb2b4936da58f478",
+          "size": 6874
+        },
+        {
+          "path": ".agents/skills/epf-build/scripts/epf-build.ps1",
+          "git_blob_sha": "dd308bc388ff4eefc310d5b83accb7999d0bcf64",
+          "size": 86507
+        },
+        {
+          "path": ".agents/skills/epf-build/scripts/epf-build.py",
+          "git_blob_sha": "7acc6b2e4b9d996e2cbc899ef191aeef50381748",
+          "size": 69527
+        },
+        {
+          "path": ".agents/skills/epf-build/scripts/stub-db-create.ps1",
+          "git_blob_sha": "a819baf954670a69deb0097322169ff3e9ed2c13",
+          "size": 107984
+        },
+        {
+          "path": ".agents/skills/epf-build/scripts/stub-db-create.py",
+          "git_blob_sha": "358f5516495c69fefaa3125f55bbdfa449bd3cb1",
+          "size": 105203
+        },
+        {
+          "path": ".agents/skills/epf-dump/SKILL.md",
+          "git_blob_sha": "6a149f39eda79ee419637cd5604dfb53b5773be8",
+          "size": 4723
+        },
+        {
+          "path": ".agents/skills/epf-dump/scripts/epf-dump.ps1",
+          "git_blob_sha": "833b2a08d1ddb2061a5fbac21f3283acb0112748",
+          "size": 68365
+        },
+        {
+          "path": ".agents/skills/epf-dump/scripts/epf-dump.py",
+          "git_blob_sha": "08461326e2d0ff881388030b897e5afe1c43c3b4",
+          "size": 50578
+        },
+        {
           "path": ".agents/skills/epf-init/SKILL.md",
           "git_blob_sha": "2cbe4fe9e56dda9de08091d63d5d459923f42dd4",
           "size": 2617
+        },
+        {
+          "path": ".agents/skills/epf-init/scripts/init.ps1",
+          "git_blob_sha": "96d58e296da0fc6689b0724fbb0b7d820795d5a6",
+          "size": 7835
         },
         {
           "path": ".agents/skills/epf-init/scripts/init.py",
@@ -106,14 +441,34 @@
           "size": 1933
         },
         {
+          "path": ".agents/skills/epf-validate/scripts/epf-validate.ps1",
+          "git_blob_sha": "308e00d7e7951ccdf104daaa108f2e2889c4b1de",
+          "size": 34511
+        },
+        {
           "path": ".agents/skills/epf-validate/scripts/epf-validate.py",
           "git_blob_sha": "6d21cd2bb34c078ca959951f7ab45bbab5e14fc3",
           "size": 38580
         },
         {
+          "path": ".agents/skills/erf-build/SKILL.md",
+          "git_blob_sha": "9384f2f17e723f39522d85b81ec6ba33bb0fe40b",
+          "size": 6717
+        },
+        {
+          "path": ".agents/skills/erf-dump/SKILL.md",
+          "git_blob_sha": "3f0b8d4229628cfecbeff6d91fceaf199a3cc88f",
+          "size": 4594
+        },
+        {
           "path": ".agents/skills/erf-init/SKILL.md",
           "git_blob_sha": "85d1174a443d4fe6e508449a94ca87a8a136fe42",
           "size": 2717
+        },
+        {
+          "path": ".agents/skills/erf-init/scripts/init.ps1",
+          "git_blob_sha": "6f7092124ae2a3d5dcc4bed4d329f059fed1043c",
+          "size": 10356
         },
         {
           "path": ".agents/skills/erf-init/scripts/init.py",
@@ -129,6 +484,11 @@
           "path": ".agents/skills/form-add/SKILL.md",
           "git_blob_sha": "40ee22c90c06d6043d54b0030989049f8dc87fec",
           "size": 5619
+        },
+        {
+          "path": ".agents/skills/form-add/scripts/form-add.ps1",
+          "git_blob_sha": "cc96d6f93b091f8376d83f546a9c832210cb6e5e",
+          "size": 55397
         },
         {
           "path": ".agents/skills/form-add/scripts/form-add.py",
@@ -256,6 +616,11 @@
           "size": 5498
         },
         {
+          "path": ".agents/skills/form-compile/scripts/form-compile.ps1",
+          "git_blob_sha": "f950ef5eebeb933e96759c1c1c342c5fd621b6f3",
+          "size": 531576
+        },
+        {
           "path": ".agents/skills/form-compile/scripts/form-compile.py",
           "git_blob_sha": "3a3ca140cd747d79bca2f6caad0dde5b921d24c6",
           "size": 591564
@@ -264,6 +629,11 @@
           "path": ".agents/skills/form-decompile/SKILL.md",
           "git_blob_sha": "f19c7f80df946d4308372bf412cfc8144b8b30b5",
           "size": 3285
+        },
+        {
+          "path": ".agents/skills/form-decompile/scripts/form-decompile.ps1",
+          "git_blob_sha": "17828050d2aa494a948b94623b9318d3d96d7781",
+          "size": 172847
         },
         {
           "path": ".agents/skills/form-decompile/scripts/form-decompile.py",
@@ -381,6 +751,11 @@
           "size": 5498
         },
         {
+          "path": ".agents/skills/form-edit/scripts/form-edit.ps1",
+          "git_blob_sha": "fe80d601fb43dcf9a2667ac798a9485aad3e5708",
+          "size": 581076
+        },
+        {
           "path": ".agents/skills/form-edit/scripts/form-edit.py",
           "git_blob_sha": "f28de7f2f397a1657aed4483dd8569dd75c97e18",
           "size": 655047
@@ -391,14 +766,39 @@
           "size": 2203
         },
         {
+          "path": ".agents/skills/form-info/scripts/form-info.ps1",
+          "git_blob_sha": "62d3ee2e2aa18652249980fffc0de2d660ed9683",
+          "size": 35572
+        },
+        {
           "path": ".agents/skills/form-info/scripts/form-info.py",
           "git_blob_sha": "b98e1aa7e07f2f665c5ca73e797088df240c64a0",
           "size": 41617
         },
         {
+          "path": ".agents/skills/form-remove/SKILL.md",
+          "git_blob_sha": "b321338903543fdfb1fd87bbb05a65723a1538d7",
+          "size": 1834
+        },
+        {
+          "path": ".agents/skills/form-remove/scripts/remove-form.ps1",
+          "git_blob_sha": "2599dfa03f1ed0b972facb4a00a0196f2cfc4faa",
+          "size": 11753
+        },
+        {
+          "path": ".agents/skills/form-remove/scripts/remove-form.py",
+          "git_blob_sha": "0a40a30309e8446cc4ad3a20271221a093cf14ba",
+          "size": 13816
+        },
+        {
           "path": ".agents/skills/form-validate/SKILL.md",
           "git_blob_sha": "6087ca7d91c316296b688747b59b97a9d2e74cba",
           "size": 1239
+        },
+        {
+          "path": ".agents/skills/form-validate/scripts/form-validate.ps1",
+          "git_blob_sha": "778735c81b324d4ab51692c849ad608530567732",
+          "size": 171652
         },
         {
           "path": ".agents/skills/form-validate/scripts/form-validate.py",
@@ -411,14 +811,34 @@
           "size": 2313
         },
         {
+          "path": ".agents/skills/help-add/scripts/add-help.ps1",
+          "git_blob_sha": "ed80172e6480bf8a39f02e210c7bcd2f43d159d2",
+          "size": 19917
+        },
+        {
           "path": ".agents/skills/help-add/scripts/add-help.py",
           "git_blob_sha": "dd8bee9a2d3fc19fb9d033892060ffbe6caea528",
           "size": 23060
         },
         {
+          "path": ".agents/skills/img-grid/SKILL.md",
+          "git_blob_sha": "05128a96b6a2324a5c6207925f0e8a08c150ec0e",
+          "size": 3979
+        },
+        {
+          "path": ".agents/skills/img-grid/scripts/overlay-grid.py",
+          "git_blob_sha": "1606cf31a238cbeb7b5b27f3a6e1e337e8a05ec4",
+          "size": 5446
+        },
+        {
           "path": ".agents/skills/interface-edit/SKILL.md",
           "git_blob_sha": "1f242081ef384db8fa08c6a2b1eefaf452f9e2c3",
           "size": 2979
+        },
+        {
+          "path": ".agents/skills/interface-edit/scripts/interface-edit.ps1",
+          "git_blob_sha": "558809c150acb9b05f14f8c84dc5365340dec73b",
+          "size": 37891
         },
         {
           "path": ".agents/skills/interface-edit/scripts/interface-edit.py",
@@ -429,6 +849,11 @@
           "path": ".agents/skills/interface-validate/SKILL.md",
           "git_blob_sha": "44ef95ac8c5f3564d455207f6218cdd68fcc8b90",
           "size": 1583
+        },
+        {
+          "path": ".agents/skills/interface-validate/scripts/interface-validate.ps1",
+          "git_blob_sha": "756c49c98673820e47715e88e5810299e762084f",
+          "size": 21723
         },
         {
           "path": ".agents/skills/interface-validate/scripts/interface-validate.py",
@@ -511,6 +936,11 @@
           "size": 4210
         },
         {
+          "path": ".agents/skills/meta-compile/scripts/meta-compile.ps1",
+          "git_blob_sha": "68c095ba36654fb7783c10518145dcf20d49385b",
+          "size": 366083
+        },
+        {
           "path": ".agents/skills/meta-compile/scripts/meta-compile.py",
           "git_blob_sha": "96f8b33d6398034abe39f4aba52f777a5291fd94",
           "size": 361194
@@ -519,6 +949,11 @@
           "path": ".agents/skills/meta-decompile/SKILL.md",
           "git_blob_sha": "88306e8984c6106be3f26a3e7eec26563bbd0615",
           "size": 4810
+        },
+        {
+          "path": ".agents/skills/meta-decompile/scripts/meta-decompile.ps1",
+          "git_blob_sha": "526bf9544cf0fad510512f9337dfcd9c5091b68a",
+          "size": 118391
         },
         {
           "path": ".agents/skills/meta-decompile/scripts/meta-decompile.py",
@@ -566,6 +1001,11 @@
           "size": 2478
         },
         {
+          "path": ".agents/skills/meta-edit/scripts/meta-edit.ps1",
+          "git_blob_sha": "9d48d6b0dbb0d93654b4a8c20188803407755d44",
+          "size": 217932
+        },
+        {
           "path": ".agents/skills/meta-edit/scripts/meta-edit.py",
           "git_blob_sha": "4d36575c8729d80cba51efebcf26e26352c17671",
           "size": 220471
@@ -576,14 +1016,39 @@
           "size": 5378
         },
         {
+          "path": ".agents/skills/meta-info/scripts/meta-info.ps1",
+          "git_blob_sha": "a63ea167e7c83d36b35456ac0f43a99956cdfe80",
+          "size": 82172
+        },
+        {
           "path": ".agents/skills/meta-info/scripts/meta-info.py",
           "git_blob_sha": "9e138a40cb5d5e9c948bbb9a356ba41e367e26d4",
           "size": 90110
         },
         {
+          "path": ".agents/skills/meta-remove/SKILL.md",
+          "git_blob_sha": "b4a34a24ed1db55f1e36073cf5e123377ab50d89",
+          "size": 3363
+        },
+        {
+          "path": ".agents/skills/meta-remove/scripts/meta-remove.ps1",
+          "git_blob_sha": "fda1a06fdb52bb9adbd5a6914a90b06bd2547bc7",
+          "size": 37155
+        },
+        {
+          "path": ".agents/skills/meta-remove/scripts/meta-remove.py",
+          "git_blob_sha": "05bd0fd2c952c8240cb624049b16ab413ef82c1e",
+          "size": 38493
+        },
+        {
           "path": ".agents/skills/meta-validate/SKILL.md",
           "git_blob_sha": "f1240569afa39182eeb2fec39e57f795cf655562",
           "size": 1606
+        },
+        {
+          "path": ".agents/skills/meta-validate/scripts/meta-validate.ps1",
+          "git_blob_sha": "38f571c85feede4487098982334dc9138588936a",
+          "size": 130575
         },
         {
           "path": ".agents/skills/meta-validate/scripts/meta-validate.py",
@@ -631,6 +1096,11 @@
           "size": 4977
         },
         {
+          "path": ".agents/skills/mxl-compile/scripts/mxl-compile.ps1",
+          "git_blob_sha": "e100d5ac1e1549a16f5c0ed50dbb7328fd0b8aef",
+          "size": 139348
+        },
+        {
           "path": ".agents/skills/mxl-compile/scripts/mxl-compile.py",
           "git_blob_sha": "d10fb6c504fcff2523ed620fa1b3754ad38533b0",
           "size": 148192
@@ -639,6 +1109,11 @@
           "path": ".agents/skills/mxl-decompile/SKILL.md",
           "git_blob_sha": "0c0e35704dce01ecf4b77513edccce7afa116655",
           "size": 4371
+        },
+        {
+          "path": ".agents/skills/mxl-decompile/scripts/mxl-decompile.ps1",
+          "git_blob_sha": "04a14c775d5bc84322bfcf834a10e33dd1226dab",
+          "size": 82207
         },
         {
           "path": ".agents/skills/mxl-decompile/scripts/mxl-decompile.py",
@@ -651,6 +1126,11 @@
           "size": 7280
         },
         {
+          "path": ".agents/skills/mxl-info/scripts/mxl-info.ps1",
+          "git_blob_sha": "6f7ab4c6e87b93e8f59ed083de0545b4d2f7ae7d",
+          "size": 20622
+        },
+        {
           "path": ".agents/skills/mxl-info/scripts/mxl-info.py",
           "git_blob_sha": "d63861c96ec082661eefabcd4e8e61c77c1ab9f1",
           "size": 23581
@@ -659,6 +1139,11 @@
           "path": ".agents/skills/mxl-validate/SKILL.md",
           "git_blob_sha": "9c9f674e8468f4843b9046e2ece11dedd737945e",
           "size": 1604
+        },
+        {
+          "path": ".agents/skills/mxl-validate/scripts/mxl-validate.ps1",
+          "git_blob_sha": "cb28f3bcb26828fa5726d9ac40002a11578f5954",
+          "size": 29620
         },
         {
           "path": ".agents/skills/mxl-validate/scripts/mxl-validate.py",
@@ -676,6 +1161,11 @@
           "size": 11522
         },
         {
+          "path": ".agents/skills/role-compile/scripts/role-compile.ps1",
+          "git_blob_sha": "3c534726ebe70492b1a15da13168f8d5284f6e35",
+          "size": 101817
+        },
+        {
           "path": ".agents/skills/role-compile/scripts/role-compile.py",
           "git_blob_sha": "769e2ce1d3b391a8f5b9bb61bdac32b15ae598b4",
           "size": 105045
@@ -684,6 +1174,11 @@
           "path": ".agents/skills/role-edit/SKILL.md",
           "git_blob_sha": "2a0c5678d35be3ea70953c021fd793761617bde7",
           "size": 7836
+        },
+        {
+          "path": ".agents/skills/role-edit/scripts/role-edit.ps1",
+          "git_blob_sha": "d18f35aa12a4aa906911122682ee411e0b075e31",
+          "size": 121076
         },
         {
           "path": ".agents/skills/role-edit/scripts/role-edit.py",
@@ -696,6 +1191,11 @@
           "size": 2129
         },
         {
+          "path": ".agents/skills/role-info/scripts/role-info.ps1",
+          "git_blob_sha": "750159c1f77806f07f1c3d273eaab760033a2f3c",
+          "size": 10663
+        },
+        {
           "path": ".agents/skills/role-info/scripts/role-info.py",
           "git_blob_sha": "873ea35ffef534d3623bf91a4be14379d5743c6d",
           "size": 12570
@@ -704,6 +1204,11 @@
           "path": ".agents/skills/role-validate/SKILL.md",
           "git_blob_sha": "f6efb641e8c7ea4454e2712171f3c37aa505e7ab",
           "size": 2763
+        },
+        {
+          "path": ".agents/skills/role-validate/scripts/role-validate.ps1",
+          "git_blob_sha": "0453ccc31b49294072375f322d8020448d9d2354",
+          "size": 34039
         },
         {
           "path": ".agents/skills/role-validate/scripts/role-validate.py",
@@ -721,6 +1226,11 @@
           "size": 628
         },
         {
+          "path": ".agents/skills/skd-compile/scripts/skd-compile.ps1",
+          "git_blob_sha": "dcde3022f7543d91f329c81ad1c6d9ff9f869dc2",
+          "size": 191070
+        },
+        {
           "path": ".agents/skills/skd-compile/scripts/skd-compile.py",
           "git_blob_sha": "a36451dc0b1bcc0707bc94351b15213f5a83e72d",
           "size": 200843
@@ -729,6 +1239,11 @@
           "path": ".agents/skills/skd-decompile/SKILL.md",
           "git_blob_sha": "5ff9d12e4f973ea37759e241f6ee3ddb4fb8c00d",
           "size": 4733
+        },
+        {
+          "path": ".agents/skills/skd-decompile/scripts/skd-decompile.ps1",
+          "git_blob_sha": "ba38bc88879161a9c3f931658ae1de3714b821ac",
+          "size": 151207
         },
         {
           "path": ".agents/skills/skd-decompile/scripts/skd-decompile.py",
@@ -741,6 +1256,11 @@
           "size": 24329
         },
         {
+          "path": ".agents/skills/skd-edit/scripts/skd-edit.ps1",
+          "git_blob_sha": "70cf6c64b604dd8f47249d56b9cabf4e4a1dd6cf",
+          "size": 175897
+        },
+        {
           "path": ".agents/skills/skd-edit/scripts/skd-edit.py",
           "git_blob_sha": "3630ce1acff61b72c07839b255edcafa89e4a7d9",
           "size": 181839
@@ -749,6 +1269,11 @@
           "path": ".agents/skills/skd-info/SKILL.md",
           "git_blob_sha": "8638b7b4cdcf5c53ac4d680265e78ee1f827b358",
           "size": 5313
+        },
+        {
+          "path": ".agents/skills/skd-info/scripts/skd-info.ps1",
+          "git_blob_sha": "d9f8716513908930ca487bfb85aa1974d704fef0",
+          "size": 67085
         },
         {
           "path": ".agents/skills/skd-info/scripts/skd-info.py",
@@ -761,6 +1286,11 @@
           "size": 3325
         },
         {
+          "path": ".agents/skills/skd-validate/scripts/skd-validate.ps1",
+          "git_blob_sha": "5246d6b048c4b26583af134111d28176d59869c8",
+          "size": 55790
+        },
+        {
           "path": ".agents/skills/skd-validate/scripts/skd-validate.py",
           "git_blob_sha": "75217922e78689cd394560922dbc020a1328b0ca",
           "size": 59921
@@ -769,6 +1299,11 @@
           "path": ".agents/skills/subsystem-compile/SKILL.md",
           "git_blob_sha": "4fde978a2991f992e9ab2555e2d3cf50a7b59953",
           "size": 2371
+        },
+        {
+          "path": ".agents/skills/subsystem-compile/scripts/subsystem-compile.ps1",
+          "git_blob_sha": "ff18b98853799b30e2cfa614c2f951d0f6311565",
+          "size": 43059
         },
         {
           "path": ".agents/skills/subsystem-compile/scripts/subsystem-compile.py",
@@ -781,6 +1316,11 @@
           "size": 2877
         },
         {
+          "path": ".agents/skills/subsystem-edit/scripts/subsystem-edit.ps1",
+          "git_blob_sha": "01d50fe4794940ac70b8154da1621fdf34251106",
+          "size": 40541
+        },
+        {
           "path": ".agents/skills/subsystem-edit/scripts/subsystem-edit.py",
           "git_blob_sha": "82352433a7aa1476bf004a6115805e99a686bd4a",
           "size": 46555
@@ -789,6 +1329,11 @@
           "path": ".agents/skills/subsystem-info/SKILL.md",
           "git_blob_sha": "d8fd3f9e498166ba5816dd56c2e8572dcfa5b097",
           "size": 3163
+        },
+        {
+          "path": ".agents/skills/subsystem-info/scripts/subsystem-info.ps1",
+          "git_blob_sha": "636948f4d59222c50d70853a1607ac3492eab671",
+          "size": 21228
         },
         {
           "path": ".agents/skills/subsystem-info/scripts/subsystem-info.py",
@@ -801,9 +1346,29 @@
           "size": 1497
         },
         {
+          "path": ".agents/skills/subsystem-validate/scripts/subsystem-validate.ps1",
+          "git_blob_sha": "48ba02b0c833945d6772dcd6b3edc29b6a8ed299",
+          "size": 20796
+        },
+        {
           "path": ".agents/skills/subsystem-validate/scripts/subsystem-validate.py",
           "git_blob_sha": "7a53ef9d4aacf94440b1e27b2318193a79e5c019",
           "size": 24891
+        },
+        {
+          "path": ".agents/skills/support-edit/SKILL.md",
+          "git_blob_sha": "167ad3968701d8aa859406056d1509f1cd05f65a",
+          "size": 3523
+        },
+        {
+          "path": ".agents/skills/support-edit/scripts/support-edit.ps1",
+          "git_blob_sha": "c5a442eb7e6bde0f46adcaa25ef5fd8ac06f0190",
+          "size": 6067
+        },
+        {
+          "path": ".agents/skills/support-edit/scripts/support-edit.py",
+          "git_blob_sha": "ddceb85fd0db37565ed4d4abb2289c9fe0cbb4ef",
+          "size": 7063
         },
         {
           "path": ".agents/skills/template-add/SKILL.md",
@@ -811,14 +1376,574 @@
           "size": 6114
         },
         {
+          "path": ".agents/skills/template-add/scripts/add-template.ps1",
+          "git_blob_sha": "aac190aa8d2b034d7a60b7b263dd315ae39cc17b",
+          "size": 39011
+        },
+        {
           "path": ".agents/skills/template-add/scripts/add-template.py",
           "git_blob_sha": "1eb93c2232cb28d5929991367d5cfdd1fee5737f",
           "size": 44691
         },
         {
+          "path": ".agents/skills/template-remove/SKILL.md",
+          "git_blob_sha": "70d606cc89644b0b763bea8b22d68d9a803f3966",
+          "size": 1791
+        },
+        {
+          "path": ".agents/skills/template-remove/scripts/remove-template.ps1",
+          "git_blob_sha": "a25f1e6202b7a66f0b877c5afca52e9ff6f6255a",
+          "size": 4907
+        },
+        {
+          "path": ".agents/skills/template-remove/scripts/remove-template.py",
+          "git_blob_sha": "3fa31a971b0c3ec9cd717b454fa3219478b23893",
+          "size": 7138
+        },
+        {
+          "path": ".agents/skills/v8-xsd-fetch/SKILL.md",
+          "git_blob_sha": "126776c302627931ec960a9659d17be2a7fcb8e0",
+          "size": 2222
+        },
+        {
+          "path": ".agents/skills/v8-xsd-fetch/scripts/v8-xsd-fetch.ps1",
+          "git_blob_sha": "c07d374d4c8ce53d3383286229ccf27c468897d9",
+          "size": 8843
+        },
+        {
+          "path": ".agents/skills/v8-xsd-fetch/scripts/v8-xsd-fetch.py",
+          "git_blob_sha": "5b7bd5a754b3a35a71edfb0cc46b84581d44a30c",
+          "size": 9942
+        },
+        {
+          "path": ".agents/skills/v8-xsd-fetch/templates/README.md",
+          "git_blob_sha": "9a5ed5b7ab7d57793703c0835cdddba3b40a8a74",
+          "size": 2133
+        },
+        {
+          "path": ".agents/skills/web-info/SKILL.md",
+          "git_blob_sha": "9aac46ed4343dafe1aae5d17b92bdaa35c743a65",
+          "size": 4148
+        },
+        {
+          "path": ".agents/skills/web-info/scripts/web-info.ps1",
+          "git_blob_sha": "e737270a26db4bd51124ed24c2e9b82f73733a4a",
+          "size": 8534
+        },
+        {
+          "path": ".agents/skills/web-info/scripts/web-info.py",
+          "git_blob_sha": "db97a90561df897328a0a37b008ed2bf5fe89835",
+          "size": 9656
+        },
+        {
+          "path": ".agents/skills/web-publish/SKILL.md",
+          "git_blob_sha": "2f1994390586593b3a8344b359d493a42d3a6990",
+          "size": 6628
+        },
+        {
+          "path": ".agents/skills/web-publish/scripts/web-publish.ps1",
+          "git_blob_sha": "43857c432335d2975c8abd7d59febb407d558e09",
+          "size": 47598
+        },
+        {
+          "path": ".agents/skills/web-publish/scripts/web-publish.py",
+          "git_blob_sha": "d3ced02e476a8742acd5b4711bfa4d62f438f114",
+          "size": 39028
+        },
+        {
+          "path": ".agents/skills/web-stop/SKILL.md",
+          "git_blob_sha": "0a6b60c8c107a198ea05cf2ae868211061f48b7d",
+          "size": 1773
+        },
+        {
+          "path": ".agents/skills/web-stop/scripts/web-stop.ps1",
+          "git_blob_sha": "2604d59cc39a186885c50acb8ae5f67ad912a870",
+          "size": 3129
+        },
+        {
+          "path": ".agents/skills/web-stop/scripts/web-stop.py",
+          "git_blob_sha": "827328f3e6d935b40421f8768fc608aef7e09410",
+          "size": 5283
+        },
+        {
+          "path": ".agents/skills/web-test/.gitignore",
+          "git_blob_sha": "2e769546ef1faac7326f2004a78c561090563363",
+          "size": 73
+        },
+        {
+          "path": ".agents/skills/web-test/SKILL.md",
+          "git_blob_sha": "4340eb5092b7fddad446132d733efe0f8cba3a2d",
+          "size": 41207
+        },
+        {
+          "path": ".agents/skills/web-test/recording.md",
+          "git_blob_sha": "0046ac4dba24e0c2df7b0187f67a7b93d24bd28a",
+          "size": 20401
+        },
+        {
+          "path": ".agents/skills/web-test/regress.md",
+          "git_blob_sha": "41b746ea352b5d9399026862aeb9a05fb24396ea",
+          "size": 25020
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/browser.mjs",
+          "git_blob_sha": "c691bf4705483899bc670413f88d94a903c18d9e",
+          "size": 3860
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/exec.mjs",
+          "git_blob_sha": "b9fbe26ebeaa49512bed3c7e5bb0ca53a0d74861",
+          "size": 1804
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/run.mjs",
+          "git_blob_sha": "dbada24a1fa91b1c8d465edca47a8cfb0472ccbf",
+          "size": 2475
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/sessions.mjs",
+          "git_blob_sha": "dab8673e6d0f1f1daedcb5b095e773c44d9c8aea",
+          "size": 3048
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/shot.mjs",
+          "git_blob_sha": "2a9158a9d1237ad47a8a37ff7458e752413d992a",
+          "size": 760
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/slides.mjs",
+          "git_blob_sha": "af405ee9e999c90b83041dbfaa7c539a2bcecddb",
+          "size": 6078
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/start.mjs",
+          "git_blob_sha": "d7c20db1a3ac7ce9f1c425ad4e91b0c737262cd8",
+          "size": 4333
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/status.mjs",
+          "git_blob_sha": "ba6052d0ed806742fd3730a905df68cee7182c42",
+          "size": 2370
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/stop.mjs",
+          "git_blob_sha": "0a11e20cf94512e195934e12c489a9d96ea36486",
+          "size": 2809
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/commands/test.mjs",
+          "git_blob_sha": "8e5f9d82eb237df4e53310067829b708c3d25e23",
+          "size": 47041
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/credentials.mjs",
+          "git_blob_sha": "95ed68bff6b9ac8ca7d1e3043a17f19ec650fcc0",
+          "size": 1101
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/exec-context.mjs",
+          "git_blob_sha": "a8f58c077a25893d1eb7b1c4eefe49d29325cc5f",
+          "size": 8930
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/server.mjs",
+          "git_blob_sha": "a69cfaac763616abc37729e93397dee37697a62a",
+          "size": 3587
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/session-store.mjs",
+          "git_blob_sha": "cad1c0028b5d8d1c1a5e3fb653840b28ea1dfa17",
+          "size": 22004
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/session.mjs",
+          "git_blob_sha": "fa97fa0074e308c7e8386da882a2864a30448202",
+          "size": 6656
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/test-runner/assertions.mjs",
+          "git_blob_sha": "720e163300b66ef0372a3b7ddf7236248160dc20",
+          "size": 3607
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/test-runner/context-pool.mjs",
+          "git_blob_sha": "4b1924ff16d23b4b28a76b3f20c6ff1197207d67",
+          "size": 3759
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/test-runner/discover.mjs",
+          "git_blob_sha": "b1c669b0e95ad3bd154d0b530296cc0f8aab998d",
+          "size": 4272
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/test-runner/reporters.mjs",
+          "git_blob_sha": "f053bbdfe2089b4b5ad1677f0c955b63e6b066a6",
+          "size": 5794
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/test-runner/severity.mjs",
+          "git_blob_sha": "d76b753daac188caaf335db77d0ae5c73d286d11",
+          "size": 2636
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/test-runner/suite-root.mjs",
+          "git_blob_sha": "12b45cdb682233b8cfb7c08f2c487c7cc73c84f9",
+          "size": 2553
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/cli/util.mjs",
+          "git_blob_sha": "6a766fcfce964c51e8d2812baaa424f5931bc919",
+          "size": 6644
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom.mjs",
+          "git_blob_sha": "9c241e47161949f5131c3615105925c5beb77e3c",
+          "size": 2597
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/_shared.mjs",
+          "git_blob_sha": "638a5443c9aff0e6c93b0b0c88d156a46db30012",
+          "size": 45955
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/edd.mjs",
+          "git_blob_sha": "4d5639fe75b5feb19405bcf564caa1f7f968ec6a",
+          "size": 4259
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/edit-state.mjs",
+          "git_blob_sha": "31aa74c8583d4ec0463c4ac636cb7cef1a582a5e",
+          "size": 2040
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/errors-stack.mjs",
+          "git_blob_sha": "d3dd6477936fe0f4a01b0f6b72dd1bb0cec6d2d0",
+          "size": 2681
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/errors.mjs",
+          "git_blob_sha": "3d5e6f39e952d63e3981e0512f8da5a005da848f",
+          "size": 6563
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/filter.mjs",
+          "git_blob_sha": "1e880656ecab67110cd02ab404f47ab6bd9d7c48",
+          "size": 8255
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/form-state.mjs",
+          "git_blob_sha": "b284bf2b4083c3f0ece41698a5401af24a2e3469",
+          "size": 2957
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/forms.mjs",
+          "git_blob_sha": "be4929defa7b70e98afcc64da3aaec049195dab1",
+          "size": 39285
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/grid-edit.mjs",
+          "git_blob_sha": "95a123c6ee4f76de0d6770895d188540b1c721c9",
+          "size": 14013
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/grid.mjs",
+          "git_blob_sha": "9fe74aaec1f6d50177be4ae0481276a5b49fa6e1",
+          "size": 37191
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/html-field.mjs",
+          "git_blob_sha": "179cb905da55fb0c39808bad7a8df9dc05c5697b",
+          "size": 2777
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/nav.mjs",
+          "git_blob_sha": "32e01642a66bfaaf8b499eeb35bd0c954efe6635",
+          "size": 4002
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/row-state.mjs",
+          "git_blob_sha": "ebb6b095ed01510c5aa3d6b3a17c6ddfc0c03be3",
+          "size": 7522
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/dom/submenu.mjs",
+          "git_blob_sha": "cf9f496d7c8ddbbd65c70d39ada22f7efae70291",
+          "size": 7890
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/click.mjs",
+          "git_blob_sha": "62d67ceaff08e19d4441ed231c1d50cc442f976a",
+          "size": 7017
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/clipboard-lock.mjs",
+          "git_blob_sha": "a47ee9a1fc5fa7a77226205fb053e5d3d069d8c5",
+          "size": 7983
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/clipboard.mjs",
+          "git_blob_sha": "096ce75ea74e70d7647bcf3a165a0356502ffc81",
+          "size": 4464
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/deadline.mjs",
+          "git_blob_sha": "0d3aa48fc1fd9b4cff9286a6d8eec5712de35a1a",
+          "size": 2062
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/errors.mjs",
+          "git_blob_sha": "e1105dda5ca82e69b4ccd8e86c8ca136809547f8",
+          "size": 12664
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/fsutil.mjs",
+          "git_blob_sha": "ddab41985fd97ae22bf97ee8efdfee4e9fb90c60",
+          "size": 6721
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/helpers.mjs",
+          "git_blob_sha": "be57bb7f13b901e06642f20f51070de35ff02c30",
+          "size": 6497
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/project-config.mjs",
+          "git_blob_sha": "5766558fa8ecfae1a2984512954a626bd8e84160",
+          "size": 1954
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/scroll-horiz.mjs",
+          "git_blob_sha": "befb97949f8480d99385dff3047815127ced6ebd",
+          "size": 2093
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/secrets.mjs",
+          "git_blob_sha": "c3802286cc890d308812d0052bd4f2a4cee2722f",
+          "size": 12853
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/session.mjs",
+          "git_blob_sha": "2ec026d5c3a8fb50ce95b97f866f3363a82fdefa",
+          "size": 48212
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/state.mjs",
+          "git_blob_sha": "c3b7629f522ee190640ec9d16f173bd9d9d6c29f",
+          "size": 7356
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/core/wait.mjs",
+          "git_blob_sha": "cbe343653fd8cfaa5b6f2b0ed34d497e9bc87802",
+          "size": 6267
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/click-form.mjs",
+          "git_blob_sha": "6d9e04257722524e4f2433e8fb004fb6812c67b1",
+          "size": 5861
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/click-group.mjs",
+          "git_blob_sha": "14bea8020978a55dbb1a099cd9a5ce3ea6eb1a69",
+          "size": 3632
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/click-popup.mjs",
+          "git_blob_sha": "bc1f774552c54c7ed8801d849eba7458676e0dbd",
+          "size": 4429
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/close.mjs",
+          "git_blob_sha": "db42cd2d145aa51cee673801b6cb44e17da468e2",
+          "size": 5311
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/file-dialog.mjs",
+          "git_blob_sha": "29d59873071f9a385a84724a6aaa5227de692b11",
+          "size": 4856
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/fill.mjs",
+          "git_blob_sha": "868ca4c33318186811121f0732ba42716c75cd5f",
+          "size": 8268
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/html-field.mjs",
+          "git_blob_sha": "445bb4a512fd38faed2f5a23a0a8e3d2ab5bec8a",
+          "size": 865
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/select-value.mjs",
+          "git_blob_sha": "a0cb8febc819280061e396555e3f15a4e8d8ce63",
+          "size": 55836
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/forms/state.mjs",
+          "git_blob_sha": "36b39cf0ae6fcb4995d2d696fad54c1dcc3bb200",
+          "size": 1464
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/nav/navigation.mjs",
+          "git_blob_sha": "266d896554bc092637839c8abe81f1c507c94855",
+          "size": 10418
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/os/win-file-dialog.ps1",
+          "git_blob_sha": "039e178a74c68a301f51ad73a9068bc0f48e468e",
+          "size": 4679
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/anchors.mjs",
+          "git_blob_sha": "ce741ed4341a25816510a99e7e7c167ffc186a28",
+          "size": 16288
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/captions.mjs",
+          "git_blob_sha": "ddbae6bc01076ef685b84e85656fcc9187cee947",
+          "size": 12887
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/capture.mjs",
+          "git_blob_sha": "9fb3e71fe0fcb21176db88d0b61e49de04e7b021",
+          "size": 12897
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/highlight.mjs",
+          "git_blob_sha": "36ff4ccabb2d142423a85b8e2158eedc3c2e1691",
+          "size": 16062
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/music.mjs",
+          "git_blob_sha": "9dacf3a8467421794ba51defc1368976823fbb68",
+          "size": 14905
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/narration.mjs",
+          "git_blob_sha": "0cd53f24fbdfea2cbd9c5d37d2033c023eb2a71c",
+          "size": 16911
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/slides/addresses.mjs",
+          "git_blob_sha": "4fa9df7fa2b08fb57ba8d2ba94d73406e976f21f",
+          "size": 17081
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/slides/assets.mjs",
+          "git_blob_sha": "dcb573733b0a0b03d120440a8fce1e37c04f5988",
+          "size": 5062
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/slides/index.mjs",
+          "git_blob_sha": "ec5084a0d935b9038b8569fb38ae852deaf1074b",
+          "size": 31930
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/slides/protocol.mjs",
+          "git_blob_sha": "ad86672034ab35626eb70c20d9a333f77ab80c71",
+          "size": 36123
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/slides/templates.mjs",
+          "git_blob_sha": "03521dbc4b78bf0ed617ec09e9118f255c9438de",
+          "size": 54494
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/recording/tts.mjs",
+          "git_blob_sha": "0a8ab68a4e23b52db28ca9be7c12ab241ae61b7b",
+          "size": 21050
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/spreadsheet/spreadsheet.mjs",
+          "git_blob_sha": "e8ed4c94ce0c2e0f660df23cc21c8b8df3d51c4c",
+          "size": 22521
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/table/click-cell.mjs",
+          "git_blob_sha": "70ab1404543b7e3a38e5f1f20b75e0431e1dba10",
+          "size": 11051
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/table/click-row.mjs",
+          "git_blob_sha": "c931f4bd6e5d6e03026e53ba01e4c832f4fb2445",
+          "size": 4446
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/table/filter.mjs",
+          "git_blob_sha": "2f11e35f4357a5077d699f30974884b564fb0597",
+          "size": 11064
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/table/grid-toggle.mjs",
+          "git_blob_sha": "269497a50027e29e109fcd267f7bcdb5a8cf06e7",
+          "size": 2938
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/table/grid.mjs",
+          "git_blob_sha": "977fbf6a22f6288215faa685144f1f3145ad2fd7",
+          "size": 4249
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/table/row-fill.mjs",
+          "git_blob_sha": "725b0db18fa0f05268482a622e7c260144f3f55f",
+          "size": 45720
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/engine/web/pages.mjs",
+          "git_blob_sha": "e72655e26f31692eb1c784a73fff59af8a400762",
+          "size": 10658
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/package-lock.json",
+          "git_blob_sha": "33350f84775a20665651597d652bef9a94aa4641",
+          "size": 1672
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/package.json",
+          "git_blob_sha": "24bd2b3b880b598ff39dac9334eeb07051508ec2",
+          "size": 219
+        },
+        {
+          "path": ".agents/skills/web-test/scripts/run.mjs",
+          "git_blob_sha": "12e15f303093dfa89471bf09cd6e7b05cf7f7608",
+          "size": 8828
+        },
+        {
+          "path": ".agents/skills/web-test/slide-scripts.md",
+          "git_blob_sha": "fbfc51b3b0456fc30c591120e188b70685562cf9",
+          "size": 4000
+        },
+        {
+          "path": ".agents/skills/web-test/slides.md",
+          "git_blob_sha": "117b910a7bbf46aaa9abfae3488e1c34254e0cfb",
+          "size": 27611
+        },
+        {
+          "path": ".agents/skills/web-test/web-pages.md",
+          "git_blob_sha": "d3b04bf35c710f7737b6d63e30520007769decb7",
+          "size": 3134
+        },
+        {
+          "path": ".agents/skills/web-unpublish/SKILL.md",
+          "git_blob_sha": "3eb237fd6907cddd790590a01c5a637062744eae",
+          "size": 2763
+        },
+        {
+          "path": ".agents/skills/web-unpublish/scripts/web-unpublish.ps1",
+          "git_blob_sha": "8ff1739824be7664e5eb59b908f4afa44ff8c601",
+          "size": 5868
+        },
+        {
+          "path": ".agents/skills/web-unpublish/scripts/web-unpublish.py",
+          "git_blob_sha": "a7c55e6017e60f50f91968c5187e66ad4b93d2d9",
+          "size": 7631
+        },
+        {
           "path": ".agents/skills/xdto-compile/SKILL.md",
           "git_blob_sha": "b34f2f01be2c9d253e32fc96367e0df2d6ba4df6",
           "size": 7210
+        },
+        {
+          "path": ".agents/skills/xdto-compile/scripts/xdto-compile.ps1",
+          "git_blob_sha": "5998841ab19a4d9308a207ca1438f3a2de408be8",
+          "size": 60412
         },
         {
           "path": ".agents/skills/xdto-compile/scripts/xdto-compile.py",
@@ -836,6 +1961,11 @@
           "size": 3957
         },
         {
+          "path": ".agents/skills/xdto-decompile/scripts/xdto-decompile.ps1",
+          "git_blob_sha": "99cf3455b2133c8acd05e554e2611176f48f0531",
+          "size": 21954
+        },
+        {
           "path": ".agents/skills/xdto-decompile/scripts/xdto-decompile.py",
           "git_blob_sha": "c1459d7d58ac0dc0d9ecf52f8d327338d886281a",
           "size": 23085
@@ -844,6 +1974,11 @@
           "path": ".agents/skills/xdto-edit/SKILL.md",
           "git_blob_sha": "33bf5fc70ac1a86283e1da35a3c9b1581a1f3af1",
           "size": 6318
+        },
+        {
+          "path": ".agents/skills/xdto-edit/scripts/xdto-edit.ps1",
+          "git_blob_sha": "fb52973bb2b3e4bdad5920d5155bc98143392fdf",
+          "size": 34096
         },
         {
           "path": ".agents/skills/xdto-edit/scripts/xdto-edit.py",
@@ -856,6 +1991,11 @@
           "size": 5562
         },
         {
+          "path": ".agents/skills/xdto-info/scripts/xdto-info.ps1",
+          "git_blob_sha": "a192e8b78859aab39e53ce37280b3eedc49b2c04",
+          "size": 30041
+        },
+        {
           "path": ".agents/skills/xdto-info/scripts/xdto-info.py",
           "git_blob_sha": "1a5eabcb77566d1d0f36451a80687fd8cbbd045a",
           "size": 30261
@@ -866,6 +2006,11 @@
           "size": 2617
         },
         {
+          "path": ".agents/skills/xdto-validate/scripts/xdto-validate.ps1",
+          "git_blob_sha": "5f97d43c9278aad563fe5ef90718bf045855ce1c",
+          "size": 27677
+        },
+        {
           "path": ".agents/skills/xdto-validate/scripts/xdto-validate.py",
           "git_blob_sha": "b69951deaa673864f11696ab673f87ba1da37acb",
           "size": 29642
@@ -874,6 +2019,142 @@
           "path": "LICENSE",
           "git_blob_sha": "24af5d172fbb17f629ff5f4ac3a9afaae246b3f8",
           "size": 1096
+        }
+      ]
+    },
+    {
+      "id": "cc-1c-skills-tooling",
+      "repository": "Nikolay-Shirokov/cc-1c-skills",
+      "commit": "84ea5e14e9dcd17ef433973321d1521d8ce525a9",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "skills_root": "hooks",
+      "selection_note": "Pinned upstream tooling reused as optional project extras: hooks (Claude Code/OpenCode), switch.py runtime helpers, .v8-project example and selected guides. Not an agent platform and not installed by default.",
+      "files": [
+        {
+          "path": ".v8-project.example.json",
+          "git_blob_sha": "eb0d7990b0ea7151e36eb244ed0931f9bca2151f",
+          "size": 1532
+        },
+        {
+          "path": "LICENSE",
+          "git_blob_sha": "24af5d172fbb17f629ff5f4ac3a9afaae246b3f8",
+          "size": 1096
+        },
+        {
+          "path": "docs/db-guide.md",
+          "git_blob_sha": "e904dba80f862aaeda50fbfb8b888d1e33a51249",
+          "size": 18826
+        },
+        {
+          "path": "docs/python-porting-guide.md",
+          "git_blob_sha": "ff8da090db2cf551db82c1cf8cafaa7b8748d007",
+          "size": 16319
+        },
+        {
+          "path": "docs/secret-providers.md",
+          "git_blob_sha": "65b2d0f739e69597bf88001fe9a2442bd7d9a2fb",
+          "size": 5063
+        },
+        {
+          "path": "docs/v8-project-guide.md",
+          "git_blob_sha": "1e25704a0b207d28b826bd8b97cc685c7bffcaa8",
+          "size": 47439
+        },
+        {
+          "path": "docs/web-guide.md",
+          "git_blob_sha": "c5f9817d6ddf49ecd5e5b7f9a15333b0fc392501",
+          "size": 6179
+        },
+        {
+          "path": "docs/web-test-guide.md",
+          "git_blob_sha": "4acc89c0e4dc20a9fec67f151922bf6cce71455f",
+          "size": 41758
+        },
+        {
+          "path": "docs/web-test-recording-guide.md",
+          "git_blob_sha": "a4abe32a2fc72e1acc075f150e079717475f3fbb",
+          "size": 31703
+        },
+        {
+          "path": "docs/web-test-regression-guide.md",
+          "git_blob_sha": "59c211cd02bb3b02219529667f80735afc402b2d",
+          "size": 32889
+        },
+        {
+          "path": "hooks/README.md",
+          "git_blob_sha": "53ea581edb96851ae4de830923fb8824413da9e5",
+          "size": 8826
+        },
+        {
+          "path": "hooks/common/object-class.mjs",
+          "git_blob_sha": "0d7337bfbdd4813c866ec40e9945ef7141238b4d",
+          "size": 6875
+        },
+        {
+          "path": "hooks/common/project.mjs",
+          "git_blob_sha": "8a3c6430c6d093668158f0e17faffb120ae56b4e",
+          "size": 2783
+        },
+        {
+          "path": "hooks/common/support-state.mjs",
+          "git_blob_sha": "734e320684370d529806b1c12f664525f5735d52",
+          "size": 7328
+        },
+        {
+          "path": "hooks/hooks.json",
+          "git_blob_sha": "88d4db0e9a6265b63bfe4013231e0f53d919e6d1",
+          "size": 528
+        },
+        {
+          "path": "hooks/opencode/README.md",
+          "git_blob_sha": "3d01f54a95c79a3f2e7ae46bf0a403ecad917c3c",
+          "size": 3782
+        },
+        {
+          "path": "hooks/opencode/adapter.mjs",
+          "git_blob_sha": "fb820724df803811456c484660a839ece27b3b09",
+          "size": 6618
+        },
+        {
+          "path": "hooks/opencode/index.js",
+          "git_blob_sha": "02bcd63a6720e67a306cca24ad04437dc20fa443",
+          "size": 5045
+        },
+        {
+          "path": "hooks/skill-suggester.mjs",
+          "git_blob_sha": "3ea4fc22c804b4f64faac1b955869fa9267eff59",
+          "size": 3569
+        },
+        {
+          "path": "hooks/support-guard.mjs",
+          "git_blob_sha": "34c0143bac0f0495f68d5bc102993b7d23c7b04d",
+          "size": 6594
+        },
+        {
+          "path": "hooks/test/run.mjs",
+          "git_blob_sha": "484c4ab8fd9f4b19d51036ece46bde0ff415f127",
+          "size": 27406
+        },
+        {
+          "path": "requirements.txt",
+          "git_blob_sha": "0237a9e6de7781de0ebe90fa0a9123468797f9f1",
+          "size": 390
+        },
+        {
+          "path": "scripts/switch-to-powershell.py",
+          "git_blob_sha": "78b9772d18f867d805ef67d5c1426d559b5615ea",
+          "size": 2324
+        },
+        {
+          "path": "scripts/switch-to-python.py",
+          "git_blob_sha": "cfb5bb178191123d05057f8570af9a56afaba932",
+          "size": 2198
+        },
+        {
+          "path": "scripts/switch.py",
+          "git_blob_sha": "5fc7ef06d30489e634d4a89a1f74c07633e01ec4",
+          "size": 48808
         }
       ]
     }

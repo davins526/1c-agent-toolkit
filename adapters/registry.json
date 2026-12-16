@@ -1,13 +1,16 @@
 {
-  "schema_version": "1.0.0",
-  "verified_at": "2026-12-11",
+  "schema_version": "1.1.0",
+  "verified_at": "2026-12-15",
   "agents": [
     {
       "id": "hermes",
       "display_name": "Hermes Agent",
       "skills_dir": ".hermes/skills",
-      "status": "documented-only",
-      "version_command": ["hermes", "--version"],
+      "status": "VERIFIED",
+      "version_command": [
+        "hermes",
+        "--version"
+      ],
       "source_url": "https://hermesagent.com/docs/user-guide/features/skills",
       "subagents_dir": null,
       "subagents_format": "delegate-task-context",
@@ -20,14 +23,28 @@
         "status": "documented-only",
         "source_url": "https://hermesagent.com/docs/reference/mcp-config-reference"
       },
-      "notes": "Primary target. Default agent home only; HERMES_HOME and named profiles can relocate skills. Preserve existing config.yaml; use an explicit target for nondefault profiles. Actual skill discovery and execution were not tested by this research."
+      "notes": "Primary target. Resolves HERMES_HOME, named profiles (--hermes-profile) and explicit --skills-dir. Ownership manifests are isolated per resolved skills directory; existing config.yaml is preserved. Project skills live in .hermes/skills. In isolated HERMES_HOME Hermes Agent v1.0.4 discovered all 81 installed skills via `hermes skills list`; task execution remains unverified.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".hermes/skills",
+      "verification": "VERIFIED (discovery): Hermes Agent v1.0.4, `hermes skills list` listed 81/81 installed skills in isolated HERMES_HOME; live task execution not tested",
+      "verification_scope": "installation and discovery via hermes skills list only; skill execution by a live agent not run"
     },
     {
       "id": "claude-code",
       "display_name": "Claude Code",
       "skills_dir": ".claude/skills",
-      "status": "documented-only",
-      "version_command": ["claude", "--version"],
+      "status": "DOCUMENTED",
+      "version_command": [
+        "claude",
+        "--version"
+      ],
       "source_url": "https://code.claude.com/docs/en/skills",
       "subagents_dir": ".claude/agents",
       "subagents_format": "markdown-yaml-name-description-body",
@@ -40,14 +57,27 @@
         "status": "documented-only",
         "source_url": "https://code.claude.com/docs/en/mcp"
       },
-      "notes": "Personal local skills. Project scope uses .claude/skills. Do not place a toolkit ownership manifest named manifest.json directly in this root; older Claude Code releases assigned it synchronization semantics. Runtime untested."
+      "notes": "Personal local skills. Project scope uses .claude/skills. Do not place a toolkit ownership manifest named manifest.json directly in this root; older Claude Code releases assigned it synchronization semantics. Runtime untested.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".claude/skills",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
     },
     {
       "id": "codex",
       "display_name": "OpenAI Codex CLI / IDE",
       "skills_dir": ".agents/skills",
-      "status": "documented-only",
-      "version_command": ["codex", "--version"],
+      "status": "DOCUMENTED",
+      "version_command": [
+        "codex",
+        "--version"
+      ],
       "source_url": "https://learn.chatgpt.com/docs/build-skills",
       "subagents_dir": ".codex/agents",
       "subagents_format": "toml-name-description-developer-instructions",
@@ -60,14 +90,27 @@
         "status": "documented-only",
         "source_url": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
       },
-      "notes": "Documented local user directory is ~/.agents/skills. Same-name skills in multiple scanned roots are not merged. This adapter does not install into ChatGPT's hosted personal-skills service. Runtime untested."
+      "notes": "Documented local user directory is ~/.agents/skills. Same-name skills in multiple scanned roots are not merged. This adapter does not install into ChatGPT's hosted personal-skills service. Runtime untested.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".agents/skills",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
     },
     {
       "id": "opencode",
       "display_name": "OpenCode",
       "skills_dir": ".config/opencode/skills",
-      "status": "documented-only",
-      "version_command": ["opencode", "--version"],
+      "status": "DOCUMENTED",
+      "version_command": [
+        "opencode",
+        "--version"
+      ],
       "source_url": "https://opencode.ai/docs/skills/",
       "subagents_dir": ".config/opencode/agents",
       "subagents_format": "markdown-yaml-description-mode-subagent-body-v2",
@@ -80,13 +123,23 @@
         "status": "documented-only-v2",
         "source_url": "https://opencode.ai/docs/mcp-servers/"
       },
-      "notes": "Default global path. Also reads shared ~/.agents/skills and ~/.claude/skills. Current V2 docs resolve duplicate skill IDs by source priority; keep the same folder ID across adapters. Custom config roots require explicit selection. Runtime untested."
+      "notes": "Default global path. Also reads shared ~/.agents/skills and ~/.claude/skills. Current V2 docs resolve duplicate skill IDs by source priority; keep the same folder ID across adapters. Custom config roots require explicit selection. Runtime untested.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".opencode/skills",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
     },
     {
       "id": "cursor",
       "display_name": "Cursor local Agent Skills",
       "skills_dir": ".cursor/skills",
-      "status": "documented-only",
+      "status": "DOCUMENTED",
       "version_command": null,
       "source_url": "https://cursor.com/docs/skills",
       "subagents_dir": ".cursor/agents",
@@ -100,14 +153,27 @@
         "status": "documented-only",
         "source_url": "https://cursor.com/docs/mcp"
       },
-      "notes": "Original official documentation URL redirected to https://docs.grok.com/build/agents-window/skills when checked. That page still documents ~/.cursor/skills and ~/.agents/skills for the Agents Window. Local copying does not provision Cloud Agents. Recheck the installed product's own skill list. No generic CLI version command assumed; runtime untested."
+      "notes": "Original official documentation URL redirected to https://docs.grok.com/build/agents-window/skills when checked. That page still documents ~/.cursor/skills and ~/.agents/skills for the Agents Window. Local copying does not provision Cloud Agents. Recheck the installed product's own skill list. No generic CLI version command assumed; runtime untested.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".cursor/skills",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
     },
     {
       "id": "github-copilot",
       "display_name": "GitHub Copilot CLI",
       "skills_dir": ".copilot/skills",
-      "status": "documented-only",
-      "version_command": ["copilot", "--version"],
+      "status": "DOCUMENTED",
+      "version_command": [
+        "copilot",
+        "--version"
+      ],
       "source_url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills",
       "subagents_dir": ".copilot/agents",
       "subagents_format": "markdown-yaml-agent-profile",
@@ -120,14 +186,27 @@
         "status": "documented-only",
         "source_url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers"
       },
-      "notes": "This adapter targets personal Copilot CLI skills. Project scope can use .github/skills; cloud agent and code review require repository-scoped distribution, not this home-directory install. Runtime untested."
+      "notes": "This adapter targets personal Copilot CLI skills. Project scope can use .github/skills; cloud agent and code review require repository-scoped distribution, not this home-directory install. Runtime untested.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".github/skills",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
     },
     {
       "id": "gemini-cli",
       "display_name": "Gemini CLI",
       "skills_dir": ".gemini/skills",
-      "status": "documented-only",
-      "version_command": ["gemini", "--version"],
+      "status": "DOCUMENTED",
+      "version_command": [
+        "gemini",
+        "--version"
+      ],
       "source_url": "https://geminicli.com/docs/cli/skills/",
       "subagents_dir": ".gemini/agents",
       "subagents_format": "markdown-yaml-name-description-kind-local-body",
@@ -140,13 +219,23 @@
         "status": "documented-only",
         "source_url": "https://geminicli.com/docs/tools/mcp-server/"
       },
-      "notes": "Personal local skills. Shared ~/.agents/skills aliases are higher priority within the same tier; duplicate IDs can hide this copy. Reload and inspect /skills list after installation. Runtime untested."
+      "notes": "Personal local skills. Shared ~/.agents/skills aliases are higher priority within the same tier; duplicate IDs can hide this copy. Reload and inspect /skills list after installation. Runtime untested.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".gemini/skills",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
     },
     {
       "id": "deepseek-harness",
       "display_name": "DeepSeek Harness",
       "skills_dir": ".dsh/skills",
-      "status": "documented-only",
+      "status": "DOCUMENTED",
       "version_command": null,
       "source_url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md",
       "subagents_dir": null,
@@ -160,7 +249,238 @@
         "status": "documented-composition-no-automatic-config-adapter",
         "source_url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md"
       },
-      "notes": "Documented filesystem provider, not a guessed compatibility layer. Requires dsh-skill registry, dsh-skill-filesystem provider and dsh-tool-skill consumer in the active composition. DSH_HOME overrides ~/.dsh; DSH_AGENTS_HOME overrides shared ~/.agents. Bundles must be direct children of the scanned root. No CLI version command assumed; runtime untested."
+      "notes": "Documented filesystem provider, not a guessed compatibility layer. Requires dsh-skill registry, dsh-skill-filesystem provider and dsh-tool-skill consumer in the active composition. DSH_HOME overrides ~/.dsh; DSH_AGENTS_HOME overrides shared ~/.agents. Bundles must be direct children of the scanned root. No CLI version command assumed; runtime untested.",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "project_skills_dir": ".dsh/skills",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    },
+    {
+      "id": "augment",
+      "display_name": "Augment Code",
+      "skills_dir": ".augment/skills",
+      "project_skills_dir": ".augment/skills",
+      "status": "DOCUMENTED",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "version_command": null,
+      "source_url": "https://docs.augmentcode.com/cli/skills",
+      "subagents_dir": null,
+      "subagents_format": "not-documented",
+      "subagents_status": "not-researched",
+      "subagents_source_url": null,
+      "mcp": {
+        "config_file": null,
+        "format": null,
+        "servers_key": null,
+        "status": "not-researched",
+        "source_url": null
+      },
+      "notes": "Official docs: SKILL.md directories .augment/skills, .claude/skills or .agents/skills in workspace or home. Adapter uses .augment/skills. Runtime not tested.",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    },
+    {
+      "id": "cline",
+      "display_name": "Cline",
+      "skills_dir": ".cline/skills",
+      "project_skills_dir": ".cline/skills",
+      "status": "DOCUMENTED",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "version_command": null,
+      "source_url": "https://docs.cline.bot/customization/skills",
+      "subagents_dir": null,
+      "subagents_format": "not-documented",
+      "subagents_status": "not-researched",
+      "subagents_source_url": null,
+      "mcp": {
+        "config_file": null,
+        "format": null,
+        "servers_key": null,
+        "status": "not-researched",
+        "source_url": null
+      },
+      "notes": "Official docs: global ~/.cline/skills and workspace .cline/skills (also .clinerules/skills, .claude/skills). Global skill takes precedence on same name. Runtime not tested.",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    },
+    {
+      "id": "kilo-code",
+      "display_name": "Kilo Code",
+      "skills_dir": ".kilo/skills",
+      "project_skills_dir": ".kilo/skills",
+      "status": "DOCUMENTED",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "version_command": null,
+      "source_url": "https://kilocode.ai/docs/features/skills",
+      "subagents_dir": null,
+      "subagents_format": "not-documented",
+      "subagents_status": "not-researched",
+      "subagents_source_url": null,
+      "mcp": {
+        "config_file": null,
+        "format": null,
+        "servers_key": null,
+        "status": "not-researched",
+        "source_url": null
+      },
+      "notes": "Official docs: ~/.kilo/skills (global) and .kilo/skills (project); compatibility reads ~/.agents/skills and .agents/skills. Upstream switch.py uses .kilocode/skills; current docs name .kilo/skills, recorded as FALLBACK divergence. Runtime not tested.",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    },
+    {
+      "id": "kiro",
+      "display_name": "Kiro",
+      "skills_dir": ".kiro/skills",
+      "project_skills_dir": ".kiro/skills",
+      "status": "DOCUMENTED",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "version_command": null,
+      "source_url": "https://kiro.dev/docs/skills/",
+      "subagents_dir": null,
+      "subagents_format": "not-documented",
+      "subagents_status": "not-researched",
+      "subagents_source_url": null,
+      "mcp": {
+        "config_file": null,
+        "format": null,
+        "servers_key": null,
+        "status": "not-researched",
+        "source_url": null
+      },
+      "notes": "Official docs: workspace .kiro/skills and global ~/.kiro/skills; CLI 3.7.1+ also loads .agents/skills and ~/.agents/skills. Runtime not tested.",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    },
+    {
+      "id": "roo-code",
+      "display_name": "Roo Code",
+      "skills_dir": ".roo/skills",
+      "project_skills_dir": ".roo/skills",
+      "status": "DOCUMENTED",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "version_command": null,
+      "source_url": "https://roocodeinc.github.io/Roo-Code/features/skills/",
+      "subagents_dir": null,
+      "subagents_format": "not-documented",
+      "subagents_status": "not-researched",
+      "subagents_source_url": null,
+      "mcp": {
+        "config_file": null,
+        "format": null,
+        "servers_key": null,
+        "status": "not-researched",
+        "source_url": null
+      },
+      "notes": "Official docs: global ~/.roo/skills and project .roo/skills (also ~/.agents/skills and .agents/skills cross-agent roots). Runtime not tested.",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    },
+    {
+      "id": "windsurf",
+      "display_name": "Windsurf / Cascade (Devin docs)",
+      "skills_dir": ".config/devin/skills",
+      "project_skills_dir": ".devin/skills",
+      "status": "FALLBACK",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "version_command": null,
+      "source_url": "https://docs.windsurf.com/windsurf/cascade/skills",
+      "subagents_dir": null,
+      "subagents_format": "not-documented",
+      "subagents_status": "not-researched",
+      "subagents_source_url": null,
+      "mcp": {
+        "config_file": null,
+        "format": null,
+        "servers_key": null,
+        "status": "not-researched",
+        "source_url": null
+      },
+      "notes": "docs.windsurf.com now redirects to Devin docs: workspace .devin/skills and global ~/.config/devin/skills; .agents/skills and legacy .windsurf/skills are also read. Upstream switch.py maps .windsurf/skills; adapter uses current documented paths and marks legacy as compatibility fallback. Runtime not tested.",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    },
+    {
+      "id": "yandex-code-assistant",
+      "display_name": "Yandex Code Assistant (SourceCraft)",
+      "skills_dir": ".codeassistant/skills",
+      "project_skills_dir": ".codeassistant/skills",
+      "status": "DOCUMENTED",
+      "scopes": [
+        "user",
+        "project"
+      ],
+      "runtime": [
+        "python",
+        "powershell"
+      ],
+      "version_command": null,
+      "source_url": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/agent/skills",
+      "subagents_dir": null,
+      "subagents_format": "not-documented",
+      "subagents_status": "not-researched",
+      "subagents_source_url": null,
+      "mcp": {
+        "config_file": null,
+        "format": null,
+        "servers_key": null,
+        "status": "not-researched",
+        "source_url": null
+      },
+      "notes": "Official docs: ~/.codeassistant/skills (global) and .codeassistant/skills (project); also reads ~/.agents/skills and .agents/skills. Runtime not tested.",
+      "verification_scope": "file-installation checks only; live agent discovery and execution not run"
+    }
+  ],
+  "formats": [
+    {
+      "id": "agent-skills",
+      "display_name": "Agent Skills (universal format)",
+      "skills_dir": ".agents/skills",
+      "project_skills_dir": ".agents/skills",
+      "status": "DOCUMENTED",
+      "source_url": "https://agentskills.io/specification",
+      "notes": "Open format shared by many agents. Not a standalone agent platform and not counted in agents; every installed skill uses this format. Codex user/project paths coincide with this shared root."
     }
   ]
 }
