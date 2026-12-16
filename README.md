@@ -11,17 +11,21 @@
 проверит файлы и разместит выбранные компоненты с учётом формата агента.
 Дополнительно доступны инструкции ролей, рабочие сценарии и настройка MCP.
 
-**Текущая версия — `0.2.0-beta.2`.** Это предварительная версия дистрибутива.
+**Текущая версия — `0.3.0-beta.1` (этап 1, ожидает независимой приёмки).** Это предварительная версия дистрибутива.
 Проверка файлов и установки не доказывает обнаружение скиллов живым агентом,
 корректность их выполнения или работу примеров в 1С. Статусы и ограничения
-смотрите в [совместимости](docs/compatibility.md) и [отчёте](docs/implementation-report.md).
+смотрите в [совместимости](docs/compatibility.md), [отчёте этапа 1](docs/stage1-report.md)
+и [инструкции QA](docs/qa-handoff-stage1.md).
 
 ## Что входит
 
-- Единый [каталог](docs/catalog.md) и профили для разных задач разработчика.
-- Загрузка закреплённого upstream с проверкой файлов, сохранением лицензии и происхождения.
-- Установка, обновление, удаление, проверка целостности и режим `dry-run`.
-- Обнаружение доступных агентов и отдельные адаптеры размещения.
+- Полный [каталог](docs/catalog.md) из 81 закреплённого скилла upstream и профили для разных задач разработчика.
+- Загрузка закреплённых upstream-компонентов с проверкой файлов, сохранением лицензии и происхождения.
+- Установка, обновление, удаление, проверка целостности, `diagnose`, `install-deps` и режим `dry-run`.
+- Явный opt-in для `build`, `database`, `web-testing` и `admin` (`--allow ...`) и выбор runtime `python`/`powershell`.
+- Личная (`--scope user`) и проектная (`--scope project --project-dir`) установка для 15 агентных платформ.
+- Обнаружение доступных агентов и отдельные адаптеры размещения; универсальный формат Agent Skills не считается отдельной платформой.
+- Опциональная упаковка upstream hooks и `switch.py`/`.v8-project.json` в project scope.
 - Опциональные [роли](agents/developer/AGENT.md), [сценарии](workflows/README.md)
   и [проверочные задания](benchmarks/README.md).
 - Опциональная настройка MCP из локального проверенного JAR; сервер не скачивается автоматически.
@@ -32,12 +36,15 @@
 
 ## Источники и авторство
 
-Основной источник первой версии —
-[cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills), автор **Nick Shirokov**,
-лицензия MIT. Используется Python-порт на ревизии
-`052f5bb18f7120f033f2f302fd4ddb5945db3edb`. Установленные компоненты получают
+Основной источник — [cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills),
+автор **Nick Shirokov**, лицензия MIT. Закреплена ревизия
+`052f5bb18f7120f033f2f302fd4ddb5945db3edb`: все 81 скилл, Python- и PowerShell-реализации,
+ресурсы Playwright/web-test. Опциональный компонент `cc-1c-skills-tooling` использует ту же
+MIT-лицензию на ревизии `84ea5e14e9dcd17ef433973321d1521d8ce525a9` (hooks, `switch.py`,
+`.v8-project.example.json`, руководства). Установленные компоненты получают
 `UPSTREAM-LICENSE` и `TOOLKIT-PROVENANCE.json`, где зафиксированы источник,
-ревизия и изменения адаптации.
+ревизия и изменения адаптации. Лицензии зависимостей и ресурсов — в [NOTICE](NOTICE) и
+[third-party/README.md](third-party/README.md).
 
 Собственные компоненты Toolkit — установщик, адаптеры, каталог, проверки и документация.
 Обзор других инструментов и лицензий — в [исследовании](docs/research.md).
@@ -47,28 +54,35 @@
 
 ## Поддерживаемые агенты
 
-Идентификаторы CLI: `hermes`, `claude-code`, `codex`, `opencode`, `cursor`,
-`github-copilot`, `gemini-cli`, `deepseek-harness`.
+Идентификаторы CLI (15): `hermes`, `claude-code`, `codex`, `opencode`, `cursor`,
+`github-copilot`, `gemini-cli`, `deepseek-harness`, `augment`, `cline`, `kilo-code`,
+`kiro`, `roo-code`, `windsurf`, `yandex-code-assistant`.
 
 Адаптеры опираются на документированные пути и форматы. Их наличие не означает
-проверку всех версий живых агентов. Точные пути, источники, возможности командной
-установки ролей и MCP находятся в [таблице совместимости](docs/compatibility.md).
-Приоритет первой версии — Hermes; общий формат скиллов — Agent Skills.
+проверку всех версий живых агентов: статусы `DOCUMENTED`/`FALLBACK`/`VERIFIED` и точные
+источники находятся в [таблице совместимости](docs/compatibility.md). Приоритет
+проверки — Hermes, Codex, Claude Code; остальные платформы не объявляются проверенными
+без запуска. Общий формат скиллов — Agent Skills (`.agents/skills/`), это формат, а не
+самостоятельная агентная платформа.
 
 ## Быстрый старт
 
 Требуются Git и **Python 3.11+**. Сам установщик использует стандартную библиотеку
-Python. Скриптам upstream могут понадобиться дополнительные зависимости, в том
-числе `lxml`; Toolkit не устанавливает их автоматически.
+Python. Скриптам upstream могут понадобиться дополнительные зависимости (`lxml`,
+`Pillow`, `psutil`, для web-test — Node.js 18+ и Playwright); обычная установка их не
+ставит, для точечной установки выбранного профиля используйте `install-deps`.
 
 ```bash
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
-python -m pip install -r requirements-upstream.txt
+python -m pip install --require-hashes -r requirements-runtime.lock
+python scripts/toolkit.py diagnose --profile developer --strict
 python scripts/toolkit.py detect
 python scripts/toolkit.py install --agent hermes --profile developer --dry-run
 python scripts/toolkit.py install --agent hermes --profile developer
 python scripts/toolkit.py verify --agent hermes
+# Полный набор 81 скилла: гейтированные возможности требуют явного --allow
+python scripts/toolkit.py install --agent hermes --profile full --allow build,database,web-testing,admin --dry-run
 ```
 
 На Linux используйте `python3`, если команда `python` отсутствует.
@@ -110,11 +124,19 @@ python3 scripts/toolkit.py verify --agent hermes
 | `integration` | Создание и анализ пакетов XDTO |
 | `devops` | Анализ и проверка исходников конфигурации и расширений |
 | `housing` | Общие инструменты исследования исходников проекта ЖКХ |
-| `full` | Все 50 отобранных XML-скиллов поставки |
+| `full` | Все 81 скилл закреплённого набора; `build`/`database`/`web-testing`/`admin` требуют `--allow` |
+| `build` | Сборка/выгрузка EPF/ERF; требуется `--allow build` и платформа 1С |
+| `database` | Операции с ИБ (создание, загрузка, выгрузка, обновление); требуется `--allow database` |
+| `web` | Публикация и web-тесты; требуются `--allow web-testing,admin`, Node.js и Playwright |
+| `admin` | Административные source/support/repository/publication операции; требуется `--allow admin` |
 
 Профиль выбирает доступные компоненты, а не гарантирует полное покрытие предметной
 области. В частности, `housing` не содержит коммерческую конфигурацию ЖКХ
 и не предполагает её метаданные. Точный состав — в [каталоге](docs/catalog.md).
+Прежние восемь профилей не расширены новыми опасными возможностями; `full` теперь
+предоставляет все 81 скилл, но гейтированные возможности по умолчанию не активируются.
+Для `--runtime powershell` нужен доступный `powershell`/`pwsh`; доступность
+зависимостей и рантаймов проверяет `python scripts/toolkit.py diagnose`.
 
 ```bash
 python scripts/toolkit.py list --agent hermes
@@ -206,6 +228,15 @@ python scripts/toolkit.py uninstall --agent hermes
 пользу. Собственный код Toolkit распространяется по [MIT](LICENSE);
 сторонние компоненты сохраняют свои лицензии и авторство — см. [NOTICE](NOTICE).
 
+
+## 0.3.0-beta.1 (этап 1)
+
+Полный набор 81/81 из `cc-1c-skills`, 15 агентных адаптеров, user/project scope,
+runtime `python`/`powershell`, явный opt-in `build`/`database`/`web-testing`/`admin`,
+`diagnose`, `install-deps`, изолированные manifest Hermes-профилей и опциональная
+упаковка upstream hooks/`switch.py`. Отчёт: [docs/stage1-report.md](docs/stage1-report.md),
+инструкция QA: [docs/qa-handoff-stage1.md](docs/qa-handoff-stage1.md). Статус beta до
+независимой приёмки; этап 2 не начат.
 
 ## 0.2.0-beta.2
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.0-beta.1 — этап 1 (ожидает независимой приёмки)
+
+- Полный закреплённый набор `cc-1c-skills` 81/81: добавлены 31 скилл и оба runtime-порта
+  (Python/PowerShell), lock фиксирует все 402 файла исходников и отдельный tooling-компонент
+  `cc-1c-skills-tooling` (hooks, `switch.py`, `.v8-project.example.json`, руководства, MIT,
+  ревизия `84ea5e14e9dcd17ef433973321d1521d8ce525a9`).
+- 15 агентных адаптеров (добавлены Augment, Cline, Kilo Code, Kiro, Roo Code, Windsurf,
+  Yandex Code Assistant), user/project scope, универсальный формат Agent Skills описан
+  отдельно и не считается платформой.
+- Установщик: `--scope`, `--project-dir`, `--runtime`, `--allow` (явный opt-in для
+  `build`, `database`, `web-testing`, `admin`), `--interactive`, `--hermes-profile`,
+  изолированные manifest для профилей Hermes и нестандартных каталогов,
+  `--with-hooks`, `--with-upstream-tools`, команды `diagnose` и `install-deps`.
+- Прежние 8 профилей, 50 ID, 8 corrective patches, CLI и защищённый MCP сохранены;
+  `full` расширен до 81 скилла с обязательным явным согласием на гейтированные возможности.
+- Зависимости закреплены (`requirements-upstream.txt`, hash-lock `requirements-runtime.lock`);
+  матрица QA и отчёт этапа 1 добавлены; этап 2 не начат.
+
 ## v0.2.0-beta.2
 
 - D-02. Mandatory migration to isolated OpenSSH forced command, ROCTUP loopback bind and Bearer rejection probes. Rotate old tokens. [Setup](https://github.com/davins526/1c-agent-toolkit/blob/v0.2.0-beta.2/docs/onec-runtime.md).

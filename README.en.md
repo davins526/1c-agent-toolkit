@@ -7,19 +7,21 @@ A distribution and adaptation layer for existing open-source skills used in
 a pinned upstream revision, verifies files and installs the selected components.
 Optional role guides, workflows and MCP configuration support are included.
 
-**Version `0.2.0-beta.2` is preliminary.** Filesystem installation checks do not
+**Version `0.3.0-beta.1` (stage 1, pending independent acceptance) is preliminary.** Filesystem installation checks do not
 prove live-agent discovery, skill execution quality or 1C runtime correctness.
-See [compatibility](docs/compatibility.md) and the
-[implementation report](docs/implementation-report.md) for actual evidence.
+See [compatibility](docs/compatibility.md), the [stage 1 report](docs/stage1-report.md)
+and the [QA handoff](docs/qa-handoff-stage1.md) for actual evidence.
 
 ## Upstream and attribution
 
-The initial skill source is [cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills),
-copyright **Nick Shirokov**, MIT. The selected Python port is pinned to commit
-`052f5bb18f7120f033f2f302fd4ddb5945db3edb`.
-Installed skills retain `UPSTREAM-LICENSE` and `TOOLKIT-PROVENANCE.json` recording
-their source, revision and adaptations. Toolkit does not claim authorship of
-these upstream skills.
+The main skill source is [cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills),
+copyright **Nick Shirokov**, MIT, pinned to commit
+`052f5bb18f7120f033f2f302fd4ddb5945db3edb` (all 81 skills, Python and PowerShell,
+Node.js web-test assets). Optional tooling (hooks, `switch.py`, `.v8-project` example,
+guides) is pinned separately at `84ea5e14e9dcd17ef433973321d1521d8ce525a9` under MIT.
+Installed components retain `UPSTREAM-LICENSE` and `TOOLKIT-PROVENANCE.json` recording
+their source, revision and adaptations. Dependency/resource licenses are listed in
+[NOTICE](NOTICE) and [third-party/README.md](third-party/README.md).
 
 Toolkit's original work consists of distribution scripts, adapters, catalog,
 checks and documentation. Other sources are documented in
@@ -30,17 +32,20 @@ Proprietary 1C/ITS documentation and customer configurations are not distributed
 ## Quick start
 
 Requirements: Git and Python **3.11+**. Installer runtime uses the Python standard
-library. Upstream scripts can require additional packages, including `lxml`;
-the installer does not install packages automatically.
+library. Upstream scripts can require additional packages (`lxml`, `Pillow`, `psutil`,
+and Node.js 18+/Playwright for `web-test`); normal installation does not install
+packages; use `install-deps` for an explicit selected-profile plan/apply.
 
 ```bash
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
-python -m pip install -r requirements-upstream.txt
+python -m pip install --require-hashes -r requirements-runtime.lock
+python scripts/toolkit.py diagnose --profile developer --strict
 python scripts/toolkit.py detect
 python scripts/toolkit.py install --agent hermes --profile developer --dry-run
 python scripts/toolkit.py install --agent hermes --profile developer
 python scripts/toolkit.py verify --agent hermes
+python scripts/toolkit.py install --agent hermes --profile full --allow build,database,web-testing,admin --dry-run
 ```
 
 Use `python3` on Linux where appropriate. Windows wrappers:
@@ -64,10 +69,13 @@ verification and per-file conflict checking during installation.
 
 ## Agents and profiles
 
-CLI agent IDs: `hermes`, `claude-code`, `codex`, `opencode`, `cursor`,
-`github-copilot`, `gemini-cli`, `deepseek-harness`.
-Adapters follow documented formats; live-agent discovery remains a separate test.
-See the [compatibility matrix](docs/compatibility.md) for paths and restrictions.
+CLI agent IDs (15): `hermes`, `claude-code`, `codex`, `opencode`, `cursor`,
+`github-copilot`, `gemini-cli`, `deepseek-harness`, `augment`, `cline`, `kilo-code`,
+`kiro`, `roo-code`, `windsurf`, `yandex-code-assistant`.
+Adapters follow documented formats; live-agent discovery remains a separate test and
+priorities are Hermes, Codex, Claude Code. Agent Skills (`.agents/skills/`) is a shared
+format, not a standalone agent platform. See the [compatibility matrix](docs/compatibility.md)
+for paths, sources and statuses (`DOCUMENTED`/`FALLBACK`/`VERIFIED`/`UNSUPPORTED`).
 
 | Profile | Purpose |
 |---|---|
@@ -79,11 +87,19 @@ See the [compatibility matrix](docs/compatibility.md) for paths and restrictions
 | `integration` | Data formats and integrations |
 | `devops` | Operations and environment |
 | `housing` | Available components useful for housing tasks |
-| `full` | All selected verified distribution components |
+| `full` | All 81 pinned skills; gated capabilities require `--allow` |
+| `build` | EPF/ERF build and dump; requires `--allow build` and 1C platform |
+| `database` | Infobase lifecycle; requires `--allow database` and an explicitly permitted environment |
+| `web` | Publication and web-test; requires `--allow web-testing,admin`, Node.js and Playwright |
+| `admin` | Administrative source/support/repository/publication operations; requires `--allow admin` |
 
 Profiles select actual catalog entries; their names do not guarantee complete
 domain coverage. `housing` contains no proprietary housing configuration and
-assumes no particular metadata. See the [catalog](docs/catalog.md).
+assumes no particular metadata. The previous eight profiles keep their 50-skill
+memberships; `full` now spans all 81 skills but gated capabilities (`build`,
+`database`, `web-testing`, `admin`) are never enabled silently. `--scope user|project`,
+`--runtime python|powershell` and `--interactive` are supported; `--runtime powershell`
+requires an available `powershell`/`pwsh`. See the [catalog](docs/catalog.md).
 
 ```bash
 python scripts/toolkit.py list --agent hermes
@@ -152,6 +168,14 @@ Original Toolkit code is [MIT](LICENSE). Upstream components retain their own
 licenses and attribution; see [NOTICE](NOTICE). This is a community project,
 not an official 1C product.
 
+
+## 0.3.0-beta.1 (stage 1)
+
+Full 81/81 pinned skill set, 15 agent adapters, user/project scopes, `python`/`powershell`
+runtime, explicit opt-in for `build`/`database`/`web-testing`/`admin`, `diagnose`,
+`install-deps`, isolated manifests for Hermes profiles and optional packaging of upstream
+hooks/`switch.py`. See [stage 1 report](docs/stage1-report.md) and
+[QA handoff](docs/qa-handoff-stage1.md). Beta until independent acceptance; stage 2 is not started.
 
 ## 0.2.0-beta.2
 

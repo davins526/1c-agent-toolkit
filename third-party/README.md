@@ -33,3 +33,27 @@ selected legacy skills. Source authorship is ROCTUP and contributors.
 Pinned input/output and edit identities: [patch manifest](../patches/manifest.json).
 The MIT upstream cache remains original. Only installation output is patched;
 unknown inputs fail closed. Each installed provenance includes applied patch IDs.
+
+## cc-1c-skills full set and tooling (stage 1)
+
+| Поле | Значение |
+|---|---|
+| Компонент | `cc-1c-skills` — 81 скилл, Python/PowerShell/Node.js ресурсы |
+| Источник | https://github.com/Nikolay-Shirokov/cc-1c-skills |
+| Ревизия | `052f5bb18f7120f033f2f302fd4ddb5945db3edb` (закреплена в `catalog/dependency-lock.json`) |
+| Лицензия | MIT, `Copyright (c) 2025-2026 Nick Shirokov`; файл LICENSE входит в lock |
+| Файлы | 402 файла в lock; все 81 каталог `.agents/skills/<id>/` + LICENSE |
+| Изменения | 8 текстовых patches при установке; адаптация frontmatter/путей/runtime; lock кеша не меняется |
+| Компонент | `cc-1c-skills-tooling` — hooks, `switch.py`, `switch-to-*.py`, `.v8-project.example.json`, руководства, `requirements.txt` |
+| Ревизия tooling | `84ea5e14e9dcd17ef433973321d1521d8ce525a9` (та же MIT-лицензия) |
+| Изменения tooling | без изменений; опциональная упаковка в project scope через `--with-hooks`/`--with-upstream-tools` |
+
+Проверка актуальности upstream (15.12.2026): HEAD `84ea5e14e9dcd17ef433973321d1521d8ce525a9`
+содержит те же 81 ID, но реструктурирован (`.claude/skills`, плагины). Ревизия 052f5bb
+осознанно сохранена для этапа 1: lock, пути, 8 patches и проверенные байты не смешиваются
+с новым деревом. Патчи остаются обязательными; снимать их можно только после отдельного
+подтверждения эквивалентного исправления в новой ревизии.
+
+Зависимости не распространяются в репозитории: `lxml` (BSD-3-Clause), `Pillow` (MIT-CMU),
+`psutil` (BSD-3-Clause), `PyYAML` (MIT), `jsonschema` (MIT), Playwright (Apache-2.0),
+Node.js (MIT). Hash-pinned runtime lock — `requirements-runtime.lock`.

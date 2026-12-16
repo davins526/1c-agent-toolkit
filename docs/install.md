@@ -11,20 +11,31 @@ Git нужен для клонирования и выбора опублико�
 использует только стандартную библиотеку Python; сторонние скиллы могут иметь
 собственные зависимости. В частности, отдельным скриптам Python-порта
 `cc-1c-skills` нужен `lxml`. Проверяйте зависимости выбранного компонента отдельно;
-Toolkit не запускает `pip` и не выполняет upstream-скрипты при установке.
+Toolkit не запускает `pip` и не выполняет upstream-скрипты при обычной установке скиллов;
+`install-deps` с `--apply` — отдельная явная команда.
 
-В выбранной Python-среде установите закреплённую зависимость XML-скриптов:
-`python -m pip install -r requirements-upstream.txt`. Установщик проверяет наличие
-объявленных Python-пакетов. Локальная версия проверяется отдельно от синтаксиса
-и от работоспособности конкретного upstream-скрипта.
+В выбранной Python-среде установите закреплённые зависимости runtime-скриптов:
+`python -m pip install -r requirements-upstream.txt` или для воспроизводимого набора
+`python -m pip install --require-hashes -r requirements-runtime.lock`.
+Установщик проверяет наличие объявленных Python-пакетов только для выбранного профиля.
+Точечная установка зависимостей профиля: `python scripts/toolkit.py install-deps --agent hermes --profile web --allow web-testing,admin`
+(по умолчанию печатает план; `--apply` выполняет `pip`, `npm ci` и `playwright install chromium` только для
+выбранных компонентов). Тяжёлые компоненты (Playwright/Chromium) не ставятся при обычной установке скиллов.
+Локальная версия проверяется отдельно от синтаксиса и от работоспособности конкретного upstream-скрипта.
 
 ```bash
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
 python --version
+python scripts/toolkit.py diagnose
 python scripts/toolkit.py detect
 python scripts/toolkit.py list --agent hermes
 ```
+
+`diagnose` сообщает состояние Python, PowerShell, Node.js, npm, git, установок 1С,
+Playwright, пакетов `lxml`/`Pillow`/`psutil`, а с `--profile`/`--skill` — чего не хватает
+выбранному набору. `--strict` возвращает код 1 при нехватке зависимостей. Диагностика
+ничего не устанавливает и не запускает 1С.
 
 Обнаружение основано на доступных файлах/командах. Оно не проверяет сессию модели,
 лицензию 1С, подключение к базе или фактическое обнаружение скилла агентом.
@@ -50,9 +61,48 @@ python scripts/toolkit.py list --category development
 
 Передайте реальный ID из вывода через `--skill`; параметр можно повторять.
 Профили: `minimal`, `developer`, `analyst`, `architect`, `tester`, `integration`,
-`devops`, `housing`, `full`. Их фактический состав декларативен и указан в каталоге.
+`devops`, `housing`, `full`, а также opt-in профили `build`, `database`, `web`, `admin`.
+Их фактический состав декларативен и указан в каталоге. Прежние восемь профилей
+сохраняют состав из 50 скиллов; `full` содержит все 81 скилл закреплённого набора,
+но возможности `build`, `database`, `web-testing`, `admin` требуют явного `--allow`.
+
+```bash
+# Гейтированные возможности: без --allow установка завершается ошибкой до записи
+python scripts/toolkit.py install --agent hermes --profile database --dry-run
+python scripts/toolkit.py install --agent hermes --profile database --allow database
+python scripts/toolkit.py install --agent hermes --profile full --allow build,database,web-testing,admin
+```
+
+`--allow` можно повторять или передавать списком через запятую. Это не просто флаг
+инструкции: без него гейтированные скиллы не выбираются. Перед использованием
+database/web-testing/admin убедитесь, что среда явно разрешена и изолирована.
 Для экспериментального компонента требуется явный выбор и предусмотренный CLI
 флаг `--experimental`; не считайте его проверенным из-за возможности установки.
+
+### Интерактивный и неинтерактивный выбор
+
+```bash
+python scripts/toolkit.py install --interactive
+# Неинтерактивно:
+python scripts/toolkit.py install --agent hermes --profile developer --runtime python --scope user
+python scripts/toolkit.py install --agent codex --profile minimal --scope project --project-dir .
+```
+
+`--interactive` (`-i`) спрашивает агента, профиль, рантайм (`python`/`powershell`/`auto`),
+область (`user`/`project`), явный каталог скиллов (необязательно), имя профиля Hermes
+и отдельное подтверждение каждой гейтированной возможности (по умолчанию — нет).
+`--runtime python` — значение по умолчанию для обратной совместимости. `--runtime powershell`
+требует доступный `powershell`/`pwsh`, исключает `.py` при наличии одноимённого `.ps1` и
+переписывает команды в Markdown на `powershell.exe -NoProfile -File`. Скиллы без
+PowerShell-реализации (например, `img-grid`, `db-list`, `web-test`) сохраняют свои файлы;
+их доступность отражает `diagnose`, а не обещание одинаковых возможностей на всех ОС.
+
+`--scope project --project-dir <dir>` размещает проектные копии (`project_skills_dir`
+из [реестра адаптеров](../adapters/registry.json)) и хранит manifest владения в
+`<project>/.1c-agent-toolkit/<agent>/manifest.json`. `--scope user` использует личный
+каталог агента и прежнее расположение manifest; при нестандартном `--skills-dir`,
+`--hermes-profile` или `HERMES_HOME` manifest изолируется в
+`~/.local/share/1c-agent-toolkit/<agent>/instances/<hash>/manifest.json`.
 
 ## Изолированная пробная установка
 
@@ -77,11 +127,36 @@ python scripts/toolkit.py uninstall --agent hermes --home .toolkit/trial-home
 ```bash
 python scripts/toolkit.py install --agent hermes --profile developer
 python scripts/toolkit.py verify --agent hermes
+# Hermes: HERMES_HOME уже учитывается; для именованного профиля:
+python scripts/toolkit.py install --agent hermes --hermes-profile 1-u421-tech-lead --profile developer --dry-run
 ```
 
-Вместо `hermes` поддерживаются идентификаторы `claude-code`, `codex`, `opencode`,
-`cursor`, `github-copilot`, `gemini-cli`, `deepseek-harness`. Проверяйте таблицу
-совместимости для выбранной версии агента и нестандартного home.
+Вместо `hermes` поддерживаются 15 адаптеров: `claude-code`, `codex`, `opencode`,
+`cursor`, `github-copilot`, `gemini-cli`, `deepseek-harness`, `augment`, `cline`,
+`kilo-code`, `kiro`, `roo-code`, `windsurf`, `yandex-code-assistant`.
+Проверяйте таблицу совместимости для выбранной версии агента и нестандартного home.
+Универсальный формат Agent Skills не является отдельной платформой (см. `formats` в реестре).
+
+Hermes: `HERMES_HOME` учитывается, когда `--home` совпадает с домашним каталогом
+пользователя; для изолированных прогонов используйте `--hermes-profile <name>` с общим
+`--home` или явный `--skills-dir`. Установщик не изменяет `config.yaml` Hermes и не
+перезаписывает чужие скиллы. `verify` проверяет только файлы; обнаружение скилла живым
+Hermes проверяется командой `hermes skills list`.
+
+### Опциональные upstream hooks и инструменты (только project scope)
+
+```bash
+python scripts/toolkit.py install --agent claude-code --scope project --project-dir . \
+  --skill cf-info --with-hooks --with-upstream-tools
+```
+
+`--with-hooks` упаковывает штатные hooks upstream в `.claude/hooks` (Claude Code) или
+`.opencode/plugins/cc-1c-skills-hooks` (OpenCode); `--with-upstream-tools` кладёт
+`switch.py`, `switch-to-*.py`, пример `.v8-project.json` и справочники в
+`.1c-agent-toolkit/upstream`. Эти файлы учитываются в manifest и удаляются при
+`uninstall`. Настройка `settings.json`/включение в цикл разработки не выполняется
+автоматически — это этап 2. Команды `update` и `uninstall` в project scope требуют
+повторять `--scope project --project-dir <dir>`.
 
 Windows:
 
@@ -114,8 +189,11 @@ python scripts/toolkit.py install --agent hermes --profile developer --offline
 ```
 
 `fetch` загружает закреплённые в lock-файле исходники и проверяет их по записям
-поставки. Источник — `Nikolay-Shirokov/cc-1c-skills`, ревизия
-`052f5bb18f7120f033f2f302fd4ddb5945db3edb`, MIT, Nick Shirokov.
+поставки. Основной компонент — `Nikolay-Shirokov/cc-1c-skills`, ревизия
+`052f5bb18f7120f033f2f302fd4ddb5945db3edb`, MIT, Nick Shirokov (все 81 скилл, Python и PowerShell).
+Отдельный опциональный компонент `cc-1c-skills-tooling` — та же MIT-лицензия, ревизия
+`84ea5e14e9dcd17ef433973321d1521d8ce525a9`: hooks, `switch.py`, `.v8-project.example.json` и
+выбранные руководства; по умолчанию он не устанавливается.
 Кэш по умолчанию — `.toolkit/sources`; `--cache` выбирает другой корень.
 `--offline` требует полного подходящего кэша и не подменяет отсутствие файлов
 непроверенной версией из сети. Передавайте одинаковый `--cache` при подготовке

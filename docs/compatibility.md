@@ -1,19 +1,34 @@
 # Совместимость агентных систем
 
-Проверено по официальным источникам 11 декабря 2026 года. Матрица описывает локальные каталоги, а не все облачные продукты с похожими названиями. Фактический запуск агентов и выполнение задач 1С в рамках этого исследования не проводились.
+Проверено по официальным источникам 15 декабря 2026 года. Матрица описывает локальные каталоги, а не все облачные продукты с похожими названиями. Фактический запуск агентов и выполнение задач 1С в рамках этого исследования не проводились: Hermes проверен только на обнаружение установленных файлов, остальные адаптеры имеют статус `DOCUMENTED` или `FALLBACK`, пока живой прогон не записан в [отчёте этапа 1](stage1-report.md).
 
-| Система / ID | Личный каталог по умолчанию | Каталог проекта | Статус исследования | Официальный источник |
+**Hermes profiles.** Установщик разрешает `HERMES_HOME`, именованный профиль через `--hermes-profile <name>` (ищет профиль под `HERMES_HOME`, платформенным корнем Hermes и `~/.hermes/profiles/<name>`) и явный `--skills-dir`. Манифесты владения изолированы по фактическому каталогу скиллов: для нестандартного пути/профиля используется `~/.local/share/1c-agent-toolkit/<agent>/instances/<hash>/manifest.json`. Ядро Hermes и `config.yaml` не изменяются. Штатное делегирование ролей остаётся на `delegate_task`; постоянные файлы субагентов не создаются.
+
+Статусы: `VERIFIED` — проверено на живом агенте с записью версии, команды и результата; `DOCUMENTED` — путь и формат подтверждены официальной документацией, установка проверена файлово; `FALLBACK` — путь сохранён как совместимый/устаревший, документация изменилась; `UNSUPPORTED` — платформа не поддерживается.
+
+| Система / ID | Личный каталог | Каталог проекта | Статус | Официальный источник |
 |---|---|---|---|---|
-| Hermes / `hermes` | `~/.hermes/skills/` | `.hermes/skills/` и совместимые проектные корни по настройкам версии | `documented-only`, основной целевой агент | [Skills System](https://hermesagent.com/docs/user-guide/features/skills) |
-| Claude Code / `claude-code` | `~/.claude/skills/` | `.claude/skills/` | `documented-only` | [Skills](https://code.claude.com/docs/en/skills) |
-| Codex CLI / `codex` | `~/.agents/skills/` | `.agents/skills/` по пути от cwd до корня репозитория | `documented-only` | [Build skills](https://learn.chatgpt.com/docs/build-skills) |
-| OpenCode / `opencode` | `~/.config/opencode/skills/` | `.opencode/skills/` | `documented-only` | [Skills](https://opencode.ai/docs/skills/) |
-| Cursor / `cursor` | `~/.cursor/skills/` | `.cursor/skills/` и `.agents/skills/` | `documented-only`, см. изменение адреса документации ниже | [исходный адрес документации](https://cursor.com/docs/skills) |
-| Copilot CLI / `github-copilot` | `~/.copilot/skills/` | `.github/skills/`, `.claude/skills/`, `.agents/skills/` | `documented-only` | [Add skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
-| Gemini CLI / `gemini-cli` | `~/.gemini/skills/` | `.gemini/skills/` | `documented-only` | [Agent Skills](https://geminicli.com/docs/cli/skills/) |
-| DeepSeek Harness / `deepseek-harness` | `~/.dsh/skills/` | `.dsh/skills/`, `.agents/skills/` | `documented-only`, требует подключённого провайдера | [Filesystem provider](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) |
+| Hermes / `hermes` | `~/.hermes/skills/`, `HERMES_HOME` и профили (`--hermes-profile`) | `.hermes/skills/` | `VERIFIED` (обнаружение в `hermes skills list` v1.0.4, 81/81 в изолированном `HERMES_HOME`; исполнение задачи не проверялось) | [Skills System](https://hermesagent.com/docs/user-guide/features/skills) |
+| Claude Code / `claude-code` | `~/.claude/skills/` | `.claude/skills/` | `DOCUMENTED` | [Skills](https://code.claude.com/docs/en/skills) |
+| Codex CLI / `codex` | `~/.agents/skills/` | `.agents/skills/` (общий корень Agent Skills) | `DOCUMENTED` | [Build skills](https://learn.chatgpt.com/docs/build-skills) |
+| OpenCode / `opencode` | `~/.config/opencode/skills/` | `.opencode/skills/` | `DOCUMENTED` | [Skills](https://opencode.ai/docs/skills/) |
+| Cursor / `cursor` | `~/.cursor/skills/` | `.cursor/skills/` и `.agents/skills/` | `DOCUMENTED` | [исходный адрес документации](https://cursor.com/docs/skills) |
+| Copilot CLI / `github-copilot` | `~/.copilot/skills/` | `.github/skills/`, `.claude/skills/`, `.agents/skills/` | `DOCUMENTED` | [Add skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| Gemini CLI / `gemini-cli` | `~/.gemini/skills/` | `.gemini/skills/` | `DOCUMENTED` | [Agent Skills](https://geminicli.com/docs/cli/skills/) |
+| DeepSeek Harness / `deepseek-harness` | `~/.dsh/skills/` | `.dsh/skills/`, `.agents/skills/` | `DOCUMENTED`, требует подключённого провайдера | [Filesystem provider](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) |
+| Augment / `augment` | `~/.augment/skills/` | `.augment/skills/` | `DOCUMENTED` | [Agent Skills (Augment CLI)](https://docs.augmentcode.com/cli/skills) |
+| Cline / `cline` | `~/.cline/skills/` | `.cline/skills/` | `DOCUMENTED` | [Skills](https://docs.cline.bot/customization/skills) |
+| Kilo Code / `kilo-code` | `~/.kilo/skills/` | `.kilo/skills/` | `DOCUMENTED`; upstream-путь `.kilocode/skills` не подтверждён текущей документацией | [Skills](https://kilocode.ai/docs/features/skills) |
+| Kiro / `kiro` | `~/.kiro/skills/` | `.kiro/skills/` | `DOCUMENTED` | [Agent Skills](https://kiro.dev/docs/skills/) |
+| Roo Code / `roo-code` | `~/.roo/skills/` | `.roo/skills/` | `DOCUMENTED` | [Skills](https://roocodeinc.github.io/Roo-Code/features/skills/) |
+| Windsurf / `windsurf` | `~/.config/devin/skills/` | `.devin/skills/` (читается также legacy `.windsurf/skills/`) | `FALLBACK`: docs.windsurf.com перенаправлен на документацию Devin | [Cascade Skills](https://docs.windsurf.com/windsurf/cascade/skills) |
+| Yandex Code Assistant / `yandex-code-assistant` | `~/.codeassistant/skills/` | `.codeassistant/skills/` | `DOCUMENTED` | [Skills (SourceCraft Code Assistant)](https://sourcecraft.dev/portal/docs/en/code-assistant/operations/agent/skills) |
+
+Универсальный формат **Agent Skills** (`formats.agent-skills` в [реестре](../adapters/registry.json)) — не самостоятельная агентная платформа и не входит в число 15 агентов. Это общий формат `SKILL.md` и каталог `.agents/skills/`, который читают Codex, Augment, DeepSeek Harness, Yandex Code Assistant и другие агенты. `--scope project` для каждого адаптера выбирает проектный каталог; `--scope user` — личный.
 
 На Windows `~` обозначает домашний каталог пользователя процесса, который запускает агента; внутри WSL это Linux-каталог пользователя WSL. Копирование в Windows-home не делает файлы доступными агенту внутри WSL автоматически. macOS использует те же home-relative пути, но проверка конкретного агента на macOS отдельно не проведена.
+
+Практические замечания по новым платформам: Cline при конфликте имён отдаёт приоритет глобальному скиллу; Kilo Code и Roo Code дополнительно читают общие `.agents/skills`; Kiro CLI 3.7.1+ также читает `.agents/skills`; Windsurf по актуальной документации читает `.devin/skills` и legacy `.windsurf/skills`; Yandex Code Assistant (SourceCraft) читает `.codeassistant/skills` и `.agents/skills`. Ни один из этих runtime-сценариев не проверялся в этапе 1; перед объявлением `VERIFIED` нужен запуск живого агента.
 
 ## Общее ядро
 
