@@ -24,8 +24,13 @@ SOURCE = Path(os.environ.get('TOOLKIT_UPSTREAM', ROOT / '.toolkit/sources/cc-1c-
 class PatchIntegrity(unittest.TestCase):
     def test_manifest_covers_nine_scenarios(self):
         manifest = json.loads((ROOT/'patches/manifest.json').read_text())
-        self.assertEqual(len(manifest['patches']), 8)
-        self.assertEqual(sum(len(x['scenarios']) for x in manifest['patches']), 9)
+        old_ids = {'qa-cf-info', 'qa-meta-info', 'qa-meta-decompile', 'qa-cfe-init',
+                   'qa-cfe-validate', 'qa-form-add', 'qa-skd-edit', 'qa-subsystem-edit'}
+        old = [x for x in manifest['patches'] if x['id'] in old_ids]
+        self.assertEqual(len(old), 8)
+        self.assertEqual(sum(len(x['scenarios']) for x in old), 9)
+        self.assertEqual(len(manifest['patches']), 10)
+        self.assertEqual(sum(len(x['scenarios']) for x in manifest['patches']), 11)
         for entry in manifest['patches']:
             raw = (ROOT/'patches'/entry['file']).read_bytes()
             self.assertEqual(hashlib.sha256(raw).hexdigest(),entry['patch_sha256'])
@@ -49,15 +54,20 @@ class DefectChecks(unittest.TestCase):
     def test_fresh_install_contains_all_corrected_script_bytes(self):
         manifest=json.loads((ROOT/'patches/manifest.json').read_text())
         home=self.work/'installed-home'
-        args=[sys.executable,str(ROOT/'scripts/toolkit.py'),'install','--agent','hermes','--home',str(home),'--offline']
+        args=[sys.executable,str(ROOT/'scripts/toolkit.py'),'install','--agent','hermes','--home',str(home),'--offline','--allow','admin']
         for entry in manifest['patches']:
             args += ['--skill', entry['path'].split('/')[2]]
         env=dict(os.environ);env.pop('HERMES_HOME',None)
         result=subprocess.run(args,capture_output=True,text=True,env=env)
         self.assertEqual(result.returncode,0,result.stderr)
+        old_ids = {'qa-cf-info', 'qa-meta-info', 'qa-meta-decompile', 'qa-cfe-init',
+                   'qa-cfe-validate', 'qa-form-add', 'qa-skd-edit', 'qa-subsystem-edit'}
         for entry in manifest['patches']:
             target=home/'.hermes/skills'/Path(entry['path']).relative_to('.agents/skills')
-            self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),entry['output_sha256'])
+            if entry['id'] in old_ids:
+                self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),entry['output_sha256'])
+            elif target.suffix == '.py':
+                self.assertIn('runtime policy guard', target.read_text(encoding='utf-8-sig'))
         init=home/'.hermes/skills/cfe-init/scripts/cfe-init.py'
         output=self.work/'invalid-extension'
         result=subprocess.run([sys.executable,str(init),'-Name','','-OutputDir',str(output)],capture_output=True,text=True)

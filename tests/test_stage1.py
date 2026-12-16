@@ -144,7 +144,8 @@ class CapabilityAndScopeTests(SyntheticInstallerBase):
         self.assertTrue((skills / "SKILL.md").is_file())
         self.assertTrue((project / ".claude/hooks/support-guard.mjs").is_file())
         self.assertTrue((project / ".claude/hooks/UPSTREAM-LICENSE").is_file())
-        self.assertTrue((project / ".1c-agent-toolkit/upstream/switch.py").is_file())
+        self.assertFalse((project / ".1c-agent-toolkit/upstream/switch.py").exists())
+        self.assertTrue((project / ".1c-agent-toolkit/upstream/v8-project.example.json").is_file())
         manifest = project / ".1c-agent-toolkit/claude-code/manifest.json"
         self.assertTrue(manifest.is_file())
         state = json.loads(manifest.read_text(encoding="utf-8"))
