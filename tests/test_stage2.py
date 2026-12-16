@@ -283,5 +283,65 @@ class PlaywrightDetectionTests(unittest.TestCase):
                 self.assertEqual(len(toolkit.chromium_executables()), 2)
 
 
+class GlobalAcceptanceRuleTests(unittest.TestCase):
+    """The mandatory end-user rule lives in AGENTS.md and is delivered through the installers."""
+
+    MARKER = "Обязательное правило: проверка результата с позиции пользователя"
+
+    def test_agents_md_carries_the_mandatory_rule(self):
+        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn(self.MARKER, text)
+        for marker in ("Запрещается:", "BLOCKED", "NOT_APPLICABLE", "вероятно" if False else "Критерий завершения задачи",
+                       "прямыми вызовами серверных процедур", "проверкой синтаксиса",
+                       "успешную сборку", "docs/acceptance.md", "acceptance.py"):
+            self.assertIn(marker, text)
+        self.assertIn("Обязательное правило", (ROOT / "rules/README.md").read_text(encoding="utf-8"))
+
+    def test_role_templates_embed_the_rule(self):
+        toolkit = _load("toolkit_rules", "scripts/toolkit.py")
+        for agent_id, subagents_dir, suffix in (("codex", ".codex/agents", ".toml"),
+                                                ("claude-code", ".claude/agents", ".md"),
+                                                ("opencode", ".config/opencode/agents", ".md"),
+                                                ("cursor", ".cursor/agents", ".md")):
+            files, note = toolkit.role_files({"id": agent_id, "subagents_dir": subagents_dir}, Path("."))
+            self.assertTrue(files, agent_id)
+            key = subagents_dir + "/1c-toolkit-developer" + suffix
+            self.assertIn(key, files, agent_id)
+            body = files[key].decode("utf-8")
+            self.assertIn(self.MARKER, body, agent_id)
+            self.assertIn("Общие рабочие правила" if False else "Проверка и завершение", body, agent_id)
+
+    def test_fresh_install_delivers_rule_and_keeps_user_agents_md(self):
+        # Role templates (which embed AGENTS.md) are packaged with --team.
+        for agent_id, role_file in (("claude-code", ".claude/agents/1c-toolkit-developer.md"),
+                                    ("codex", ".codex/agents/1c-toolkit-developer.toml")):
+            with tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp) / "home"
+                home.mkdir()
+                user_rules = home / "AGENTS.md"
+                user_rules.write_text("user-owned rules", encoding="utf-8")
+                env = dict(os.environ)
+                env.pop("HERMES_HOME", None)
+                for command in ("install", "update"):
+                    result = subprocess.run([sys.executable, str(ROOT / "scripts/toolkit.py"), command,
+                                             "--agent", agent_id, "--profile", "minimal", "--team",
+                                             "--home", str(home), "--offline"],
+                                            capture_output=True, text=True, env=env)
+                    self.assertEqual(result.returncode, 0, f"{agent_id} {command}: {result.stderr}")
+                    role_text = (home / role_file).read_text(encoding="utf-8")
+                    self.assertIn(self.MARKER, role_text, f"{agent_id} {command}")
+                self.assertEqual(user_rules.read_text(encoding="utf-8"), "user-owned rules", agent_id)
+
+    def test_ui_checks_cannot_all_be_not_applicable(self):
+        criteria, results = _example()
+        for item in results["results"]:
+            if item["id"] in ("AC-3", "AC-4", "AC-5"):
+                item["status"] = "NOT_APPLICABLE"
+                item["not_applicable_reason"] = "no UI in this change"
+                item.pop("evidence", None)
+        errors, _, _ = acc.check(criteria, results)
+        self.assertTrue(any("every L3/L4 criterion is NOT_APPLICABLE" in e for e in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()

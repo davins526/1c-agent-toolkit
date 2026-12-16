@@ -155,7 +155,11 @@ python scripts/toolkit.py install --agent hermes --profile developer --team --dr
 python scripts/toolkit.py install --agent hermes --profile developer --team
 ```
 
-`--team` добавляет подготовленный для агента способ использования ролей.
+`--team` добавляет подготовленный для агента способ использования ролей. Шаблоны ролей для
+claude-code, codex, opencode и cursor содержат [AGENTS.md](AGENTS.md), включая обязательное
+правило проверки результата с позиции пользователя. Hermes читает `AGENTS.md` из рабочего
+каталога проекта (официальный механизм контекста), поэтому правило действует при работе
+в checkout Toolkit; для остальных адаптеров — в пределах поддерживаемых форматов.
 Для Claude Code, Codex, OpenCode и Cursor предусмотрены файловые адаптеры ролей.
 Для Hermes инструкции ролей остаются в checkout `agents/` для передачи контекста;
 флаг сообщает об использовании штатного runtime-делегирования. Создание и вызов

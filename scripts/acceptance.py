@@ -182,7 +182,12 @@ def check(criteria_doc, results_doc):
 
     if criteria_doc.get("ui_impact") is True:
         ui = [by_id[i] for i in by_id if by_id[i].get("level") in ("L3", "L4")]
-        done = [i for i in ui if any(r.get("id") == i.get("id") and r.get("status") == "PASS" for r in results if isinstance(r, dict))]
+        by_result = {r.get("id"): r for r in results if isinstance(r, dict)}
+        ui_statuses = [by_result[c.get("id")].get("status") for c in ui if c.get("id") in by_result]
+        if ui and ui_statuses and all(status == "NOT_APPLICABLE" for status in ui_statuses):
+            errors.append("criteria: ui_impact is true but every L3/L4 criterion is NOT_APPLICABLE; "
+                          "justify the UI impact instead of dismissing all UI checks")
+        done = [i for i in ui if by_result.get(i.get("id"), {}).get("status") == "PASS"]
         if ui and not done:
             warnings.append("ui_impact is true but no L3/L4 criterion passed: UI behaviour is unverified")
     summary = {
