@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.4.0-beta.1 — этап 2: сквозной цикл, web-test и пользовательская приёмка
+
+- Модель приёмки L1–L4 ([docs/acceptance.md](docs/acceptance.md)): матрица элементов,
+  цепочка «элемент → команда → обработчик → контекст → бизнес-логика → результат»,
+  реальный сценарий под целевой ролью, статусы `PASS`/`FAIL`/`BLOCKED`/`NOT_APPLICABLE`.
+- Машиночитаемые критерии и результаты: `schemas/acceptance-criteria.schema.json`,
+  `schemas/acceptance-results.schema.json`, `scripts/acceptance.py check|table`,
+  синтетический пример `examples/acceptance/`.
+- Workflows: новый [web-testing](workflows/web-testing.md) и обновлённые
+  new-feature/managed-form/external-processing/configuration-extension/data-exchange/
+  regression-testing — обязательная пользовательская приёмка для изменений UI.
+- Безопасность web-test (4 версионированных overlay-патча): `openFile` не подтверждает
+  диалог безопасности 1С без `{ confirmSecurity: true, approvedSha256 }`, совпадающего
+  с SHA-256 артефакта; неоднозначное совпадение элемента (`ambiguous`) останавливает
+  клик со списком кандидатов вместо выбора случайной кнопки.
+- Benchmark этапа 2: `benchmark/end-to-end/` — A (обработка с формой), B (дефекты UI,
+  отдельно дефекты сборки в `broken/`), C (изменение решения, сверка через MCP, повтор,
+  роль) с эталоном только у проверяющего и порядком сброса данных.
+- Тесты `tests/test_stage2.py`: модель приёмки, схемы, патчи web-test (включая установку),
+  workflows и валидация XML исходников benchmark. Версия 0.4.0-beta.1.
+
 ## v0.3.0-beta.2 — исправления по независимой приёмке этапа 1
 
 - D-9a: runtime CLI policy guard (Python/PowerShell/web-test) — deny-by-default,
