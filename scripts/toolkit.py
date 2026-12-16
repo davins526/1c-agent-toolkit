@@ -10,7 +10,10 @@ from contextlib import contextmanager
 import hashlib
 import importlib.metadata
 import json
+import locale
 import os
+import time
+import zipfile
 from pathlib import Path, PurePosixPath
 import platform
 import re
@@ -23,7 +26,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.3.0-beta.1"
+VERSION = "0.3.0-beta.2"
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 MAX_FILE = 8 * 1024 * 1024
 CAPABILITIES = ("build", "database", "web-testing", "admin")
@@ -272,6 +275,89 @@ def source_cache(args, component):
     return args.cache / component["id"] / component["commit"]
 
 
+def decode_process_output(data):
+    """Decode Windows console output without losing diagnostics to UnicodeDecodeError."""
+    if isinstance(data, str):
+        return data
+    if not data:
+        return ""
+    encodings = ["utf-8", locale.getpreferredencoding(False), "cp866", "cp1251"]
+    for encoding in encodings:
+        try:
+            return data.decode(encoding)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
+def run_capture(cmd, cwd=None, timeout=600, env=None, input_data=None):
+    """Run an external tool; always return decoded stdout/stderr and timeout flag."""
+    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            stdin=subprocess.PIPE if input_data is not None else None, env=env,
+                            creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+    try:
+        out, err = proc.communicate(input=input_data, timeout=timeout)
+        timed_out = False
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                           capture_output=True, timeout=30)
+        else:
+            proc.kill()
+        try:
+            out, err = proc.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, err = proc.communicate()
+    return proc.returncode, decode_process_output(out), decode_process_output(err), timed_out
+
+
+def find_node_tooling():
+    """Resolve node/npm to executable files, avoiding Windows .cmd shims."""
+    node = shutil.which("node") or shutil.which("node.exe")
+    npm_path = shutil.which("npm") or shutil.which("npm.cmd") or shutil.which("npm.exe")
+    npm_cli = npx_cli = None
+    if npm_path:
+        base = Path(npm_path).resolve().parent
+        candidates = [base / "node_modules/npm/bin/npm-cli.js",
+                      base / "lib/node_modules/npm/bin/npm-cli.js"]
+        for candidate in candidates:
+            if candidate.is_file():
+                npm_cli = str(candidate)
+                break
+        for name in ("npx-cli.js", "npx-cli.js"):
+            candidate = (Path(npm_cli).parent / name) if npm_cli else None
+            if candidate and candidate.is_file():
+                npx_cli = str(candidate)
+                break
+    return {"node": node, "npm_path": npm_path, "npm_cli": npm_cli, "npx_cli": npx_cli}
+
+
+def playwright_browser_cache():
+    dirs = []
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        dirs.append(Path(os.environ["LOCALAPPDATA"]) / "ms-playwright")
+    dirs.append(Path.home() / ".cache/ms-playwright")
+    return dirs
+
+
+def chromium_executables():
+    found = []
+    for root in playwright_browser_cache():
+        if not root.is_dir():
+            continue
+        for pattern in ("chromium-*/chrome-win*/chrome.exe", "chromium-*/chrome-linux*/chrome",
+                        "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
+                        "chromium_headless_shell-*/chrome-win*/headless_shell.exe",
+                        "chromium_headless_shell-*/chrome-linux*/headless_shell"):
+            for item in root.glob(pattern):
+                marker = item.parents[1] / "INSTALLATION_COMPLETE" if item.parent.name.startswith("chrome-") else item.parent / "INSTALLATION_COMPLETE"
+                if item.is_file() and (item.parent / "INSTALLATION_COMPLETE").is_file() or (item.is_file() and marker.is_file()):
+                    found.append(item)
+    return found
+
+
 def fetch_source(args, component):
     cache = source_cache(args, component)
     no_links(cache)
@@ -284,7 +370,8 @@ def fetch_source(args, component):
             raise ToolkitError(f"Source cache integrity failure: {entry['path']}")
         missing.append((entry, path))
     if missing and args.offline:
-        raise ToolkitError(f"Offline source cache incomplete: {len(missing)} files missing")
+        raise ToolkitError(f"Offline source cache incomplete: {len(missing)} files missing; "
+                           "run `python scripts/toolkit.py fetch` while online first")
     for entry, dest in missing:
         url = f"https://raw.githubusercontent.com/{component['repository']}/{component['commit']}/{entry['path']}"
         request = urllib.request.Request(url, headers={"User-Agent": "1c-agent-toolkit/" + VERSION})
@@ -390,6 +477,137 @@ def adapt_markdown(data, target, skill_file=True):
 
 PY_INVOCATION = re.compile(r"python\s+(?P<q>[\"']?)(?P<path>[^\"\s]+?)\.py(?P=q)")
 
+POLICY_PY_SCRIPTS = {
+    "db-create", "db-dump-cf", "db-dump-dt", "db-dump-xml", "db-load-cf", "db-load-dt",
+    "db-load-git", "db-load-xml", "db-update", "db-run", "db-cfe-admin", "db-repo",
+    "epf-build", "epf-dump", "web-publish",
+}
+POLICY_PS1_SCRIPTS = POLICY_PY_SCRIPTS | {"web-info", "web-stop", "web-unpublish"}
+
+
+def _py_guard_prefix():
+    return (
+        "# Toolkit runtime policy guard (deny by default; OS/network/1C isolation remains the boundary)\n"
+        "import os as _toolkit_os, sys as _toolkit_sys\n"
+        "_toolkit_sys.path.insert(0, _toolkit_os.path.dirname(_toolkit_os.path.abspath(__file__)))\n"
+        "from _toolkit_policy import enforce as _toolkit_enforce\n"
+        "_toolkit_enforce(__file__, _toolkit_sys.argv[1:])\n"
+    )
+
+
+def _inject_py_guard(data):
+    text = data.decode("utf-8-sig")
+    if "_toolkit_policy import enforce" in text:
+        return data
+    bom = data.startswith(b"\xef\xbb\xbf")
+    lines = text.splitlines(keepends=True)
+    if lines and lines[0].startswith("#!"):
+        text = lines[0] + _py_guard_prefix() + "".join(lines[1:])
+    else:
+        text = _py_guard_prefix() + text
+    out = text.encode("utf-8")
+    return (b"\xef\xbb\xbf" + out) if bom else out
+
+
+def _ps1_param_end(text):
+    match = re.search(r"(?mi)^[ \t]*param\s*\(", text)
+    if not match:
+        return None
+    i = text.find("(", match.start())
+    depth, quote, block_comment = 0, None, False
+    while i < len(text):
+        ch = text[i]
+        nxt = text[i:i + 2]
+        if block_comment:
+            if nxt == "#>":
+                block_comment = False
+                i += 2
+                continue
+            i += 1
+            continue
+        if quote:
+            if ch == quote:
+                if i + 1 < len(text) and text[i + 1] == quote:
+                    i += 2
+                    continue
+                quote = None
+            elif quote == '"' and ch == "`":
+                i += 2
+                continue
+            i += 1
+            continue
+        if nxt == "<#":
+            block_comment = True
+            i += 2
+            continue
+        if ch == "#":
+            end = text.find("\n", i)
+            i = len(text) if end < 0 else end + 1
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            i += 1
+            continue
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return None
+
+
+def _inject_ps1_guard(data):
+    bom = data.startswith(b"\xef\xbb\xbf")
+    text = data.decode("utf-8-sig")
+    if "Invoke-ToolkitCliPolicy" in text:
+        return data
+    end = _ps1_param_end(text)
+    if end is None:
+        return data
+    guard = ("\n# Toolkit runtime policy guard\n"
+             ". (Join-Path $PSScriptRoot '_toolkit_policy.ps1')\n"
+             "Invoke-ToolkitCliPolicy -ScriptPath $PSCommandPath -Arguments $PSBoundParameters\n")
+    text = text[:end] + guard + text[end:]
+    out = text.encode("utf-8")
+    return (b"\xef\xbb\xbf" + out) if bom else out
+
+
+def _inject_mjs_guard(data):
+    text = data.decode("utf-8")
+    if "_toolkit_policy.mjs" in text:
+        return data
+    guard = ("import { enforceCliPolicy } from './_toolkit_policy.mjs';\n"
+             "enforceCliPolicy(process.argv);\n")
+    lines = text.splitlines(keepends=True)
+    if lines and lines[0].startswith("#!"):
+        text = lines[0] + guard + "".join(lines[1:])
+    else:
+        text = guard + text
+    return text.encode("utf-8")
+
+
+def inject_cli_policy(agent, skill, relative, data):
+    """Attach the runtime CLI policy guard to live 1C skill entry points."""
+    if not {"build", "database", "web-testing", "admin"} & set(skill.get("capabilities", [])):
+        return data, {}
+    name = Path(relative).name
+    stem = Path(relative).stem.lower()
+    files = {}
+    if relative.startswith("scripts/") and relative.endswith(".py") and stem in POLICY_PY_SCRIPTS:
+        data = _inject_py_guard(data)
+        files[f"{agent['skills_dir']}/{skill['id']}/scripts/_toolkit_policy.py"] = (ROOT / "guards/cli_policy.py").read_bytes()
+    elif relative.startswith("scripts/") and relative.endswith(".ps1") and stem in POLICY_PS1_SCRIPTS:
+        data = _inject_ps1_guard(data)
+        files[f"{agent['skills_dir']}/{skill['id']}/scripts/_toolkit_policy.ps1"] = (ROOT / "guards/cli_policy.ps1").read_bytes()
+    elif (skill["id"] == "web-test" and relative == "scripts/run.mjs"):
+        data = _inject_mjs_guard(data)
+        files[f"{agent['skills_dir']}/{skill['id']}/scripts/_toolkit_policy.mjs"] = (ROOT / "guards/cli_policy.mjs").read_bytes()
+    return data, files
+
+
+
 
 def adapt_runtime(text, runtime, agent_id, ps_relative_paths):
     """Rewrite Python invocations to PowerShell only when the same skill ships the .ps1 twin."""
@@ -444,6 +662,34 @@ def state_path(home, agent):
         return inside(home, f".local/share/1c-agent-toolkit/{agent['id']}/manifest.json")
     key = hashlib.sha256(agent["skills_dir"].encode("utf-8")).hexdigest()[:12]
     return inside(home, f".local/share/1c-agent-toolkit/{agent['id']}/instances/{key}/manifest.json")
+
+
+def prune_empty_owned_dirs(home, agent, removed_paths):
+    """Remove empty directories left inside Toolkit-owned roots; foreign files keep dirs."""
+    roots = []
+    skills_root = (Path(home) / agent["skills_dir"]).absolute()
+    roots.append((skills_root, False))
+    for extra in EXTRAS_DIRS:
+        roots.append(((Path(home) / extra).absolute(), True))
+    if agent.get("subagents_dir"):
+        roots.append(((Path(home) / agent["subagents_dir"]).absolute(), False))
+    candidates = set()
+    for relative in removed_paths:
+        path = (Path(home) / relative).absolute()
+        parent = path.parent
+        for root, include_root in roots:
+            if parent == root or parent.is_relative_to(root):
+                while parent.is_relative_to(root) and (parent != root or include_root):
+                    candidates.add(parent)
+                    if parent == root:
+                        break
+                    parent = parent.parent
+                break
+    for directory in sorted(candidates, key=lambda p: len(p.parts), reverse=True):
+        try:
+            directory.rmdir()
+        except OSError:
+            pass
 
 
 @contextmanager
@@ -570,6 +816,8 @@ def apply_files(home, agent, desired, state, args, remove=False):
             else:
                 atomic_write(dest, previous)
         raise
+    if remove:
+        prune_empty_owned_dirs(home, agent, [r for r, data in changes.items() if data is None])
     print(f"Verified write transaction; original files saved in {backup}")
 
 
@@ -630,10 +878,10 @@ def build_tooling_extras(args):
             raise ToolkitError("--with-hooks currently supports claude-code and opencode adapters")
     if getattr(args, "with_upstream_tools", False):
         root = ".1c-agent-toolkit/upstream"
+        # Runtime switching is integrated into this installer (`update --runtime`);
+        # upstream switch.py is not packaged as a non-working duplicate for the
+        # pinned 052f5bb layout (upstream 84ea5e expects .claude/skills in its repo).
         mapping = {
-            "scripts/switch.py": root + "/switch.py",
-            "scripts/switch-to-python.py": root + "/switch-to-python.py",
-            "scripts/switch-to-powershell.py": root + "/switch-to-powershell.py",
             ".v8-project.example.json": root + "/v8-project.example.json",
             "requirements.txt": root + "/requirements.txt",
         }
@@ -646,8 +894,9 @@ def build_tooling_extras(args):
                 desired[root + "/docs/" + path[len("docs/"):]] = inside(cache, path).read_bytes()
         prefixes.add(root)
         note = (note + " " if note else "") + (
-            "Upstream switch.py/.v8-project example/guides packaged under .1c-agent-toolkit/upstream; "
-            "they are not wired into project settings.")
+            "Upstream .v8-project example/guides/requirements packaged under .1c-agent-toolkit/upstream; "
+            "runtime switching is integrated into `toolkit.py update --runtime` and the incompatible "
+            "switch.py duplicate is intentionally not packaged.")
     for prefix in prefixes:
         provenance = json_bytes({
             "repository": component["repository"], "commit": component["commit"],
@@ -735,7 +984,9 @@ def install(args):
                     data = adapt_runtime(data.decode("utf-8"), runtime, agent["id"], ps_relative_paths).encode("utf-8")
             if relative == "SKILL.md" and (ROOT / "rules/onec-runtime.md").is_file():
                 data += b"\n\n## Optional live 1C verification\nRead [runtime access rules](references/onec-runtime.md) before any live MCP call.\n"
+            data, guard_files = inject_cli_policy(agent, skill, relative, data)
             desired[f"{agent['skills_dir']}/{skill['id']}/{relative}"] = data
+            desired.update(guard_files)
         runtime_rules = ROOT / "rules/onec-runtime.md"
         if runtime_rules.is_file():
             desired[f"{agent['skills_dir']}/{skill['id']}/references/onec-runtime.md"] = runtime_rules.read_bytes()
@@ -750,7 +1001,7 @@ def install(args):
             "repository": component["repository"], "commit": component["commit"],
             "license": component["license"], "source_path": source,
             "runtime": runtime,
-            "changes": ["portable name/description frontmatter", "absolute installed script paths", "versioned corrective patches (see patches/manifest.json)", "optional runtime access instructions"],
+            "changes": ["portable name/description frontmatter", "absolute installed script paths", "versioned corrective patches (see patches/manifest.json)", "optional runtime access instructions", "runtime CLI policy guard on live 1C entry points"],
             "patches": [item for entry in skill_files
                         if (item := __import__("patches").patch_provenance(entry["path"])) is not None],
             "roctup_reference_pack": bool(getattr(args, "roctup_skills", None))})
@@ -808,9 +1059,11 @@ def list_catalog(args):
 
 def _first_version(executable, arguments):
     try:
-        proc = subprocess.run([executable, *arguments], capture_output=True, text=True, timeout=15)
-        text = (proc.stdout or proc.stderr).strip().splitlines()
-        return text[0].strip() if text else None
+        rc, out, err, timed_out = run_capture([executable, *arguments], timeout=15)
+        if timed_out:
+            return "timeout"
+        lines = (out or err).strip().splitlines()
+        return lines[0].strip() if lines else ("exit code %s" % rc if rc else None)
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -870,19 +1123,105 @@ def python_package_status(names):
 
 
 def playwright_status(args=None, agent=None):
-    browser_dirs = [Path.home() / ".cache/ms-playwright"]
-    if os.name == "nt":
-        local = os.environ.get("LOCALAPPDATA")
-        if local:
-            browser_dirs.append(Path(local) / "ms-playwright")
-    browsers = any(path.is_dir() and any(path.iterdir()) for path in browser_dirs if path.exists())
+    browser_dirs = playwright_browser_cache()
+    executables = chromium_executables()
     package_paths = []
     if agent is not None and args is not None:
         package_paths.append(args.home / agent["skills_dir"] / "web-test/scripts/node_modules/playwright/package.json")
     return {"package_installed": any(path.is_file() for path in package_paths),
             "package_path_checked": [str(path) for path in package_paths],
-            "browsers_downloaded": browsers,
-            "browser_cache": [str(path) for path in browser_dirs if path.exists()]}
+            "browsers_downloaded": bool(executables),
+            "browser_cache": [str(path) for path in browser_dirs if path.exists()],
+            "chromium_executables": [str(path) for path in executables]}
+
+
+def security_report():
+    """Report whether this host account can reach production bases directly.
+
+    The check is diagnostic only: Python guards and JSON registries can be bypassed
+    by an agent that has a shell and OS access. Only OS ACLs, network isolation and
+    1C roles make the boundary.
+    """
+    current = Path.cwd().absolute()
+    registry = None
+    for _ in range(30):
+        candidate = current / ".v8-project.json"
+        if candidate.is_file():
+            registry = candidate
+            break
+        parent = current.parent
+        if parent == current:
+            break
+        current = parent
+    report = {"registry": str(registry) if registry else None,
+              "bases": [], "isolation": "unknown", "warnings": []}
+    if registry is None:
+        report["warnings"].append(
+            "no .v8-project.json found: live CLI operations are denied by default and host isolation is unverified")
+        return report
+    try:
+        data = read_json(registry)
+    except ToolkitError as exc:
+        report["isolation"] = "NOT_ISOLATED"
+        report["warnings"].append(str(exc))
+        return report
+    databases = data.get("databases") if isinstance(data, dict) else None
+    if not isinstance(databases, list):
+        report["isolation"] = "NOT_ISOLATED"
+        report["warnings"].append(".v8-project.json has no databases list")
+        return report
+    production_accessible = False
+    production_unknown = False
+    for entry in databases:
+        if not isinstance(entry, dict):
+            report["warnings"].append("registry contains a non-object database entry")
+            continue
+        item = {"id": entry.get("id"), "environment": entry.get("environment"),
+                "confirmed_test_copy": entry.get("confirmed_test_copy"),
+                "read_only": entry.get("read_only"),
+                "read_only_identity": entry.get("read_only_identity")}
+        if entry.get("path"):
+            path = Path(str(entry["path"]))
+            if not path.is_absolute():
+                path = registry.parent / path
+            item["path"] = str(path)
+            try:
+                item["path_accessible"] = path.exists() and os.access(path, os.R_OK)
+            except OSError:
+                item["path_accessible"] = False
+        if entry.get("server"):
+            item["server_reachable_from_agent"] = "unknown"
+        report["bases"].append(item)
+        if entry.get("environment") == "production":
+            if item.get("path_accessible") is True:
+                production_accessible = True
+            elif entry.get("server"):
+                production_unknown = True
+    if production_accessible:
+        report["isolation"] = "NOT_ISOLATED"
+        report["warnings"].append(
+            "production base path is accessible to this OS account; CLI guard/JSON/hooks are not a boundary. "
+            "Restrict OS ACL/network/1C roles or use the isolated SSH MCP gateway")
+    elif production_unknown:
+        report["isolation"] = "NOT_ISOLATED"
+        report["warnings"].append(
+            "production server base is configured; direct network reachability from this agent host is unverified. "
+            "Prove network isolation before allowing an agent shell on this host")
+    else:
+        report["isolation"] = "no-accessible-production-base"
+    return report
+
+
+def _npm_status():
+    tooling = find_node_tooling()
+    if tooling["node"] and tooling["npm_cli"]:
+        version = _first_version(tooling["node"], [tooling["npm_cli"], "--version"])
+        return {"available": True, "path": tooling["npm_cli"], "version": version,
+                "mode": "node-cli", "shim": tooling["npm_path"],
+                "shim_accessible": bool(tooling["npm_path"])}
+    status = _tool_status(["npm", "npm.cmd"], ["--version"])
+    status["mode"] = "shim" if status.get("available") else "missing"
+    return status
 
 
 def system_report(args=None, agent=None, selected=None):
@@ -893,7 +1232,7 @@ def system_report(args=None, agent=None, selected=None):
         "powershell": _tool_status(["pwsh", "powershell", "powershell.exe"],
                                    ["-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"]),
         "node": _tool_status(node_names, ["--version"]),
-        "npm": _tool_status(["npm", "npm.cmd"], ["--version"]),
+        "npm": _npm_status(),
         "git": _tool_status(["git"], ["--version"]),
         "platform_1c": find_1c(),
         "playwright": playwright_status(args, agent),
@@ -936,11 +1275,13 @@ def diagnose(args):
     except ToolkitError as exc:
         selection_error = str(exc)
     report = system_report(args, agent, selected)
+    report["security"] = security_report()
     if selection_error:
         report["selection_error"] = selection_error
     report["verification"] = "environment-diagnostics-only; no 1C or agent execution"
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if args.strict and (selection_error or (selected is not None and report["selection"]["status"] != "ready")):
+    if args.strict and (selection_error or (selected is not None and report["selection"]["status"] != "ready")
+                        or report["security"]["isolation"] == "NOT_ISOLATED"):
         return 1
     return 0
 
@@ -956,6 +1297,86 @@ def pinned_python_versions():
     return versions
 
 
+def _clean_playwright_partial():
+    """Remove stale Playwright lock/partial browser dirs after a failed install."""
+    removed = []
+    for root in playwright_browser_cache():
+        if not root.is_dir():
+            continue
+        lock = root / "__dirlock"
+        if lock.exists():
+            shutil.rmtree(lock, ignore_errors=True) if lock.is_dir() else lock.unlink(missing_ok=True)
+            removed.append(str(lock))
+        for directory in list(root.glob("chromium-*")) + list(root.glob("chromium_headless_shell-*")):
+            if not directory.is_dir():
+                continue
+            exes = (list(directory.glob("chrome-win*/chrome.exe")) + list(directory.glob("chrome-linux*/chrome"))
+                    + list(directory.glob("chrome-mac*/Chromium.app/Contents/MacOS/Chromium"))
+                    + list(directory.glob("chrome-win*/headless_shell.exe"))
+                    + list(directory.glob("chrome-linux*/headless_shell")))
+            marker_ok = (directory / "INSTALLATION_COMPLETE").is_file()
+            if not (marker_ok and any(p.is_file() for p in exes)):
+                shutil.rmtree(directory, ignore_errors=True)
+                removed.append(str(directory))
+    return removed
+
+
+def _parse_playwright_dry_run(text):
+    """Extract the Chromium install location and download URL from --dry-run output."""
+    blocks = re.findall(
+        r"(?m)^([^\r\n]+)\r?\n\s+Install location:\s+([^\r\n]+)\r?\n\s+Download url:\s+(\S+)",
+        text)
+    for title, location, url in blocks:
+        low = title.lower()
+        if "headless" in low or "ffmpeg" in low or "winldd" in low:
+            continue
+        if "chrome for testing" in low or "chromium" in low:
+            return location.strip(), url.strip()
+    return None, None
+
+
+def _install_chromium_fallback(node, cli, scripts):
+    """Recover from a stalled Playwright extractor: download and unzip Chromium with stdlib."""
+    rc, out, err, timed_out = run_capture([node, cli, "install", "--dry-run", "chromium"],
+                                          cwd=scripts, timeout=90)
+    text = (out + "\n" + err)
+    location, url = _parse_playwright_dry_run(text)
+    if not location or not url:
+        raise ToolkitError("Playwright dry-run did not expose Chromium location/url: " + text[-600:])
+    if not url.startswith("https://"):
+        raise ToolkitError("Playwright Chromium URL is not HTTPS: " + url)
+    target = Path(location)
+    if target.exists():
+        shutil.rmtree(target, ignore_errors=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    download = target.parent / (".toolkit-chromium-" + str(os.getpid()) + ".zip")
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response, open(download, "wb") as handle:
+            shutil.copyfileobj(response, handle, length=1024 * 1024)
+        if not zipfile.is_zipfile(download):
+            raise ToolkitError("downloaded Chromium archive is not a valid zip")
+        with zipfile.ZipFile(download) as archive:
+            for member in archive.infolist():
+                member_path = Path(member.filename)
+                if member_path.is_absolute() or ".." in member_path.parts:
+                    raise ToolkitError("unsafe path in Chromium archive: " + member.filename)
+            archive.extractall(target)
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise ToolkitError("manual Chromium download/extract failed: %s" % exc) from exc
+    finally:
+        try:
+            download.unlink(missing_ok=True)
+        except OSError:
+            pass
+    exes = (list(target.glob("chrome-win*/chrome.exe")) + list(target.glob("chrome-linux*/chrome"))
+            + list(target.glob("chrome-mac*/Chromium.app/Contents/MacOS/Chromium")))
+    if not any(p.is_file() for p in exes):
+        raise ToolkitError("manual Chromium archive did not contain an executable in " + str(target))
+    (target / "INSTALLATION_COMPLETE").write_text("", encoding="utf-8")
+    return str(exes[0])
+
+
 def install_deps(args):
     agent = get_agent(args)
     selected = select_skills(args)
@@ -966,6 +1387,7 @@ def install_deps(args):
     playwright_required = any(skill["id"] == "web-test" for skill in selected)
     if any("node" in " ".join(skill.get("runtime_dependencies", [])).lower() for skill in selected):
         node_project = str(args.home / agent["skills_dir"] / "web-test/scripts")
+    tooling = find_node_tooling()
     plan = {
         "agent": agent["id"], "skills": [skill["id"] for skill in selected],
         "runtime": getattr(args, "runtime", "python"),
@@ -973,6 +1395,7 @@ def install_deps(args):
                              "installed": current[package],
                              "install": current[package] is None} for package in packages],
         "node_project": node_project,
+        "node_tooling": tooling,
         "playwright_required": playwright_required,
         "playwright": playwright_status(args, agent),
         "apply": bool(args.apply), "offline": bool(args.offline),
@@ -989,31 +1412,55 @@ def install_deps(args):
         pinned = entry["pinned"]
         if not pinned:
             raise ToolkitError("No pinned version recorded for " + entry["package"])
-        proc = subprocess.run([sys.executable, "-m", "pip", "install", f"{entry['package']}=={pinned}"],
-                              capture_output=True, text=True)
-        if proc.returncode:
-            raise ToolkitError(f"pip install failed for {entry['package']}: " + (proc.stderr or proc.stdout)[-400:])
+        rc, out, err, timed_out = run_capture(
+            [sys.executable, "-m", "pip", "install", f"{entry['package']}=={pinned}"], timeout=900)
+        if timed_out or rc:
+            raise ToolkitError(f"pip install failed for {entry['package']}: " + (err or out)[-600:])
     if node_project:
-        npm = shutil.which("npm") or shutil.which("npm.cmd")
-        if not npm:
-            raise ToolkitError("npm is unavailable; cannot install Playwright for web-test")
         scripts = Path(node_project)
         if not scripts.is_dir():
             raise ToolkitError("Install the web-test skill before installing its Node dependencies")
-        proc = subprocess.run([npm, "ci"], cwd=scripts, capture_output=True, text=True)
-        if proc.returncode:
-            raise ToolkitError("npm ci failed: " + (proc.stderr or proc.stdout)[-400:])
+        if not tooling["node"]:
+            raise ToolkitError("node is unavailable; install Node.js 18+ and retry")
+        if not tooling["npm_cli"]:
+            raise ToolkitError("npm CLI not found next to node; install npm without relying on a blocked .cmd shim")
+        rc, out, err, timed_out = run_capture(
+            [tooling["node"], tooling["npm_cli"], "ci"], cwd=scripts, timeout=900)
+        if timed_out or rc:
+            detail = (err or out)[-800:]
+            raise ToolkitError(("npm ci timed out; " if timed_out else "npm ci failed: ") + detail)
         if playwright_required:
-            npx = shutil.which("npx") or shutil.which("npx.cmd")
-            if not npx:
-                raise ToolkitError("npx is unavailable; cannot install Chromium for Playwright")
-            proc = subprocess.run([npx, "playwright", "install", "chromium"], cwd=scripts, capture_output=True, text=True)
-            if proc.returncode:
-                raise ToolkitError("playwright install failed: " + (proc.stderr or proc.stdout)[-400:])
+            cli = scripts / "node_modules/playwright/cli.js"
+            if not cli.is_file():
+                raise ToolkitError("Playwright CLI is missing after npm ci: " + str(cli))
+            if chromium_executables():
+                # Idempotent repeat install: Chromium with INSTALLATION_COMPLETE is already usable.
+                rc, out, err, timed_out, mode = 0, "", "", False, "already-installed"
+            else:
+                timeout = int(os.environ.get("TOOLKIT_PLAYWRIGHT_TIMEOUT", "180"))
+                rc, out, err, timed_out = run_capture(
+                    [tooling["node"], str(cli), "install", "chromium"], cwd=scripts, timeout=timeout)
+                mode = "playwright-cli"
+            if timed_out or rc:
+                diagnostics = {
+                    "reason": "timeout" if timed_out else f"exit code {rc}",
+                    "timeout_seconds": timeout,
+                    "output_tail": (out + "\n" + err)[-1200:],
+                }
+                removed = _clean_playwright_partial()
+                diagnostics["removed_partial"] = removed
+                try:
+                    fallback_exe = _install_chromium_fallback(tooling["node"], str(cli), scripts)
+                    mode = "fallback-stdlib-extract"
+                    diagnostics["fallback_executable"] = fallback_exe
+                except ToolkitError as exc:
+                    raise ToolkitError("playwright install failed (%s); recovery failed: %s; diagnostics: %s"
+                                       % (diagnostics["reason"], exc, json.dumps(diagnostics, ensure_ascii=False)[:900]))
+                print(json.dumps({"playwright_recovery": diagnostics}, ensure_ascii=False, indent=2))
+            if not chromium_executables():
+                raise ToolkitError("Chromium executable not found after install; check browser cache permissions")
     print(json.dumps({"applied": True, "agent": agent["id"], "skills": plan["skills"]}, ensure_ascii=False, indent=2))
     return 0
-
-
 def _prompt(question, default=None, choices=None):
     suffix = f" [{default}]" if default is not None else ""
     sys.stdout.write(f"{question}{suffix}: ")
