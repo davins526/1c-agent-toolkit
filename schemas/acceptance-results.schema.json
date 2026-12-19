@@ -35,7 +35,7 @@
       "required": ["id", "status", "steps", "expected", "actual"],
       "properties": {
         "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$" },
-        "status": { "enum": ["PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"] },
+        "status": { "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "NOT_APPLICABLE"] },
         "role": { "type": "string" },
         "steps": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "expected": { "type": "string", "minLength": 1 },
@@ -46,6 +46,7 @@
           "required": ["kind", "artifact", "observed"],
           "properties": {
             "kind": { "enum": ["ui", "data", "command", "static", "build"] },
+            "artifact_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
             "artifact": { "type": "string", "minLength": 1, "description": "De-identified artifact reference (path or id)" },
             "observed": { "type": "string", "minLength": 1 }
           }

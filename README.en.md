@@ -7,7 +7,7 @@ A distribution and adaptation layer for existing open-source skills used in
 a pinned upstream revision, verifies files and installs the selected components.
 Optional role guides, workflows and MCP configuration support are included.
 
-**Version `0.3.0-beta.2` (stage 1, pending independent acceptance) is preliminary.** Filesystem installation checks do not
+**Version `0.4.0-beta.2` (stage 2, pending independent acceptance) is preliminary.** Filesystem installation checks do not
 prove live-agent discovery, skill execution quality or 1C runtime correctness.
 See [compatibility](docs/compatibility.md), the [stage 1 report](docs/stage1-report.md)
 and the [QA handoff](docs/qa-handoff-stage1.md) for actual evidence.

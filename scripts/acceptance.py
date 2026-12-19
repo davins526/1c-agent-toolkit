@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 import re
 import sys
 from pathlib import Path
 
 LEVELS = ("L1", "L2", "L3", "L4")
-STATUSES = ("PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE")
+STATUSES = ("PASS", "FAIL", "BLOCKED", "NOT_RUN", "NOT_APPLICABLE")
 CLIENTS = ("web", "thin", "thick", "server", "none")
 EVIDENCE_KINDS = ("ui", "data", "command", "static", "build")
 EVIDENCE_BY_LEVEL = {
@@ -99,8 +100,6 @@ def check(criteria_doc, results_doc):
                 errors.append(f"{where}: L4 criterion requires role")
             if item.get("role_kind") not in ("target", "restricted", "admin"):
                 errors.append(f"{where}: L4 criterion requires role_kind target|restricted|admin")
-        if criteria_doc.get("ui_impact") is True and item.get("level") not in ("L3", "L4"):
-            pass
     if criteria_doc.get("ui_impact") is True and not any(c.get("level") in ("L3", "L4") for c in by_id.values()):
         errors.append("criteria: ui_impact is true but no L3/L4 criterion is declared")
 
@@ -182,7 +181,7 @@ def check(criteria_doc, results_doc):
 
     if criteria_doc.get("ui_impact") is True:
         ui = [by_id[i] for i in by_id if by_id[i].get("level") in ("L3", "L4")]
-        by_result = {r.get("id"): r for r in results if isinstance(r, dict)}
+        by_result = {r["id"]: r for r in results if isinstance(r, dict) and _text(r.get("id"))}
         ui_statuses = [by_result[c.get("id")].get("status") for c in ui if c.get("id") in by_result]
         if ui and ui_statuses and all(status == "NOT_APPLICABLE" for status in ui_statuses):
             errors.append("criteria: ui_impact is true but every L3/L4 criterion is NOT_APPLICABLE; "
@@ -222,17 +221,82 @@ def table(criteria_doc, results_doc):
     return "\n".join(lines)
 
 
+def readiness(criteria, results, artifact):
+    """Additional constraints after structural validation, never proof of execution."""
+    errors = []
+    with artifact.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if criteria.get("artifact_sha256") != digest:
+        errors.append("artifact SHA-256 differs from criteria")
+    ui = criteria["ui_impact"]
+    target = criteria.get("target")
+    if not isinstance(target, dict) or not all(
+        _text(target.get(k)) and target[k] == results["environment"].get(k)
+        for k in ("test_base", "platform")
+    ):
+        errors.append("expected test_base and platform must match results")
+    if ui and results["client"] not in ("thin", "thick", "web"):
+        errors.append("UI requires a real client")
+    by_id = {r["id"]: r for r in results["results"]}
+    gates, levels = set(), set()
+    for criterion in criteria["criteria"]:
+        cid = criterion["id"]
+        result = by_id[cid]
+        gate = criterion.get("gate")
+        level = criterion["level"]
+        if gate is not None and gate not in ("COMPILE", "RUN", "VERIFY"):
+            errors.append(f"{cid}: invalid gate")
+            continue
+        if result["status"] == "NOT_APPLICABLE" and criterion.get("optional") is True:
+            if gate == "COMPILE" and criteria.get("requires_compile") is False:
+                gates.add(gate)
+            continue
+        if result["status"] != "PASS":
+            errors.append(f"{cid}: {result['status']} prevents READY")
+            continue
+        if result["evidence"].get("artifact_sha256") != digest:
+            errors.append(f"{cid}: stale or missing artifact SHA-256")
+        if not result["steps"] or result["expected"] != criterion["expected"]:
+            errors.append(f"{cid}: missing steps or expected result mismatch")
+        if level in ("L3", "L4"):
+            if criterion.get("client") != results["client"]:
+                errors.append(f"{cid}: UI client mismatch")
+            levels.add(level)
+        if gate == "COMPILE" and (level != "L1" or result["evidence"]["kind"] != "command"):
+            errors.append(f"{cid}: require platform compilation command evidence")
+        if gate == "RUN" and (level not in (("L3", "L4") if ui else ("L2",))
+                              or result["evidence"]["kind"] == "static"):
+            errors.append(f"{cid}: insufficient execution evidence")
+        gates.add(gate)
+    for gate in ("COMPILE", "RUN", "VERIFY"):
+        if gate not in gates:
+            errors.append(f"missing {gate}")
+    if ui and not any(c["level"] == "L4" and c.get("role_kind") == "target"
+                      and by_id[c["id"]]["status"] == "PASS" for c in criteria["criteria"]):
+        errors.append("UI requires a PASS under the target role")
+    if ui and not {"L3", "L4"} <= levels:
+        errors.append("UI requires L3 and L4")
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["check", "table"])
+    parser.add_argument("command", choices=["check", "table", "ready"])
     parser.add_argument("criteria", type=Path)
     parser.add_argument("results", type=Path)
     parser.add_argument("--json", action="store_true", help="Print the summary as JSON")
+    parser.add_argument("--artifact", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "ready" and not args.artifact:
+        parser.error("ready requires --artifact")
     try:
         criteria_doc, results_doc = load(args.criteria), load(args.results)
         errors, warnings, summary = check(criteria_doc, results_doc)
-    except AcceptanceError as exc:
+        if args.command == "ready":
+            if not errors:
+                errors.extend(readiness(criteria_doc, results_doc, args.artifact))
+            summary["ready"] = not errors
+    except (AcceptanceError, OSError) as exc:
         print(f"ACCEPTANCE ERROR: {exc}", file=sys.stderr)
         return 1
     if args.command == "table":
@@ -245,6 +309,8 @@ def main(argv=None):
     if args.json:
         print(json.dumps({"ok": not errors, **summary, "errors": errors}, ensure_ascii=False, indent=2))
     else:
+        if args.command == "ready":
+            print("READY" if not errors else "NOT READY")
         counts = ", ".join(f"{k}={v}" for k, v in summary.get("statuses", {}).items())
         print(f"ACCEPTANCE {'OK' if not errors else 'FAILED'}: {summary.get('criteria', 0)} criteria, "
               f"{summary.get('results', 0)} results ({counts}); revision {summary.get('revision')}")

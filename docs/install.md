@@ -242,9 +242,8 @@ python scripts/toolkit.py install --agent hermes --profile developer --team
 
 `--team` устанавливает шаблоны ролей claude-code/codex/opencode/cursor, в которые встроен
 [AGENTS.md](../AGENTS.md) с обязательным правилом проверки результата с позиции пользователя.
-Hermes получает это правило через `AGENTS.md` рабочего каталога (проектный контекст), поэтому
-проверка правила выполняется в checkout Toolkit; пользовательские `AGENTS.md`, `CLAUDE.md` и
-конфигурации агентов установщик не перезаписывает.
+Для Hermes подключайте [проектный контекст](#at-001) отдельно. Обычная установка
+скиллов не изменяет инструкции проекта.
 
 ## MCP
 
@@ -332,3 +331,66 @@ python scripts/toolkit.py uninstall --agent hermes
 - Ограничения среды (лицензия веб-клиента 1С, GitHub API rate limit, отсутствие CLI
   других платформ, один Hermes gateway на хост, отсутствие второго хоста SSH)
   фиксируются как BLOCKED с инструкциями, а не обходятся отключением защит.
+
+## AT-001
+
+В терминале активного профиля сверьте его имя и HERMES_HOME. Выполняйте из checkout,
+подставив имя профиля и каталог разрешённого внешнего проекта. Для проверки до записи
+добавьте `--dry-run` к install/update. Укажите только разрешённые возможности.
+В PowerShell у обёрток есть `-HermesProfile`. Для нестандартного расположения указывайте
+одинаковый общий `--home` при всех операциях.
+
+```bash
+python scripts/toolkit.py install --agent hermes --hermes-profile NAME --profile minimal --dry-run
+python scripts/toolkit.py install --agent hermes --hermes-profile NAME --profile minimal
+python scripts/toolkit.py update --agent hermes --hermes-profile NAME --profile minimal
+python scripts/toolkit.py verify --agent hermes --hermes-profile NAME
+python scripts/toolkit.py context --project-dir PROJECT
+python scripts/toolkit.py context --project-dir PROJECT --apply-plan HASH
+```
+
+Пример minimal предназначен для чистого профиля. Обновление без --skill сохраняет
+выбранные ID. Для расширения с 50 до 81 после согласования используйте install
+с `--profile full --allow build,database,web-testing,admin`. План context показывает
+файл, содержимое блока и HASH (поле plan). Только с согласия владельца примените план.
+Повторяйте context после обновления. Для отката выполните обе команды context с
+`--remove` и новым HASH. Изменённый вручную блок требует ручного согласования.
+Блок относится ко всем работающим в проекте профилям. SOUL.md и роли остаются на месте.
+Сохраните резервную копию перед изменением. Hermes v1.0.4 отдаёт приоритет .hermes.md
+и HERMES.md, затем AGENTS.override.md и AGENTS.md. Проверьте приоритет в своей версии.
+
+В новой сессии из PROJECT до чтения файлов попросите назвать маркер 1C-CORE и
+сформулировать правило проверки сборки, не подсказывая значение. Сверьте с планом
+и доступным представлением загруженного контекста, проверьте роль и фактический cwd.
+Запустите оттуда `python /path/to/scripts/toolkit.py preflight --hermes-profile NAME`
+и `hermes skills list`. Запишите выбранный ID и реальный вызов из журнала сессии.
+Если доступен только список файлов, загрузка не подтверждена. Для offline достаточно
+preflight без наблюдений. Версия в манифесте не доказывает загрузку.
+
+Для UI сверьте данные «О программе» и успешный вход в разрешённый стенд.
+В локальном JSON укажите только используемые каналы из ui, com, designer
+и их фактические наблюдения. Для каждого нужны base, platform, configuration и login,
+для ui также client, role и реально доступный tool. Пример без секретов:
+
+```json
+{
+  "required": ["ui"],
+  "target": {"purpose":"test","base":"sandbox","platform":"8.3","configuration":"demo-1","client":"thin","role":"operator"},
+  "ui": {"base":"sandbox","platform":"8.3","configuration":"demo-1","client":"thin","role":"operator","login":true,"tool":"computer_use"}
+}
+```
+
+`python scripts/toolkit.py preflight --observations LOCAL.json` сопоставляет записи,
+самостоятельно в ИБ не входит. При расхождении остановите затронутые действия.
+Проверьте выбранное окно, версию и способ входа без подбора пароля. Для модального
+окна запишите причину и доступное штатное действие. Не обходите лицензирование.
+При отсутствии Computer Use проверьте отложенные инструменты и штатное тестирование
+нужного клиента. Отдельно фиксируйте BLOCKED и продолжайте доступные проверки.
+В локальной карточке задачи укажите профиль, версию, ID скиллов, вызовы, первую
+ошибку, альтернативу и итог. Не прикладывайте приватные логи или реальные пути.
+
+Для [ROCTUP](onec-runtime.md) сопоставьте фрагмент runtime configure с config.yaml
+выбранного профиля после согласования и резервирования. Через изолированный gateway
+на разрешённой test-копии проверьте tools/list, get_metadata и разрешённый
+параметризованный execute_query по inputSchema. Сверьте значения с контрольной выборкой.
+Нет разрешённого канала — оставьте интеграцию выключенной. Не обращайтесь к HTTP напрямую.

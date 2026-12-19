@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import tempfile
 import tomllib
 
 import toolkit as t
@@ -156,7 +157,7 @@ def configure(args, agent, remove=False):
     print(f"MCP configuration saved; original bytes in {backup}")
 
 
-def handshake(command, timeout=30):
+def handshake(command, timeout=30, root=None):
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, text=True, encoding="utf-8", bufsize=1)
     incoming = queue.Queue()
@@ -177,7 +178,9 @@ def handshake(command, timeout=30):
     def send(data):
         process.stdin.write(json.dumps(data) + "\n")
         process.stdin.flush()
+    registered = False
     def response(identifier):
+        nonlocal registered
         import time
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
@@ -185,14 +188,20 @@ def handshake(command, timeout=30):
                 msg = incoming.get(timeout=max(0.01, deadline - time.monotonic()))
             except queue.Empty:
                 break
-            if msg.get("id") == identifier:
+            if root and msg.get("method") == "roots/list" and "id" in msg:
+                send({"jsonrpc": "2.0", "id": msg["id"], "result": {
+                    "roots": [{"name": "synthetic", "uri": root.as_uri()}]}})
+                registered = True
+                continue
+            if msg.get("id") == identifier and "method" not in msg:
                 if "error" in msg:
                     raise t.ToolkitError(f"MCP error: {msg['error']}")
                 return msg.get("result", {})
-        raise t.ToolkitError("MCP handshake timed out")
+        raise t.ToolkitError(f"MCP timeout waiting for response {identifier}")
     try:
         send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
-            "protocolVersion": "2024-11-05", "capabilities": {},
+            "protocolVersion": "2025-06-18" if root else "2024-11-05",
+            "capabilities": {"roots": {"listChanged": True}} if root else {},
             "clientInfo": {"name": "1c-agent-toolkit-check", "version": t.VERSION}}})
         initialized = response(1)
         send({"jsonrpc": "2.0", "method": "notifications/initialized"})
@@ -200,6 +209,22 @@ def handshake(command, timeout=30):
         tools = response(2).get("tools", [])
         if not tools:
             raise t.ToolkitError("Server returned no tools")
+        if root:
+            print("initialize OK; tools/list:", len(tools), file=sys.stderr)
+            analyze = next((x for x in tools if x["name"] == "analyze_file"), {})
+            if "file" not in analyze.get("inputSchema", {}).get("properties", {}):
+                raise t.ToolkitError("Unsupported analyze_file schema")
+            diagnostics = {}
+            for i, name in enumerate(("Good.bsl", "Bad.bsl"), 3):
+                send({"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
+                    "name": "analyze_file", "arguments": {"file": str(root / name)}}})
+                result = response(i)
+                content = result["content"][0]["text"]
+                if result.get("isError"):
+                    raise t.ToolkitError(content)
+                diagnostics[name] = json.loads(content)["diagnostics"]
+            return {"server": initialized.get("serverInfo"), "roots": registered,
+                    "tools": [tool["name"] for tool in tools], "analysis": verify_pair(diagnostics)}
         return {"initialize": initialized, "tools": [tool["name"] for tool in tools],
                 "tool_execution": "not-tested", "scope": "initialize-and-tools-list-only"}
     finally:
@@ -215,10 +240,55 @@ def handshake(command, timeout=30):
             stream.close()
 
 
+def verify_pair(data):
+    codes = {name: [item["code"] for item in data[name]] for name in ("Good.bsl", "Bad.bsl")}
+    if codes["Good.bsl"] or "ParseError" not in codes["Bad.bsl"]:
+        raise t.ToolkitError(f"Unexpected synthetic diagnostics: {codes}")
+    return codes
+
+
+def cli_probe(command, root):
+    base = command[:command.index("-jar") + 2] + ["analyze"]
+    rc, out, err, timed = t.run_capture(base + ["--help"], cwd=root, timeout=60)
+    if timed or rc or not all(x in out + err for x in
+                              ("--srcDir", "--workspaceDir", "--reporter", "--outputDir", "json")):
+        raise t.ToolkitError("CLI analyze help unavailable or unsupported")
+    output = root.parent / "reports"
+    output.mkdir()
+    rc, out, err, timed = t.run_capture(base + ["-s", str(root), "-w", str(root),
+                                              "-r", "json", "-o", str(output)], cwd=root, timeout=120)
+    if timed or rc:
+        raise t.ToolkitError(f"CLI analyze failed ({rc}, timeout={timed}): {(err or out)[-500:]}")
+    files = t.read_json(output / "bsl-json.json")["fileinfos"]
+    return verify_pair({x["path"].rsplit("/", 1)[-1]: x["diagnostics"] for x in files})
+
+
+def probe(command, mode):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve() / "src"
+        root.mkdir()
+        (root / "Good.bsl").write_text("Процедура Пример() Экспорт\n    Возврат;\nКонецПроцедуры\n", encoding="utf-8")
+        (root / "Bad.bsl").write_text("Процедура Ошибка(\nКонецПроцедуры\n", encoding="utf-8")
+        report = {"platform_compile": "NOT_RUN", "mcp": "NOT_RUN", "cli": "NOT_RUN"}
+        if mode != "cli":
+            try:
+                report["mcp"] = handshake(command, timeout=60, root=root)
+                return report
+            except (t.ToolkitError, ValueError, KeyError, IndexError, TypeError, OSError) as exc:
+                if mode != "auto":
+                    raise
+                print(f"MCP: {exc}", file=sys.stderr)
+                report["mcp"] = {"error": str(exc)}
+        report["cli"] = cli_probe(command, root)
+        return report
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["configure", "remove", "check"])
     parser.add_argument("--agent", default="auto")
+    parser.add_argument("--hermes-profile")
+    parser.add_argument("--probe", choices=("mcp", "cli", "auto"), help="Check synthetic BSL pair")
     parser.add_argument("--home", type=Path, default=Path.home())
     parser.add_argument("--jar", type=Path)
     parser.add_argument("--sha256")
@@ -227,6 +297,10 @@ def main(argv=None):
     try:
         args.home = t.no_links(args.home.absolute())
         agent = t.get_agent(args)
+        if args.hermes_profile and agent["id"] != "hermes":
+            raise t.ToolkitError("Select Hermes for --hermes-profile")
+        if args.probe and args.command != "check":
+            raise t.ToolkitError("--probe requires check")
         if args.command == "check":
             config_path, state_path = paths(args, agent)
             if not state_path.exists():
@@ -238,15 +312,17 @@ def main(argv=None):
             entry = state["entry"]
             command = entry["command"] if isinstance(entry["command"], list) else [entry["command"], *entry["args"]]
             jar = Path(command[command.index("-jar") + 1])
+            if args.probe and (not jar.is_absolute() or command[1:] != ["-jar", str(jar), "mcp"]):
+                raise t.ToolkitError("Reconfigure with an absolute local JAR path before probing")
             if t.sha(jar.read_bytes()) != state["jar_sha256"]:
                 raise t.ToolkitError("JAR changed after verification")
-            print(json.dumps(handshake(command), ensure_ascii=False, indent=2))
+            print(json.dumps(probe(command, args.probe) if args.probe else handshake(command), ensure_ascii=False, indent=2))
         elif args.apply:
             with t.install_lock(args.home, agent):
                 configure(args, agent, args.command == "remove")
         else:
             configure(args, agent, args.command == "remove")
-    except (t.ToolkitError, OSError, ValueError, KeyError) as exc:
+    except (t.ToolkitError, OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     return 0

@@ -102,7 +102,7 @@
       "scenarios": [
         "custom-apache-root"
       ],
-      "patch_sha256": "54ba5e89709a85ee5c73939e9b286b1f766ceadf9ad1d226518e8f82ff17bd99"
+      "patch_sha256": "7314b65b4a2890d25ac8b805ca427c4ae2a457a27fe78d9e9f6b32ebee4b3d8f"
     },
     {
       "id": "qa-web-publish-srroot-ps1",
@@ -113,7 +113,7 @@
       "scenarios": [
         "custom-apache-root"
       ],
-      "patch_sha256": "3c6afd607ab2f718c254feffa812b834fb97c90cafefa8562cd5244ccf9f73be"
+      "patch_sha256": "423b57eb05af0f1223aba72ee81fe17eae3c5a763831c16eeee82b4addb69bd8"
     },
     {
       "id": "web-test-openfile-gate",

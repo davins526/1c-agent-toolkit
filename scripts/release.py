@@ -5,8 +5,9 @@ from pathlib import Path
 import subprocess
 import zipfile
 
+from toolkit import VERSION
+
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.3.0-beta.2"
 
 
 def main():

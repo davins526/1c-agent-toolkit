@@ -109,3 +109,32 @@ EPF, двумя готовыми скиллами и отдельным SDK gate
 [Задание независимому тестировщику](../docs/qa-handoff-0.2.md).
 
 Beta.2 requires an isolated SSH forced command. See [runtime setup](../docs/onec-runtime.md).
+
+## BSL probe
+
+Для именованного профиля добавляйте `--hermes-profile NAME` ко всем командам
+configure/check/remove. Укажите абсолютный путь доверенного JAR. После проверки
+SHA-256 и настройки записи доступны независимые синтетические проверки:
+
+```bash
+python scripts/mcp.py check --agent hermes --hermes-profile NAME --probe mcp
+python scripts/mcp.py check --agent hermes --hermes-profile NAME --probe cli
+```
+
+Обычный check сохраняет прежний объём. Режим auto сохраняет первую ошибку MCP
+и запускает CLI при отказе. В BSL LS 1.0.7 сервер запрашивает roots/list у клиента,
+объявившего roots. Корень передаётся как file URI, analyze_file получает абсолютный
+файловый путь в поле file. Toolkit использует временный корень и два тестовых модуля.
+Это отдельный MCP-клиент. В Hermes проверьте tools/list, inputSchema и вызов на
+разрешённом файле. Пустой resources допустим. При roots=null или ошибке регистрации
+сохраните сообщение, не повторяйте вызов без изменений. Для рабочих исходников
+проверьте analyze --help и выполните штатный анализ в новом каталоге отчётов:
+
+```bash
+java -jar BSL.jar analyze --help
+java -jar BSL.jar analyze -s SOURCE -w WORKSPACE -r json -o REPORTS
+```
+
+Сверьте fileinfos и diagnostics в bsl-json.json, включая ожидаемый ParseError
+на намеренно повреждённой фикстуре. Код выхода сам по себе недостаточен.
+XML, сборку и компиляцию в 1С проверяйте отдельно.

@@ -23,7 +23,7 @@
         "status": "documented-only",
         "source_url": "https://hermesagent.com/docs/reference/mcp-config-reference"
       },
-      "notes": "Primary target. Resolves HERMES_HOME, named profiles (--hermes-profile) and explicit --skills-dir. Ownership manifests are isolated per resolved skills directory; existing config.yaml is preserved. Project skills live in .hermes/skills. In isolated HERMES_HOME Hermes Agent v1.0.4 discovered all 81 installed skills via `hermes skills list`; task execution remains unverified.",
+      "notes": "Opt-in project core via toolkit.py context (verify in a fresh session). Resolves HERMES_HOME, named profiles (--hermes-profile) and explicit --skills-dir. Ownership manifests are isolated per resolved skills directory; existing config.yaml is preserved. Project skills live in .hermes/skills. In isolated HERMES_HOME Hermes Agent v1.0.4 discovered all 81 installed skills via `hermes skills list`; task execution remains unverified.",
       "scopes": [
         "user",
         "project"

@@ -170,14 +170,15 @@ class CliPolicyTests(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_powershell_guard_denies_production(self):
-        if not shutil.which("powershell"):
+        shell = shutil.which("powershell") or shutil.which("pwsh")
+        if not shell:
             self.skipTest("PowerShell unavailable")
         home = self.work / "home_ps"
         result = toolkit_run(home, "install", "--agent", "hermes", "--skill", "db-dump-xml",
                              "--allow", "database", "--runtime", "powershell")
         self.assertEqual(result.returncode, 0, result.stderr)
         ps1 = home / ".hermes/skills/db-dump-xml/scripts/db-dump-xml.ps1"
-        result = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1),
+        result = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1),
                                  "-InfoBasePath", str(self.prod), "-ConfigDir", str(self.work / "psout")],
                                 cwd=self.project, capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertNotEqual(result.returncode, 0)
