@@ -116,7 +116,7 @@ python scripts/acceptance.py table examples/acceptance/criteria.json examples/ac
 
 `check` по-прежнему проверяет корректность записи, включая честный BLOCKED.
 Для готовности исполняемой сборки используйте
-`python scripts/acceptance.py ready criteria.json results.json --artifact BUILD --json`.
+Для результатов с полем binding используйте только `python scripts/toolkit.py task check ID` в исходном проекте с теми же параметрами окружения. Для автономных результатов без binding доступна команда `python scripts/acceptance.py ready criteria.json results.json --artifact BUILD --json`.
 В существующий формат добавьте следующие поля.
 
 * В критериях укажите artifact_sha256 (64 строчных hex), target с test_base и platform.
