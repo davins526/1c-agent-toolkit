@@ -1,10 +1,29 @@
-# v0.3.0-beta.2
+# 1C Agent Toolkit 0.4.0-beta.2 · кандидат для проверки
 
-- Исправлены D-9a (CLI policy + diagnose isolation), D-4a (tooling/hook tests/runtime switch via update), D-erf (erf deps), D-8a (npm/node и decoding), D-8b (Chromium fallback, Apache SRVROOT, wsap24 diagnostics), L-3/L-10. См. docs/stage1-beta2-report.md и docs/qa-handoff-beta2.md. 81 скилл, 2 компонента lock (428 файлов), 10 patches (8 сохранённых + 2 новых web-publish). Independent acceptance pending; no Stable.
+База `1e5fc34109a3750007fbc147120030c55b70ec26`. Ветка `feature/release-readiness`. Это рабочая версия без тега. [Решение и ограничения](readiness.md) · [Черновики](1.0-draft.md) · [Оформление GitHub](publication.md).
 
-# v0.2.0-beta.2
+## Что изменилось
 
-- D-02. Mandatory migration to isolated OpenSSH forced command, ROCTUP loopback bind and Bearer rejection probes. Rotate old tokens. [Setup](https://github.com/davins526/1c-agent-toolkit/blob/v0.2.0-beta.2/docs/onec-runtime.md).
-- D-01. Checkout-local LF and strict SHA-256 verification of canonical Git bytes.
-- D-03. Validate parameters against advertised tool schemas before forwarding.
-- [Synthetic benchmark](https://github.com/davins526/1c-agent-toolkit/tree/v0.2.0-beta.2/benchmark) prepared, not executed. 50 skills, 8 patches. Independent 1C and SSH acceptance pending.
+- Устанавливаемый блок правил проекта, сравнение параметров сеанса и пробы BSL Language Server. Первая ошибка сохраняется при переходе на CLI.
+- Защита зарегистрированных целей, параметров команд, веб-сеанса и прав MCP. Обновление сохраняет выбранные дополнительные компоненты. Исправлены проверки путей Windows и переносов строк.
+- Проверка обработчиков формы, контроль SHA-256 сборки, целевой роли и независимой сверки. Отдельная проверка связанной с задачей истории.
+- [Context Engine](context.md) сохраняет критерии, этап, факты и ссылки на доказательства. Включение по желанию. Каталог сохраняет 81 скилл, 13 профилей и 15 адаптеров.
+- CI запускает проверки в двух ОС без публикации. ZIP собирается из объектов указанного коммита.
+
+## Установка и переход с предыдущей beta
+
+[Windows и Linux](start.md) · [Именованные профили Hermes](install.md) · [MCP](onec-runtime.md). Перед обновлением зафиксируйте старую версию, сохраните резервную копию каталога скиллов, manifest и изменяемых файлов. Проверьте план в том же профиле и с первоначальными разрешениями. При конфликте остановитесь и разберите различия. Включение Core или Context Engine не требуется для прежних команд.
+
+## Откат
+
+Если установлен управляемый Core, сначала получите план `python scripts/toolkit.py context --project-dir PROJECT --remove`. Повторите с `--apply-plan HASH` из этого плана. Сохраните рабочие материалы. Удалите только установленные кандидатом файлы через uninstall с исходными параметрами после проверки --dry-run. Переключитесь на сохранённый SHA через `git switch --detach OLD_SHA`. Восстановите зависимости, прежний профиль через install и проверьте verify. Изменённые вручную файлы восстанавливайте из своей копии. Настройки MCP откатывайте отдельно с оператором. Не возвращайте прямое подключение. Для локального состояния задач автоматического понижения схемы нет.
+
+## Воспроизводимая сборка из Git
+
+```sh
+git rev-parse HEAD
+git status --short
+python scripts/release.py
+```
+
+Сопоставьте SHA коммита с проверенной ревизией и SHA-256 файла в dist с переданной владельцу суммой. В Linux используйте `cd dist && sha256sum -c SHA256SUMS`, в PowerShell — `Get-FileHash dist/*.zip -Algorithm SHA256`. Архив не содержит загруженных скиллов, лицензии платформы или базы. Для первой загрузки внешних компонентов нужен доступ к закреплённым источникам. [Лицензии](../THIRD_PARTY_NOTICES.md).
