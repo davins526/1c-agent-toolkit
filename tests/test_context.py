@@ -60,7 +60,7 @@ class ContextTests(unittest.TestCase):
             (self.dir/"artifacts"/str(index)).write_bytes(raw)
             row["steps"]=["open","operate","check"]
             row["evidence"].update(tool="fixture",artifact=str(index),sha256=t.sha(raw),
-                artifact_sha256=t.sha(b"output"),reference="20.00",measured="20.00",verification="independent")
+                artifact_sha256=t.sha(b"output"),reference="120.11",measured="120.11",verification="independent")
         self.submit()
 
     def submit(self):
@@ -78,6 +78,21 @@ class ContextTests(unittest.TestCase):
         self.cli("resume")
         self.assertEqual(self.cli("check",rc=1)["stage"],"ANALYSIS")
         self.cli("evidence","--results result",2)
+
+    def test_conflicting_measurements_invalidate_ready(self):
+        self.results()
+        self.cli("checkpoint","--stage ACCEPTANCE --skip --reason reviewed")
+        row=self.r["results"][3]
+        for key in ("actual","observed"):
+            target=row if key=="actual" else row["evidence"]
+            target[key]="120,110"
+            self.submit()
+            self.cli("check")
+            target[key]="21"
+            self.submit()
+            self.assertIn("numeric result",str(self.cli("check",rc=1)["open"]))
+            target[key]="120.11"
+        self.assertTrue(acceptance.numerical_conflict("25", "21", "21", "25", "25"))
 
     def test_incomplete(self):
         self.results()

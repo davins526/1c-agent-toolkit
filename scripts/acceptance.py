@@ -7,6 +7,7 @@ described in docs/acceptance.md. Stage 3 consumes the same files.
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal
 import json
 import hashlib
 import re
@@ -221,6 +222,15 @@ def table(criteria_doc, results_doc):
     return "\n".join(lines)
 
 
+def numerical_conflict(*fields):
+    """Compare only unambiguous scalar numbers. Narrative claims need independent review."""
+    values = set()
+    for field in fields:
+        if isinstance(field, str) and re.fullmatch(r"[+-]?[0-9]+(?:[.,][0-9]+)?", field.strip()):
+            values.add(Decimal(field.strip().replace(",", ".")))
+    return len(values) > 1
+
+
 def readiness(criteria, results, artifact):
     """Additional constraints after structural validation, never proof of execution."""
     errors = []
@@ -257,6 +267,9 @@ def readiness(criteria, results, artifact):
         ev = result["evidence"]
         if gate=="VERIFY" and ev["kind"] in ("build","static"):
             errors.append(cid+": actual business verification required")
+        if numerical_conflict(criterion["expected"], result["actual"], ev["observed"],
+                              ev.get("reference"), ev.get("measured")):
+            errors.append(cid+": numeric result contradicts expected or observed evidence")
         if criterion.get("writes") or criterion.get("compare"):
             if (not _text(ev.get("reference")) or ev.get("reference")!=ev.get("measured")
                     or ev.get("verification") not in ("independent","mcp-query")):
