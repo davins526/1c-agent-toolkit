@@ -1557,13 +1557,16 @@ def interactive(args):
 
 def main(argv=None):
     runtime_args = list(sys.argv[1:] if argv is None else argv)
+    if runtime_args and runtime_args[0] == "task":
+        import task_context
+        return task_context.main(runtime_args[1:])
     if runtime_args and runtime_args[0] in ("context", "preflight"):
         from project_checks import main as checks_main
         return checks_main(runtime_args)
     if runtime_args and runtime_args[0] == "runtime":
         from onec_runtime import main as runtime_main
         return runtime_main(runtime_args[1:])
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, epilog="Also: task --help, runtime --help")
     p.add_argument("command", choices=["detect", "list", "fetch", "diagnose", "install", "update", "uninstall",
                                        "verify", "install-deps", "context", "preflight"])
     p.add_argument("--version", action="version", version=VERSION)

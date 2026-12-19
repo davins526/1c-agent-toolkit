@@ -15,7 +15,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCLUDED = {".git", ".toolkit", ".venv", "venv", "__pycache__", "node_modules", "dist", "build"}
+EXCLUDED = {".git", ".1c-toolkit", ".toolkit", ".venv", "venv", "__pycache__", "node_modules", "dist", "build"}
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 SEMVER = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?\Z")

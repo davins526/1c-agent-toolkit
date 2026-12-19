@@ -12,3 +12,6 @@ dist/
 *.erf
 .env
 !.env.example
+
+.1c-toolkit/
+.v8-project.json

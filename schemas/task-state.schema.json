@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "stage",
+    "identity",
+    "binding",
+    "criteria",
+    "signals",
+    "retry",
+    "facts",
+    "progress",
+    "events",
+    "blockers",
+    "requirement_sha256",
+    "source",
+    "next",
+    "spec",
+    "generation",
+    "limit",
+    "artifact",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "stage": {
+      "enum": [
+        "ANALYSIS",
+        "IMPLEMENTATION",
+        "BUILD",
+        "TEST",
+        "ACCEPTANCE"
+      ]
+    },
+    "identity": {
+      "type": "object"
+    },
+    "binding": {
+      "type": "object"
+    },
+    "criteria": {
+      "type": "object"
+    },
+    "signals": {
+      "type": "object"
+    },
+    "retry": {
+      "type": "object"
+    },
+    "facts": {
+      "type": "object"
+    },
+    "progress": {
+      "type": "array"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "task",
+          "requirement",
+          "call",
+          "time",
+          "stage",
+          "tool",
+          "status",
+          "origin",
+          "binding"
+        ],
+        "properties": {
+          "origin": {
+            "enum": [
+              "manual",
+              "captured"
+            ]
+          }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array"
+    },
+    "requirement_sha256": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "next": {
+      "type": "string"
+    },
+    "spec": {
+      "type": "string"
+    },
+    "generation": {
+      "type": "integer"
+    },
+    "limit": {
+      "type": "integer"
+    },
+    "artifact": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "results": {
+      "type": [
+        "null",
+        "object"
+      ]
+    }
+  }
+}
