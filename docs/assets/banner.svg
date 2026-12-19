@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="344" viewBox="0 0 1280 344" role="img" aria-label="1C Agent Toolkit — AI tools for 1C:Enterprise">
+<defs><linearGradient id="bg" x2="1" y2=".25"><stop stop-color="#0b1428"/><stop offset="1" stop-color="#113753"/></linearGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#72d3ec" opacity=".18"/></pattern></defs>
+<rect width="1280" height="100%" fill="url(#bg)"/><rect x="780" width="500" height="100%" fill="url(#dots)"/>
+<g transform="translate(0 0)">
+<g transform="translate(58 42) scale(.64)"><g fill="none" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"><path stroke="#53efd2" d="M22 40 62 16l43 25v46l-43 25-40-24V64h37"/><path stroke="#f6fbff" d="m45 45 18-11 23 13v31L64 91"/><circle cx="59" cy="64" r="8" fill="#53efd2" stroke="none"/></g></g>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#f4faff"><text x="160" y="91" fill="#53efd2" font-size="19" font-weight="600" letter-spacing="4">1C:ENTERPRISE</text>
+<text x="64" y="207" font-size="86" font-weight="700" letter-spacing="-3">1C Agent Toolkit</text>
+<text x="69" y="268" fill="#bfd5ed" font-size="29">81 agent skills · XML workflows · MCP for 1C</text></g>
+<g transform="translate(875 6)" stroke-linejoin="round" stroke-width="3"><path transform="translate(0 112)" d="m12 106 157-81 157 81-157 81Z" fill="#142952" stroke="#6094f7"/><path transform="translate(0 56)" d="m12 106 157-81 157 81-157 81Z" fill="#164262" stroke="#70c6ff"/><path transform="translate(0 0)" d="m12 106 157-81 157 81-157 81Z" fill="#125366" stroke="#53efd2"/><path d="m137 91-34 17 34 17m64-34 34 17-34 17m-18-45-29 55" stroke="#79ffe6" fill="none" stroke-linecap="round" stroke-width="8"/></g></g></svg>

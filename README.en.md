@@ -1,195 +1,150 @@
+![1C Agent Toolkit](docs/assets/banner.svg)
+
 # 1C Agent Toolkit
 
-[Русская документация](README.md)
+[Русский](README.md) · [English](README.en.md) · [Setup](docs/start.md) · [Skills](docs/catalog.md) · [Contribute](CONTRIBUTING.md)
 
-A distribution and adaptation layer for existing open-source skills used in
-1C:Enterprise development. Select an agent and profile; the toolkit retrieves
-a pinned upstream revision, verifies files and installs the selected components.
-Optional role guides, workflows and MCP configuration support are included.
+[![Beta](https://img.shields.io/badge/candidate-v0.4.0--beta.2-305ba0)](https://github.com/davins526/1c-agent-toolkit/tree/feature/release-readiness)
+[![CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml/badge.svg?branch=feature%2Frelease-readiness)](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml)
+[![MIT](https://img.shields.io/badge/toolkit-MIT-08796c)](LICENSE)
+![Windows and Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-Python%203.11%2B-334155)
+[![81 skills](https://img.shields.io/badge/skills-81-08796c)](docs/catalog.md)
 
-**Version `0.4.0-beta.2` (stage 2, pending independent acceptance) is preliminary.** Filesystem installation checks do not
-prove live-agent discovery, skill execution quality or 1C runtime correctness.
-See [compatibility](docs/compatibility.md), the [stage 1 report](docs/stage1-report.md)
-and the [QA handoff](docs/qa-handoff-stage1.md) for actual evidence.
+An open-source toolkit for AI-assisted **1C:Enterprise** development. Give your coding agent skills to inspect XML configuration exports, edit forms and validate extensions. Optionally connect Model Context Protocol (MCP) to run queries and BSL in an isolated test database.
 
-## Upstream and attribution
+- **Selective installation** · Install one skill, a role profile or all 81 skills.
+- **Change review** · Preview operations, verify hashes and protect local edits.
+- **File-based workflows** · After fetching dependencies, XML analysis requires no database connection.
 
-The main skill source is [cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills),
-copyright **Nick Shirokov**, MIT, pinned to commit
-`052f5bb18f7120f033f2f302fd4ddb5945db3edb` (all 81 skills, Python and PowerShell,
-Node.js web-test assets). Optional tooling (hooks, `.v8-project` example, guides, `tests/common/fsutil.mjs`) is pinned
-separately at `84ea5e14e9dcd17ef433973321d1521d8ce525a9` under MIT; runtime switching is
-integrated into `toolkit.py update --runtime`.
-Installed components retain `UPSTREAM-LICENSE` and `TOOLKIT-PROVENANCE.json` recording
-their source, revision and adaptations. Dependency/resource licenses are listed in
-[NOTICE](NOTICE) and [third-party/README.md](third-party/README.md).
+## See it in action
 
-Toolkit's original work consists of distribution scripts, adapters, catalog,
-checks and documentation. Other sources are documented in
-[research](docs/research.md). [comol/ai_rules_1c](https://github.com/comol/ai_rules_1c)
-is linked only because redistribution licensing requires clarification.
-Proprietary 1C/ITS documentation and customer configurations are not distributed.
+Find metadata skills. This PowerShell output view shows the first six records from the CLI JSON response.
+
+![PowerShell — metadata](docs/assets/metadata.png)
+
+The installed `form-info` script found three buttons in the [demo form](benchmark/end-to-end/B-ui-defects/task.md). The local module path is filtered out. XML inspection alone cannot demonstrate that a button works.
+
+![form-info · PowerShell](docs/assets/form.png)
 
 ## Quick start
 
-Requirements: Git and Python **3.11+**. Installer runtime uses the Python standard
-library. Upstream scripts can require additional packages (`lxml`, `Pillow`, `psutil`,
-and Node.js 18+/Playwright for `web-test`); normal installation does not install
-packages; use `install-deps` for an explicit selected-profile plan/apply.
+Use Git, Python 3.11+ and an installed agent. Run these commands in an activated virtual environment. Replace codex with your agent ID if needed.
 
-```bash
+```sh
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
-python -m pip install --require-hashes -r requirements-runtime.lock
-python scripts/toolkit.py diagnose --profile developer --strict
+git switch feature/release-readiness
+python -m pip install -r requirements-upstream.txt
 python scripts/toolkit.py detect
-python scripts/toolkit.py install --agent hermes --profile developer --dry-run
-python scripts/toolkit.py install --agent hermes --profile developer
-python scripts/toolkit.py verify --agent hermes
-python scripts/toolkit.py install --agent hermes --profile full --allow build,database,web-testing,admin --dry-run
+python scripts/toolkit.py install --agent codex --profile developer --dry-run
 ```
 
-Use `python3` on Linux where appropriate. Windows wrappers:
+Review the planned paths. If correct, install the profile and restart the agent after verification.
 
-```powershell
-.\scripts\install.ps1 -Agent hermes -Profile developer -DryRun
-.\scripts\install.ps1 -Agent hermes -Profile developer
+```sh
+python scripts/toolkit.py install --agent codex --profile developer
+python scripts/toolkit.py verify --agent codex
 ```
 
-Linux wrappers:
+[Windows and Linux setup · Updates and removal · Troubleshooting](docs/start.md)
 
-```bash
-bash scripts/install.sh --agent hermes --profile developer --dry-run
-bash scripts/install.sh --agent hermes --profile developer
-```
+## Agent adapters
 
-No shell-policy changes or elevated privileges are required. Use the Python
-entry point if local PowerShell execution is restricted.
-Dry-run performs no downloads or writes; it does not replace source-content
-verification and per-file conflict checking during installation.
+| Agent | CLI ID | Agent | CLI ID |
+|---|---|---|---|
+| Codex CLI | `codex` | Claude Code | `claude-code` |
+| Hermes Agent | `hermes` | OpenCode | `opencode` |
+| Cursor | `cursor` | GitHub Copilot CLI | `github-copilot` |
+| Gemini CLI | `gemini-cli` | DeepSeek Harness | `deepseek-harness` |
+| Augment | `augment` | Cline | `cline` |
+| Kilo Code | `kilo-code` | Kiro | `kiro` |
+| Roo Code | `roo-code` | Windsurf | `windsurf` |
+| Yandex Code Assistant | `yandex-code-assistant` | | |
 
-## Agents and profiles
 
-CLI agent IDs (15): `hermes`, `claude-code`, `codex`, `opencode`, `cursor`,
-`github-copilot`, `gemini-cli`, `deepseek-harness`, `augment`, `cline`, `kilo-code`,
-`kiro`, `roo-code`, `windsurf`, `yandex-code-assistant`.
-Adapters follow documented formats; live-agent discovery remains a separate test and
-priorities are Hermes, Codex, Claude Code. Agent Skills (`.agents/skills/`) is a shared
-format, not a standalone agent platform. See the [compatibility matrix](docs/compatibility.md)
-for paths, sources and statuses (`DOCUMENTED`/`FALLBACK`/`VERIFIED`/`UNSUPPORTED`).
+Adapters select installation paths. End-to-end agent behavior and MCP compatibility require separate verification. [Compatibility matrix](docs/compatibility.md)
 
-| Profile | Purpose |
+## Skill catalog
+
+| Task | Skills |
 |---|---|
-| `minimal` | Basic starting set |
-| `developer` | BSL and configuration development |
-| `analyst` | Requirements, inspection and queries |
-| `architect` | Metadata, architecture and dependencies |
-| `tester` | Testing and diagnostics |
-| `integration` | Data formats and integrations |
-| `devops` | Operations and environment |
-| `housing` | Available components useful for housing tasks |
-| `full` | All 81 pinned skills; gated capabilities require `--allow` |
-| `build` | EPF/ERF build and dump; requires `--allow build` and 1C platform |
-| `database` | Infobase lifecycle; requires `--allow database` and an explicitly permitted environment |
-| `web` | Publication and web-test; requires `--allow web-testing,admin`, Node.js and Playwright |
-| `admin` | Administrative source/support/repository/publication operations; requires `--allow admin` |
+| Inspect a configuration | `cf-info`, `meta-info` |
+| Create and validate an extension | `cfe-init`, `cfe-validate` |
+| Edit a form or data composition schema | `form-add`, `skd-edit` |
 
-Profiles select actual catalog entries; their names do not guarantee complete
-domain coverage. `housing` contains no proprietary housing configuration and
-assumes no particular metadata. The previous eight profiles keep their 50-skill
-memberships; `full` now spans all 81 skills but gated capabilities (`build`,
-`database`, `web-testing`, `admin`) are never enabled silently. `--scope user|project`,
-`--runtime python|powershell` and `--interactive` are supported; `--runtime powershell`
-requires an available `powershell`/`pwsh`. See the [catalog](docs/catalog.md).
+[Browse all 81 skills](docs/catalog.md) · [13 profiles](catalog/profiles.json) · `python scripts/toolkit.py list --tag metadata`
 
-```bash
-python scripts/toolkit.py list --agent hermes
-python scripts/toolkit.py list --tag metadata
-python scripts/toolkit.py list --category development
+**Coverage.** File lifecycle checks cover 15 adapters. Hermes loaded project rules into the prompt builder and exposed an installed skill. Windsurf uses a fallback path. Model execution remains unverified.
+
+## From a task to acceptance
+
+1. Select a [workflow](workflows/README.md). For longer work, record requirements with the optional [Context Engine](docs/context.md) before editing.
+2. Run `python scripts/toolkit.py preflight`. Use Computer Use for desktop clients or [web-test](workflows/web-testing.md) for a registered web client on an approved test copy.
+3. Exercise the action under the intended role and compare the result to an independent reference. [Acceptance](docs/acceptance.md) · [Current evidence](docs/readiness.md) · [Maintenance](docs/start.md).
+
+## MCP · ROCTUP
+
+This command fetches the pinned component and verifies SHA-256. It does not launch the external processing file.
+
+```sh
+python scripts/toolkit.py runtime prepare --checkout .toolkit/roctup
 ```
 
-Repeat `--skill` to select existing catalog IDs. See
-[installation](docs/install.md) for isolated homes, offline mode and dependencies.
+An operator configures a separate VM per database, Bearer authentication and an SSH forced command. Test queries and BSL execution require separate permissions. Production access through the gateway is limited to metadata and BSL syntax help. [Security requirements and setup](docs/onec-runtime.md)
 
-## Roles and MCP
+## Example agent tasks
 
-Add `--team` to installation to request agent-specific role context. Claude Code,
-Codex, OpenCode and Cursor have file adapters. Hermes uses its own runtime
-delegation mechanism. Toolkit does not launch autonomous workers or provide a
-universal multi-agent API. Hermes role guides remain in the toolkit checkout for
-task-context handoff; the flag does not register persistent Hermes subagents. Use the
-[workflows](workflows/README.md) for task ownership and verification.
+> Inspect the XML export and list attributes of the Заказ document. Cite a source file for each attribute. Do not edit files.
 
-MCP is optional. `scripts/mcp.py configure` and `remove` preview changes unless
-`--apply` is supplied. Provide a trusted local JAR and independently verified
-SHA-256; no server JAR is downloaded automatically. `check` launches the configured
-server and checks only `initialize` and `tools/list`, not tool execution or 1C.
-Existing YAML can require optional `PyYAML`. DeepSeek Harness requires manual MCP
-composition. See [MCP documentation](mcp/README.md).
+> Add a list form in a copy of the extension. Check its registration and show the diff. Stay offline.
 
-## Update and uninstall
+## Architecture
 
-```bash
-git pull --ff-only
-python scripts/toolkit.py update --agent hermes --profile developer --dry-run
-python scripts/toolkit.py update --agent hermes --profile developer
-python scripts/toolkit.py uninstall --agent hermes --dry-run
-python scripts/toolkit.py uninstall --agent hermes
+```mermaid
+flowchart TB
+  A["cc-1c-skills"] --> B["Installer · hashes + patches"]
+  B --> C["Agent skills"]
+  C --> D["XML / BSL"]
+  D --> H["Build and client tests"]
+  H --> I["Acceptance"]
+  C -.-> J["Local task state"]
+  J -.-> I
+  C -. "Optional SSH stdio" .-> E["Policy gateway"]
+  subgraph VM["Isolated VM"]
+    E -->|"Loopback + Bearer"| F["ROCTUP MCP"]
+    F --> G["1C:Enterprise"]
+  end
+  G --> I
 ```
 
-Updates use the dependency revision pinned in the current toolkit checkout.
-Use a published toolkit tag for reproducible version selection. Local changes
-cause conflicts; explicit replacement preserves backups. Uninstall operates on
-recorded toolkit files and checks their current state.
+## Independent testing
 
-## Give the repository to an agent
+The independent baseline before fixes covered 50 skills and 161 scenarios.
 
-> Study https://github.com/davins526/1c-agent-toolkit, identify my agent system
-> and check compatibility and dependencies. Show a dry-run for the developer
-> profile, install suitable components without overwriting existing settings
-> without permission, preserve attribution and verify placement. Test live-agent
-> discovery separately and report checks that were not run.
+| PASS | FAIL | BLOCKED |
+|---:|---:|---:|
+| 150 | 9 | 2 |
 
-For actual work, provide a requirement, test project and explicit environment
-permissions. Follow [AGENTS.md](AGENTS.md); do not invent metadata or test success.
-Do not commit secrets, customer data or proprietary materials.
+Eight patches address the nine failures. These counts describe the original run. Security and application benchmark acceptance for 1.0 remain pending. [QA](docs/qa-handoff-0.2.md) · [Fixes](docs/defect-fixes.md) · [Benchmark](benchmark/end-to-end/README.md)
 
-The beta does not cover the entire target roadmap. Live agents, platform 1C,
-real server integrations and comparative skill quality need separate evaluation.
-The [benchmark suite](benchmarks/README.md) contains definitions, not fabricated results.
+## Security
 
-## Contributing and license
+Review edits in a project copy. Keep secrets, direct database endpoints and gateway shell access away from the agent. Leave MCP disabled without network isolation. [Security policy](SECURITY.md)
 
-Prefer a suitable existing component over creating a duplicate skill. Propose
-source, pinned revision, license, dependencies and reproducible verification.
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
-[roadmap](docs/roadmap.md) and [CHANGELOG.md](CHANGELOG.md).
+## FAQ
 
-Original Toolkit code is [MIT](LICENSE). Upstream components retain their own
-licenses and attribution; see [NOTICE](NOTICE). This is a community project,
-not an official 1C product.
+**What does verify check?** Installed files. To check behavior, ask the agent to inspect an XML copy.
 
+**How do I install every skill?** Review the permissions in the preview first.
 
-## 0.3.0-beta.2 (stage 1)
-
-Full 81/81 pinned skill set, 15 agent adapters, user/project scopes, `python`/`powershell`
-runtime, explicit opt-in for `build`/`database`/`web-testing`/`admin`, `diagnose`,
-`install-deps`, isolated manifests for Hermes profiles and optional packaging of upstream
-hooks/guides, CLI runtime policy guard. See [beta.2 report](docs/stage1-beta2-report.md) and
-[QA handoff](docs/qa-handoff-beta2.md). Beta until independent acceptance; stage 2 is not started.
-
-## 0.2.0-beta.2
-
-**MCP migration required:** [isolated SSH setup and token rotation](docs/onec-runtime.md) · [Benchmark](benchmark/README.md)
-
-Сохранены 50 XML-скиллов и CLI. Исправления применяются из версионированных
-patches после проверки исходных хешей; кеш оригинала не изменяется.
-Интеграция ROCTUP (GPL-3.0, отдельный внешний компонент):
-[настройка](docs/onec-runtime.md), [правила доступа](rules/onec-runtime.md),
-[отчёт для тестировщика](docs/qa-handoff-0.2.md). Статус beta до независимой приёмки.
-
-```bash
-python scripts/toolkit.py update --agent hermes --dry-run
-python scripts/toolkit.py update --agent hermes
-python scripts/toolkit.py runtime --help
+```sh
+python scripts/toolkit.py install --agent codex --profile full --allow build,database,web-testing,admin --dry-run
 ```
+
+## Licenses and credits
+
+- [Toolkit · MIT](LICENSE) — Daniil Goncharov.
+- [cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills) — Nick Shirokov · MIT.
+- [1c-mcp-toolkit](https://github.com/ROCTUP/1c-mcp-toolkit) — ROCTUP and contributors · GPL v3.
+
+[Third-party notices](THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
