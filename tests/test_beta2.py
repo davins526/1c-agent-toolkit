@@ -73,6 +73,48 @@ class CliPolicyTests(unittest.TestCase):
     def check(self, script, args, cwd=None):
         return self.policy.check_policy(script, args, cwd=str(cwd or self.project))
 
+    @unittest.skipUnless(os.name == "nt", "Windows path aliases")
+    def test_short_path_and_missing_leaf_are_not_links(self):
+        import ctypes
+        base = self.work / "long toolkit directory"
+        base.mkdir()
+        buf = ctypes.create_unicode_buffer(32768)
+        size = ctypes.windll.kernel32.GetShortPathNameW(str(base), buf, len(buf))
+        self.assertTrue(0 < size < len(buf))
+        canonical = self.policy._canonical
+        for suffix in ("", "not-created"):
+            wanted = canonical(str(base / suffix), str(self.work))
+            actual = canonical(str(Path(buf.value) / suffix), str(self.work))
+            self.assertFalse(actual[2])
+            self.assertEqual(wanted[1], actual[1])
+
+    @unittest.skipUnless(os.name == "nt", "Windows reparse attributes")
+    def test_reparse_attribute_on_existing_parent_is_denied(self):
+        from types import SimpleNamespace
+        import stat
+        original = Path.lstat
+        def inspect(path):
+            if path == self.prod:
+                return SimpleNamespace(st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)
+            return original(path)
+        with patch.object(Path, "lstat", inspect), self.assertRaisesRegex(self.policy.PolicyDenied, "linked"):
+            self.policy._canonical(str(self.prod / "missing"), str(self.work))
+
+    @unittest.skipUnless(os.name == "nt", "Windows junction")
+    def test_junction_parent_is_denied(self):
+        import _winapi
+        link = self.work / "linked-parent"
+        try:
+            _winapi.CreateJunction(str(self.prod), str(link))
+        except PermissionError:
+            # Sandboxed Windows may forbid creating reparse points.
+            self.skipTest("Windows denied junction creation")
+        try:
+            with self.assertRaisesRegex(self.policy.PolicyDenied, "linked"):
+                self.policy._canonical(str(link / "missing"), str(self.work))
+        finally:
+            link.rmdir()
+
     def test_production_and_unconfirmed_are_denied_by_default(self):
         with self.assertRaisesRegex(self.policy.PolicyDenied, "production"):
             self.check("db-dump-xml.py", ["-InfoBasePath", str(self.prod)])

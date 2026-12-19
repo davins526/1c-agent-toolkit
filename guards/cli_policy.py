@@ -80,6 +80,42 @@ def _find_project(cwd=None):
     return None, None
 
 
+def _windows_long_path(absolute):
+    """Expand DOS aliases independently of realpath, even for a future db-create leaf."""
+    import ctypes
+    import stat
+    from pathlib import Path
+
+    current = Path(absolute)
+    if any(part.endswith((" ", ".")) for part in current.parts[1:]):
+        raise PolicyDenied("ambiguous target path")
+    suffix = []
+    existing = None
+    for part in (current, *current.parents):
+        try:
+            attrs = part.lstat().st_file_attributes
+        except FileNotFoundError:
+            if existing is not None:
+                raise PolicyDenied("cannot verify target parent")
+            suffix.append(part.name)
+            continue
+        except OSError as exc:
+            raise PolicyDenied("cannot verify target path") from exc
+        if attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise PolicyDenied("linked InfoBasePath is denied")
+        if existing is None:
+            existing = part
+    if existing is None:
+        raise PolicyDenied("cannot verify target root")
+    if "~" not in str(existing):
+        return absolute
+    buffer = ctypes.create_unicode_buffer(32768)
+    size = ctypes.windll.kernel32.GetLongPathNameW(str(existing), buffer, len(buffer))
+    if not 0 < size < len(buffer):
+        raise PolicyDenied("cannot expand Windows short path")
+    return os.path.join(buffer.value, *reversed(suffix))
+
+
 def _canonical(path, root):
     raw = str(path)
     if raw.startswith("~") or any(ch in raw for ch in ("$","%")) or ".." in raw.replace(chr(92),"/").split("/"):
@@ -87,6 +123,8 @@ def _canonical(path, root):
     if not os.path.isabs(raw):
         raw = os.path.join(root, raw)
     absolute = os.path.abspath(raw)
+    if os.name == "nt":
+        absolute = _windows_long_path(absolute)
     real = os.path.realpath(absolute)
     return os.path.normcase(os.path.normpath(absolute)), os.path.normcase(os.path.normpath(real)), os.path.normcase(absolute) != os.path.normcase(real)
 
