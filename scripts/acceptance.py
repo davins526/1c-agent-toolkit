@@ -348,6 +348,8 @@ def main(argv=None):
         criteria_doc, results_doc = load(args.criteria), load(args.results)
         errors, warnings, summary = check(criteria_doc, results_doc)
         if args.command == "ready":
+            if isinstance(results_doc,dict) and "binding" in results_doc:
+                errors.append("Context Engine evidence requires toolkit.py task check in the original project")
             if not errors:
                 errors.extend(readiness(criteria_doc, results_doc, args.artifact))
             summary["ready"] = not errors

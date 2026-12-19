@@ -94,6 +94,15 @@ class ContextTests(unittest.TestCase):
             target[key]="120.11"
         self.assertTrue(acceptance.numerical_conflict("25", "21", "21", "25", "25"))
 
+    def test_bound_results_require_task_check(self):
+        self.results()
+        self.c.update(artifact_sha256=t.sha(b"output"))
+        self.write("criteria",self.c)
+        (self.dir/"artifacts/0").unlink()
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(acceptance.main(["ready","criteria","result","--artifact","build"]),1)
+        self.assertIn("task check",err.getvalue())
+
     def test_incomplete(self):
         self.results()
         for status in ["BLOCKED","FAIL","NOT_APPLICABLE"]:
