@@ -158,7 +158,7 @@ def configure(args, agent, remove=False):
 
 
 def handshake(command, timeout=30, root=None):
-    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    process = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, text=True, encoding="utf-8", bufsize=1)
     incoming = queue.Queue()
     def consume():
@@ -214,6 +214,10 @@ def handshake(command, timeout=30, root=None):
             analyze = next((x for x in tools if x["name"] == "analyze_file"), {})
             if "file" not in analyze.get("inputSchema", {}).get("properties", {}):
                 raise t.ToolkitError("Unsupported analyze_file schema")
+            schema=analyze["inputSchema"]
+            if (schema["properties"]["file"].get("type","string")!="string" or
+                    set(schema.get("required",[]))-{"file"}):
+                raise t.ToolkitError("Unsupported analyze_file parameter types")
             diagnostics = {}
             for i, name in enumerate(("Good.bsl", "Bad.bsl"), 3):
                 send({"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {

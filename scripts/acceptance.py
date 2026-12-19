@@ -254,6 +254,18 @@ def readiness(criteria, results, artifact):
         if result["status"] != "PASS":
             errors.append(f"{cid}: {result['status']} prevents READY")
             continue
+        ev = result["evidence"]
+        if gate=="VERIFY" and ev["kind"] in ("build","static"):
+            errors.append(cid+": actual business verification required")
+        if criterion.get("writes") or criterion.get("compare"):
+            if (not _text(ev.get("reference")) or ev.get("reference")!=ev.get("measured")
+                    or ev.get("verification") not in ("independent","mcp-query")):
+                errors.append(cid+": missing independent comparison")
+            if criterion.get("writes") and ev.get("verification")!="mcp-query":
+                errors.append(cid+": missing MCP readback")
+        if level in ("L3","L4") and (not _text(result.get("role")) or
+                ev["observed"].strip().casefold() in ("click","clicked","ok","pass","exit 0")):
+            errors.append(cid+": UI role and observed result required")
         if result["evidence"].get("artifact_sha256") != digest:
             errors.append(f"{cid}: stale or missing artifact SHA-256")
         if not result["steps"] or result["expected"] != criterion["expected"]:
@@ -279,9 +291,35 @@ def readiness(criteria, results, artifact):
     return errors
 
 
+def form_errors(form, module):
+    """Narrow L1 managed-form smoke. Platform compilation remains mandatory."""
+    import xml.etree.ElementTree as ET
+    tree = ET.parse(form)
+    source = Path(module).read_text(encoding="utf-8-sig")
+    commands = {c.get("name"):c.findtext("{*}Action") for c in tree.findall(".//{*}Commands/{*}Command")}
+    issues = []
+    for node in tree.findall(".//{*}CommandName"):
+        name = (node.text or "").strip()
+        if not name.startswith("Form.Command."):
+            continue
+        action = commands.get(name.split(".")[-1])
+        if not action:
+            issues.append(name+": missing binding")
+            continue
+        proc = re.search(r"(?ims)^\s*(?:&(\w+)\s+)?(?:Процедура|Procedure)\s+"+re.escape(action)+
+                         r"\s*\([^)]*\)\s*(?:Экспорт|Export)?(.*?)^\s*(?:КонецПроцедуры|EndProcedure)\b",source)
+        if not proc:
+            issues.append(action+": missing handler")
+        elif not re.sub(r"(?m)//.*$","",proc[2]).strip():
+            issues.append(action+": empty handler")
+        elif proc[1] and proc[1].lower().startswith(("насервере","atserver")):
+            issues.append(action+": server-only command handler")
+    return issues
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["check", "table", "ready"])
+    parser.add_argument("command", choices=["check", "table", "ready","form"])
     parser.add_argument("criteria", type=Path)
     parser.add_argument("results", type=Path)
     parser.add_argument("--json", action="store_true", help="Print the summary as JSON")
@@ -290,6 +328,10 @@ def main(argv=None):
     if args.command == "ready" and not args.artifact:
         parser.error("ready requires --artifact")
     try:
+        if args.command == "form":
+            issues = form_errors(args.criteria,args.results)
+            print(json.dumps(issues,ensure_ascii=False))
+            return int(bool(issues))
         criteria_doc, results_doc = load(args.criteria), load(args.results)
         errors, warnings, summary = check(criteria_doc, results_doc)
         if args.command == "ready":

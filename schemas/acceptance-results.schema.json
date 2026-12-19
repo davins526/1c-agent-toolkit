@@ -21,6 +21,7 @@
         "test_base": { "type": "string" }
       }
     },
+    "binding": {"type":"object"},
     "client": { "enum": ["web", "thin", "thick", "server", "none"] },
     "results": {
       "type": "array",
@@ -48,6 +49,11 @@
             "kind": { "enum": ["ui", "data", "command", "static", "build"] },
             "artifact_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
             "artifact": { "type": "string", "minLength": 1, "description": "De-identified artifact reference (path or id)" },
+            "reference": {"type":"string"},
+            "measured": {"type":"string"},
+            "verification": {"enum":["independent","mcp-query"]},
+            "tool": {"type":"string","minLength":1},
+            "sha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
             "observed": { "type": "string", "minLength": 1 }
           }
         },

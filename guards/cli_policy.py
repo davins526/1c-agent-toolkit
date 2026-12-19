@@ -88,7 +88,7 @@ def _canonical(path, root):
         raw = os.path.join(root, raw)
     absolute = os.path.abspath(raw)
     real = os.path.realpath(absolute)
-    return os.path.normcase(os.path.normpath(absolute)), os.path.normcase(os.path.normpath(real)), absolute != real
+    return os.path.normcase(os.path.normpath(absolute)), os.path.normcase(os.path.normpath(real)), os.path.normcase(absolute) != os.path.normcase(real)
 
 
 def _url_key(value):

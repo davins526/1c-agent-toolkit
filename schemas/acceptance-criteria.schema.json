@@ -37,6 +37,8 @@
         "optional": { "type": "boolean" },
         "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$" },
         "level": { "enum": ["L1", "L2", "L3", "L4"] },
+        "writes": {"type":"boolean"},
+        "compare": {"type":"boolean"},
         "statement": { "type": "string", "minLength": 1 },
         "expected": { "type": "string", "minLength": 1 },
         "element": { "type": "string", "minLength": 1, "description": "UI element / command / form from the change matrix" },
