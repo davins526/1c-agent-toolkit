@@ -88,10 +88,16 @@ def preflight(observations, profile=None, home=None):
         required = doc["required"]
         if not isinstance(required, list) or not required:
             raise t.ToolkitError("List required channels: ui, com, designer")
+        if "mcp" in required and expected.get("confirmed_test_copy") is not True:
+            issues.append("MCP requires confirmed test copy")
         for name in required:
-            if name not in ("ui", "designer", "com"):
+            if name not in ("ui", "designer", "com", "mcp"):
                 raise t.ToolkitError("Unknown channel")
             actual = doc.get(name, {})
+            for extra in ("alias","identity","access"):
+                if extra in expected or name=="mcp":
+                    if not expected.get(extra) or expected[extra]!=actual.get(extra):
+                        issues.append(name+": confirm "+extra)
             for key in fields + (("client", "role") if name == "ui" else ()):
                 if not isinstance(expected.get(key), str) or not expected[key].strip() or actual.get(key) != expected[key]:
                     issues.append(f"{name}: confirm target {key}")

@@ -55,7 +55,10 @@ def load_base(registry, identifier):
         tokens.add(token)
         if base.get('environment') == 'production' and base.get('read_only_identity') is not True:
             raise PolicyError('Production discovery requires a verified read-only 1C identity')
-        for flag in ('confirmed_test_copy','allow_query','allow_code'):
+        for field in ('allowed_capabilities','allowed_operations'):
+            if field in base and (not isinstance(base[field],list) or not all(isinstance(v,str) for v in base[field])):
+                raise PolicyError('Permission lists must contain strings')
+        for flag in ('confirmed_test_copy','allow_query','allow_code','read_only','read_only_identity','allow_write'):
             if flag in base and not isinstance(base[flag], bool):
                 raise PolicyError('Policy flags must be booleans')
     selected = dict(bases[identifier])
@@ -66,9 +69,13 @@ def load_base(registry, identifier):
 def allowed_tools(base):
     tools = set(DISCOVERY)
     if base['environment'] == 'test' and base.get('confirmed_test_copy') is True:
-        if base.get('allow_query') is True:
+        if 'database' not in base.get('allowed_capabilities',['database']):
+            return frozenset(tools)
+        operations = base.get('allowed_operations',['read','exec'])
+        if base.get('allow_query') is True and 'read' in operations:
             tools.add('execute_query')
-        if base.get('allow_code') is True:
+        if ('exec' in operations and base.get('allow_code') is True and not base.get('read_only') and
+                not base.get('read_only_identity') and base.get('allow_write', True) is True):
             tools.add('execute_code')
     return frozenset(tools)
 

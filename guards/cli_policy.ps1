@@ -39,13 +39,20 @@ function Get-ToolkitCanonicalPath([string]$PathValue, [string]$Root) {
     $expanded = [Environment]::ExpandEnvironmentVariables($PathValue)
     if (-not [IO.Path]::IsPathRooted($expanded)) { $expanded = Join-Path $Root $expanded }
     $full = [IO.Path]::GetFullPath($expanded)
-    $real = [IO.Path]::GetFullPath($full)
+    for ($p = $full; $p; $p = Split-Path -LiteralPath $p) {
+        if (Test-Path -LiteralPath $p) {
+            $attrs = (Get-Item -LiteralPath $p -Force -ErrorAction Stop).Attributes
+            if ($attrs -band [IO.FileAttributes]::ReparsePoint) { Stop-ToolkitPolicy "linked target denied" }
+        }
+        if ($p -eq [IO.Path]::GetPathRoot($p)) { break }
+    }
     try {
         $item = Get-Item -LiteralPath $full -Force -ErrorAction Stop
         if ($item.LinkType) { Stop-ToolkitPolicy "linked InfoBasePath is denied: $PathValue" }
         if ($item.Target) { Stop-ToolkitPolicy "linked InfoBasePath is denied: $PathValue" }
     } catch [System.Management.Automation.ItemNotFoundException] { }
-    return $full.TrimEnd('\','/').ToLowerInvariant()
+    if ([IO.Path]::DirectorySeparatorChar -eq '\') { $full = $full.ToLowerInvariant() }
+    return $full.TrimEnd('\','/')
 }
 
 function Get-ToolkitOperation([string]$Script, $Arguments) {
@@ -73,7 +80,7 @@ function Invoke-ToolkitCliPolicy {
     $script = [IO.Path]::GetFileNameWithoutExtension($ScriptPath).ToLowerInvariant()
     $live = @("db-create","db-dump-cf","db-dump-dt","db-dump-xml","db-load-cf","db-load-dt","db-load-git",
               "db-load-xml","db-update","db-run","db-cfe-admin","db-repo","epf-build","epf-dump","erf-build",
-              "erf-dump","web-publish")
+              "erf-dump","web-publish","web-stop","web-unpublish")
     if ($script -notin $live) { return }
 
     if ((Test-ToolkitPolicyValue (Get-ToolkitPolicyArg $Arguments "AdditionalV8Arguments")) -or
@@ -91,7 +98,7 @@ function Invoke-ToolkitCliPolicy {
     $hasPath = Test-ToolkitPolicyValue $ibPath
     $hasServer = Test-ToolkitPolicyValue $ibServer
     $hasRef = Test-ToolkitPolicyValue $ibRef
-    if (-not ($hasPath -or $hasServer -or $hasRef)) {
+    if (-not ($hasPath -or $hasServer -or $hasRef) -and $script -notin @("web-stop","web-unpublish")) {
         if ($script -in @("epf-build","erf-build")) { return }
         Stop-ToolkitPolicy "no explicit base target; pass registered -InfoBasePath or -InfoBaseServer/-InfoBaseRef"
     }
@@ -110,13 +117,15 @@ function Invoke-ToolkitCliPolicy {
     }
 
     $matches = @()
-    if ($hasPath) {
+    if ($script -in @("web-stop","web-unpublish")) {
+        $matches = @($data.databases | Where-Object { $_.apachePath -and $_.apachePath -ceq $Arguments.ApachePath })
+    } elseif ($hasPath) {
         if ($hasServer -or $hasRef) { Stop-ToolkitPolicy "do not mix InfoBasePath with server target" }
         $wanted = Get-ToolkitCanonicalPath $ibPath.ToString() $root
         foreach ($entry in $data.databases) {
             if ($entry.path) {
                 $candidate = Get-ToolkitCanonicalPath $entry.path.ToString() $root
-                if ($candidate -eq $wanted) { $matches += $entry }
+                if ($candidate -ceq $wanted) { $matches += $entry }
             }
         }
     } else {
@@ -134,6 +143,21 @@ function Invoke-ToolkitCliPolicy {
         Stop-ToolkitPolicy "target base matches multiple registry entries"
     }
     $entry = $matches[0]
+    if ($script -like "web-*") {
+        if (!$Arguments.ApachePath -or ![IO.Path]::IsPathRooted($Arguments.ApachePath) -or $Arguments.All -or
+            $entry.apachePath -cne $Arguments.ApachePath -or $entry.approved_admin_actions -isnot [array] -or
+            $script -notin $entry.approved_admin_actions -or "admin" -notin $entry.allowed_capabilities -or
+            ($script -ne "web-stop" -and (!$Arguments.AppName -or $Arguments.AppName -cne $entry.appName))) {
+            Stop-ToolkitPolicy "explicit approved private Apache action required"
+        }
+        $apache = Get-ToolkitCanonicalPath $Arguments.ApachePath $root
+        if (@($data.databases | Where-Object { $_.apachePath -and (Get-ToolkitCanonicalPath $_.apachePath $root) -ceq $apache }).Count -ne 1) {
+            Stop-ToolkitPolicy "ambiguous Apache registration"
+        }
+    }
+    foreach ($flag in 'confirmed_test_copy','read_only','read_only_identity','allow_write','allow_code','secureCommandLine') {
+        if ($null -ne $entry.$flag -and $entry.$flag -isnot [bool]) { Stop-ToolkitPolicy "invalid boolean flag" }
+    }
     $envValue = if ($null -ne $entry.environment) { $entry.environment.ToString().ToLowerInvariant() } else { "" }
     if ($envValue -ne "test") {
         Stop-ToolkitPolicy "database '$($entry.id)' is '$envValue'; CLI live operations are allowed only for confirmed test copies"
@@ -143,7 +167,7 @@ function Invoke-ToolkitCliPolicy {
     }
     $op = Get-ToolkitOperation $script $Arguments
     if ($op -ne "read") {
-        if ($entry.read_only_identity -eq $true) { Stop-ToolkitPolicy "database '$($entry.id)' has read_only_identity=true" }
+        if ($entry.read_only_identity -eq $true -or $entry.read_only -eq $true) { Stop-ToolkitPolicy "database '$($entry.id)' has read_only_identity=true" }
         if ($entry.allow_write -eq $false) { Stop-ToolkitPolicy "database '$($entry.id)' has allow_write=false" }
         if (($entry.read_only -ne $false) -and ($entry.allow_write -ne $true)) {
             Stop-ToolkitPolicy "database '$($entry.id)' must explicitly set read_only=false for write operations"
@@ -152,7 +176,7 @@ function Invoke-ToolkitCliPolicy {
             Stop-ToolkitPolicy "database '$($entry.id)' requires allow_code=true for execution"
         }
     }
-    $capability = if ($script -in @("db-cfe-admin","db-repo","web-publish")) { "admin" } else { "database" }
+    $capability = if ($script -in @("db-cfe-admin","db-repo","web-publish","web-stop","web-unpublish")) { "admin" } elseif ($script -in @("epf-build","epf-dump","erf-build","erf-dump")) { "build" } else { "database" }
     if ($null -ne $entry.allowed_capabilities) {
         $caps = @($entry.allowed_capabilities | ForEach-Object { $_.ToString().ToLowerInvariant() })
         if ($capability -notin $caps) { Stop-ToolkitPolicy "capability '$capability' is not allowed for database '$($entry.id)'" }
@@ -168,7 +192,7 @@ function Invoke-ToolkitCliPolicy {
         }
         $wantedRepo = Get-ToolkitCanonicalPath $repoPath.ToString() $root
         $registeredRepo = Get-ToolkitCanonicalPath $entry.repository.path.ToString() $root
-        if ($wantedRepo -ne $registeredRepo) { Stop-ToolkitPolicy "repository path differs from the registered repository" }
+        if ($wantedRepo -cne $registeredRepo) { Stop-ToolkitPolicy "repository path differs from the registered repository" }
     }
     if ($entry.password -and (Test-ToolkitPolicyValue $entry.password)) {
         if ($script -in @("db-create","web-publish")) {

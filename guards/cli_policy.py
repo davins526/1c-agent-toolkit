@@ -81,7 +81,9 @@ def _find_project(cwd=None):
 
 
 def _canonical(path, root):
-    raw = os.path.expanduser(os.path.expandvars(str(path)))
+    raw = str(path)
+    if raw.startswith("~") or any(ch in raw for ch in ("$","%")) or ".." in raw.replace(chr(92),"/").split("/"):
+        raise PolicyDenied("ambiguous target path")
     if not os.path.isabs(raw):
         raw = os.path.join(root, raw)
     absolute = os.path.abspath(raw)
@@ -195,11 +197,23 @@ def _operation(script, args):
 def check_policy(script_path, argv, cwd=None, project_root=None):
     script = os.path.splitext(os.path.basename(str(script_path)))[0]
     args, _ = _parse_args(argv)
-    if any(key in args for key in ("h", "help", "?")):
+    if list(argv) in (["-h"], ["--help"]):
         return {"allowed": True, "script": script, "operation": "help", "base": None}
-    live_script = script in (READ_SCRIPTS | EXEC_SCRIPTS | WRITE_SCRIPTS | TEMP_BUILD)
+    apache = script in ("web-stop","web-unpublish","web-publish")
+    live_script = apache or script in (READ_SCRIPTS | EXEC_SCRIPTS | WRITE_SCRIPTS | TEMP_BUILD)
     if not live_script:
         return {"allowed": True, "script": script, "operation": "not-live", "base": None}
+    protected = ("apachepath","appname","all","infobasepath","infobaseserver","infobaseref","url","weburl","command","repositorypath",
+                 "password","repositorypassword","additionalv8arguments","additionalibcmdarguments")
+    keys = [v.lstrip("-").split("=")[0].split(":")[0].lower() for v in argv if v.startswith("-")]
+    for key in keys:
+        if key in protected and (keys.count(key)>1 or key not in args):
+            raise PolicyDenied("duplicate or ambiguous policy option")
+        if key and key not in protected and any(p.startswith(key) for p in protected):
+            raise PolicyDenied("abbreviated policy option denied")
+    if sum(("infobasepath" in args, "infobaseserver" in args or "infobaseref" in args,
+            "url" in args, "weburl" in args))>1:
+        raise PolicyDenied("mixed base selectors")
     if args.get("additionalv8arguments") not in (None, "", False):
         raise PolicyDenied("AdditionalV8Arguments is denied; launch overrides can bypass base policy")
     if args.get("additionalibcmdarguments") not in (None, "", False):
@@ -209,7 +223,7 @@ def check_policy(script_path, argv, cwd=None, project_root=None):
     targets_base = any(k in args for k in ("infobasepath", "infobaseserver", "infobaseref", "url", "weburl"))
     if script in TEMP_BUILD and not targets_base:
         return {"allowed": True, "script": script, "operation": "temp", "base": None}
-    if not targets_base:
+    if not targets_base and not apache:
         raise PolicyDenied("no explicit base target; pass registered -InfoBasePath or -InfoBaseServer/-InfoBaseRef")
     if project_root is None:
         project_root, project_file = _find_project(cwd)
@@ -219,6 +233,22 @@ def check_policy(script_path, argv, cwd=None, project_root=None):
         raise PolicyDenied("no .v8-project.json registry found; live 1C operations are denied by default")
     data = _load_registry(project_root, project_file)
     entry = _match_database(data, project_root, args)
+    if apache:
+        target = args.get("apachepath")
+        if not isinstance(target,str) or not os.path.isabs(target) or "all" in args:
+            raise PolicyDenied("explicit private ApachePath required; bulk removal denied")
+        _, path, linked = _canonical(target, project_root)
+        matches = [x for x in data["databases"] if x.get("apachePath") and
+                   _canonical(x["apachePath"],project_root)[1:] == (path,False)]
+        if linked or len(matches)!=1 or (entry is not None and matches[0]!=entry):
+            raise PolicyDenied("dedicated Apache instance not registered")
+        if script == "web-publish" and entry is None:
+            raise PolicyDenied("explicit test database required")
+        entry = matches[0]
+        if (not isinstance(entry.get("approved_admin_actions"),list) or script not in entry["approved_admin_actions"] or
+                "admin" not in (entry.get("allowed_capabilities") or []) or
+                (script!="web-stop" and (not args.get("appname") or args["appname"]!=entry.get("appName")))):
+            raise PolicyDenied("unapproved Apache operation or publication")
     if entry is None:
         raise PolicyDenied("no matching registered base")
     if entry.get("environment") != "test":
@@ -227,7 +257,7 @@ def check_policy(script_path, argv, cwd=None, project_root=None):
     if entry.get("confirmed_test_copy") is not True:
         raise PolicyDenied("database %r requires confirmed_test_copy=true" % entry["id"])
     operation = _operation(script, args)
-    capability = CAPABILITY.get(script, "database")
+    capability = "admin" if apache else CAPABILITY.get(script, "database")
     caps = entry.get("allowed_capabilities")
     if caps is not None and capability not in caps:
         raise PolicyDenied("capability %r is not allowed for database %r" % (capability, entry["id"]))
@@ -235,7 +265,7 @@ def check_policy(script_path, argv, cwd=None, project_root=None):
     if ops is not None and operation not in [str(x).lower() for x in ops]:
         raise PolicyDenied("operation %r is not allowed for database %r" % (operation, entry["id"]))
     if operation != "read":
-        if entry.get("read_only_identity") is True:
+        if entry.get("read_only_identity") is True or entry.get("read_only") is True:
             raise PolicyDenied("database %r has read_only_identity=true; write operations are denied" % entry["id"])
         if entry.get("allow_write") is False:
             raise PolicyDenied("database %r has allow_write=false" % entry["id"])

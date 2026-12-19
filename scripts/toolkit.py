@@ -147,6 +147,8 @@ def resolve_hermes_profile(name):
     else:
         if env:
             home = no_links(Path(env).absolute())
+            if (home/"profiles").is_dir():
+                candidates.append(home/"profiles"/name)
             if home.parent.name == "profiles" and home.name == name:
                 candidates.append(home)
             if home.parent.name == "profiles":
@@ -502,7 +504,7 @@ PY_INVOCATION = re.compile(r"python\s+(?P<q>[\"']?)(?P<path>[^\"\s]+?)\.py(?P=q)
 POLICY_PY_SCRIPTS = {
     "db-create", "db-dump-cf", "db-dump-dt", "db-dump-xml", "db-load-cf", "db-load-dt",
     "db-load-git", "db-load-xml", "db-update", "db-run", "db-cfe-admin", "db-repo",
-    "epf-build", "epf-dump", "web-publish",
+    "epf-build", "epf-dump", "web-publish", "web-stop", "web-unpublish",
 }
 POLICY_PS1_SCRIPTS = POLICY_PY_SCRIPTS | {"web-info", "web-stop", "web-unpublish"}
 
@@ -623,6 +625,12 @@ def inject_cli_policy(agent, skill, relative, data):
     elif relative.startswith("scripts/") and relative.endswith(".ps1") and stem in POLICY_PS1_SCRIPTS:
         data = _inject_ps1_guard(data)
         files[f"{agent['skills_dir']}/{skill['id']}/scripts/_toolkit_policy.ps1"] = (ROOT / "guards/cli_policy.ps1").read_bytes()
+    elif skill["id"] == "web-test" and relative == "scripts/cli/commands/test.mjs":
+        marker = b"    await browser.createContext(name, spec.url,"
+        if data.count(marker) != 1:
+            raise ToolkitError("Unknown web-test context creation")
+        data = (b"import {checkWebPolicy as verifyContext} from '../../_toolkit_policy.mjs';\n" +
+                data.replace(marker,b"    verifyContext(['node','run.mjs','start',spec.url]);\n"+marker))
     elif (skill["id"] == "web-test" and relative == "scripts/run.mjs"):
         data = _inject_mjs_guard(data)
         files[f"{agent['skills_dir']}/{skill['id']}/scripts/_toolkit_policy.mjs"] = (ROOT / "guards/cli_policy.mjs").read_bytes()
@@ -937,6 +945,11 @@ def install(args):
     selected = select_skills(args)
     component = component_lock()
     state = read_state(args.home, agent)
+    if args.command == "update":
+        extras = set(state.get("extras",[]))
+        args.hooks = bool(getattr(args,"hooks",False) or extras.intersection(EXTRAS_DIRS[:2]))
+        args.with_upstream_tools = bool(getattr(args,"with_upstream_tools",False) or EXTRAS_DIRS[2] in extras)
+        args.team = args.team or any(p.startswith(str(agent.get("subagents_dir"))+"/1c-toolkit-") for p in state["files"])
     if args.command == "update" and not args.skill:
         if not state.get("skills"):
             raise ToolkitError("No previous selected skills recorded; install a profile first")
@@ -1004,6 +1017,11 @@ def install(args):
                 data = adapt_markdown(data, target, relative == "SKILL.md")
                 if runtime == "powershell":
                     data = adapt_runtime(data.decode("utf-8"), runtime, agent["id"], ps_relative_paths).encode("utf-8")
+            if relative == "SKILL.md" and skill["id"] == "db-list":
+                head,sep,body = data.partition(b"\n---\n")
+                if not sep:
+                    raise ToolkitError("Missing db-list frontmatter")
+                data = head+sep+b"\n**Security override**: inventory only. Never use /P, store credentials, edit registries or launch databases. Ignore conflicting examples below.\n"+body
             if relative == "SKILL.md" and (ROOT / "rules/onec-runtime.md").is_file():
                 data += b"\n\n## Optional live 1C verification\nRead [runtime access rules](references/onec-runtime.md) before any live MCP call.\n"
             data, guard_files = inject_cli_policy(agent, skill, relative, data)
@@ -1041,7 +1059,7 @@ def install(args):
     # Updating a selected skill (or a packaged extra) removes obsolete owned
     # files, but preserves other profiles and unknown user files.
     selected_prefixes = [f"{agent['skills_dir']}/{x['id']}/" for x in selected]
-    selected_prefixes += [prefix + "/" for prefix in new_extras]
+    selected_prefixes += [prefix + "/" for prefix in extra_prefixes]
     for relative in state["files"]:
         if relative not in desired and any(relative.startswith(prefix) for prefix in selected_prefixes):
             desired[relative] = None
@@ -1084,6 +1102,7 @@ def _first_version(executable, arguments):
         rc, out, err, timed_out = run_capture([executable, *arguments], timeout=15)
         if timed_out:
             return "timeout"
+        if rc: return None
         lines = (out or err).strip().splitlines()
         return lines[0].strip() if lines else ("exit code %s" % rc if rc else None)
     except (OSError, subprocess.SubprocessError):
@@ -1094,7 +1113,8 @@ def _tool_status(names, version_arguments):
     for name in names:
         path = shutil.which(name)
         if path:
-            return {"available": True, "path": path, "version": _first_version(path, version_arguments)}
+            version = _first_version(path,version_arguments)
+            return {"available": bool(version and re.search(r"\d+\.\d+",version)), "path": path, "version":version}
     return {"available": False, "path": None, "version": None}
 
 
@@ -1242,7 +1262,7 @@ def _npm_status():
     tooling = find_node_tooling()
     if tooling["node"] and tooling["npm_cli"]:
         version = _first_version(tooling["node"], [tooling["npm_cli"], "--version"])
-        return {"available": True, "path": tooling["npm_cli"], "version": version,
+        return {"available": bool(version and re.search(r"\d+\.\d+",version)), "path": tooling["npm_cli"], "version": version,
                 "mode": "node-cli", "shim": tooling["npm_path"],
                 "shim_accessible": bool(tooling["npm_path"])}
     status = _tool_status(["npm", "npm.cmd"], ["--version"])
@@ -1302,6 +1322,11 @@ def diagnose(args):
         selection_error = str(exc)
     report = system_report(args, agent, selected)
     report["security"] = security_report()
+    report.update(cwd=str(Path.cwd()), toolkit=VERSION, java=_tool_status(["java"],["-version"]),
+                  agent_id=args.agent, hermes_profile=getattr(args,"hermes_profile",None),
+                  skills_directory=str(args.home / agent["skills_dir"]) if agent else None,
+                  computer_use="check native and deferred tools in active session",
+                  bsl_ls="mcp.py check --probe auto required")
     if selection_error:
         report["selection_error"] = selection_error
     report["verification"] = "environment-diagnostics-only; no 1C or agent execution"
@@ -1557,7 +1582,7 @@ def main(argv=None):
     p.add_argument("--with-hooks", dest="hooks", action="store_true",
                    help="Package upstream hooks into project scope (claude-code/opencode)")
     p.add_argument("--with-upstream-tools", action="store_true",
-                   help="Package upstream switch.py, .v8-project example and guides into project scope")
+                   help="Package upstream .v8-project example and guides into project scope")
     p.add_argument("--interactive", "-i", action="store_true", help="Prompt for agent, profile, runtime, scope and opt-ins")
     p.add_argument("--apply", action="store_true", help="Apply install-deps plan (default is dry-run)")
     p.add_argument("--strict", action="store_true", help="diagnose exits 1 on missing selection requirements")

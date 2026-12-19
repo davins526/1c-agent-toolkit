@@ -52,11 +52,8 @@
 
 ## web-test
 
-`web-test` запускает browsер только для `webUrl`, зарегистрированного в
-`.v8-project.json` с `environment: test`, `confirmed_test_copy: true`,
-`read_only: false` (и при необходимости `allowed_capabilities: ["web-testing"]`).
-Произвольные внешние страницы по умолчанию запрещены; для них оператор может явно
-разрешить `webTest.allowExternalPages: true` в `.v8-project.json`.
+Для web-publish/stop/unpublish нужен отдельный экземпляр Apache для одной тестовой базы. Укажите абсолютный apachePath без ссылок, appName, allowed_capabilities с admin и approved_admin_actions с точными именами разрешённых команд. Передавайте -ApachePath явно, для публикации/удаления также -AppName. -All запрещён. Никогда не регистрируйте общий Apache.
+Для web-test test укажите --url=URL, каждый дополнительный контекст проходит проверку. Нужны webUrl, environment=test, confirmed_test_copy=true, read_only=false и allow_code=true. Пароли в argv и внешние страницы запрещены.
 
 ## Реальная граница безопасности
 
