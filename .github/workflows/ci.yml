@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/release-readiness']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -30,70 +30,16 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip install -r requirements-upstream.txt
       - run: python -m pip install -r mcp/requirements-roctup.txt
-      - run: python scripts/validate.py --full
+      - run: python scripts/toolkit.py fetch
+      - run: python scripts/validate.py --full --cache .toolkit/sources
       - run: python scripts/generate_catalog.py --check
-      - run: python -m unittest discover -s tests -p test_onec_runtime.py
       - run: python scripts/toolkit.py runtime prepare --checkout .toolkit/roctup
-      - name: Select skill checks for pushes
-        id: scope
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          if ! git diff --quiet "${{ github.event.before }}" HEAD -- patches skills profiles adapters scripts/patches.py scripts/install.* catalog/dependency-lock.json catalog/sources.json catalog/profiles.json requirements-upstream.txt tests/test_defect_fixes.py ||
-             git diff "${{ github.event.before }}" HEAD -- scripts/toolkit.py catalog/skills.json | grep -E '^[+-][^+-]' | grep -Ev '^[+-](VERSION = | +"version": )' > /dev/null; then
-            echo 'full=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Verify immutable upstream files
-        if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
-        run: python scripts/toolkit.py fetch
-      - name: Full infrastructure tests
-        if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
-        run: python -m unittest discover -s tests -v
-      - name: Focused packaging check (independent full regression runs separately)
-        if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
-        run: python scripts/smoke.py --focused
-      - name: PowerShell wrapper smoke
-        if: (github.event_name != 'push' || steps.scope.outputs.full == 'true') && runner.os == 'Windows'
+      - run: python -m unittest discover -s tests -v
+      - run: node .toolkit/sources/cc-1c-skills-tooling/84ea5e14e9dcd17ef433973321d1521d8ce525a9/hooks/test/run.mjs
+      - run: python scripts/smoke.py
+      - if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/install.ps1 -Agent hermes -Profile minimal -DryRun
-      - name: Bash wrapper smoke
-        if: (github.event_name != 'push' || steps.scope.outputs.full == 'true') && runner.os == 'Linux'
+      - if: runner.os == 'Linux'
         run: bash scripts/install.sh --agent hermes --profile minimal --dry-run
-  prerelease:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'davins526/1c-agent-toolkit'
-    needs: test
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.12'
       - run: python scripts/release.py
-      - name: Publish first verified prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view v0.2.0-beta.2 > /dev/null 2>&1; then
-            echo 'Existing release preserved.'
-          else
-            gh release create v0.2.0-beta.2 dist/*.zip dist/SHA256SUMS --target "$GITHUB_SHA" --title '1C Agent Toolkit v0.2.0-beta.2' --prerelease --latest=false --notes-file docs/release-notes.md
-          fi
-  metadata:
-    if: github.event_name == 'push' && github.repository == 'davins526/1c-agent-toolkit'
-    runs-on: ubuntu-latest
-    permissions:
-      issues: write
-      contents: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - name: Configure issue labels and attempt repository topics
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python scripts/github_metadata.py
