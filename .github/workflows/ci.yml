@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main, 'feature/release-readiness']
+    branches: [main, 'feature/release-readiness', 'feature/knowledge-context']
   pull_request:
   workflow_dispatch:
 permissions:

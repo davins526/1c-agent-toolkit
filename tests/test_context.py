@@ -157,6 +157,26 @@ class ContextTests(unittest.TestCase):
         Path("src").write_bytes(b"revision")
         self.assertEqual(self.cli("summary")["stage"],"STALE")
 
+    def test_lessons_are_advice_and_require_current_proof(self):
+        note="--code E01 --reason wrong-field --solution check-field"
+        self.cli("learn",note,2)
+        self.results()
+        self.cli("checkpoint","--stage ACCEPTANCE --skip --reason reviewed")
+        self.cli("learn",note)
+        self.cli("learn",note+" --solution token=EXAMPLE",2)
+        def run(action, *params):
+            out=io.StringIO()
+            with redirect_stdout(out), redirect_stderr(out):
+                code=task.main([action,"other","--context","ctx",*params])
+            return code,out.getvalue()
+        self.assertEqual(run("init",*self.params.split())[0],0)
+        code,out=run("recall","--from-task","qa")
+        self.assertEqual(code,0,out)
+        self.assertEqual(json.loads(out)["lessons"][0]["solution"],"check-field")
+        self.assertEqual(run("check")[0],1)
+        (self.dir/"artifacts/0").write_bytes(b"changed")
+        self.assertEqual(run("recall","--from-task","qa")[0],2)
+
     def test_guard_limits(self):
         base=dict(environment="test",confirmed_test_copy=True,allow_code=True,allow_query=True)
         for change in [dict(read_only=True),dict(allowed_operations=["read"]),dict(allowed_capabilities=[])]:

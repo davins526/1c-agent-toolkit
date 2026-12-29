@@ -14,7 +14,7 @@ import acceptance
 import toolkit as t
 
 STAGES = ("ANALYSIS", "IMPLEMENTATION", "BUILD", "TEST", "ACCEPTANCE")
-ACTIONS = "init revise checkpoint resume status summary route evidence check report recover".split()
+ACTIONS = "init revise checkpoint resume status summary route evidence check report recover learn recall".split()
 SIGNALS = ("discovered","read","called","succeeded","failed","blocked","diagnosed")
 SECRET = re.compile(r"(?i)bearer\s+|(?:password|secret|token|пароль|api[_-]?key)[\"']?\s*[:=]|-----BEGIN .*PRIVATE KEY|://[^/\s]+@|gh[pousr]_\w{16,}")
 NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}")
@@ -163,6 +163,12 @@ def route(s,a):
     require(a.workflow in workflows,"unknown workflow")
     workflow=workflows[a.workflow].read_text(encoding="utf-8")
     text = (s["criteria"]["title"]+" "+s["next"]+" "+(a.query or "")).lower()
+    knowledge_result = None
+    hints = set()
+    if a.knowledge:
+        import knowledge
+        knowledge_result = knowledge.lookup(s["source"], a.query, limit=5)
+        hints = {item.get("tool") for item in knowledge_result["matches"]}
     stage = dict(ANALYSIS=("info","list","diff"), IMPLEMENTATION=("edit","add","init","compile"),
                  BUILD=("build","validate"), TEST=("test","validate"), ACCEPTANCE=("test","info"))[s["stage"]]
     ranks=[]
@@ -175,9 +181,11 @@ def route(s,a):
         if k in s["blockers"]:
             continue
         score = 10*(k in text)+3*(k in workflow)+2*k.endswith(stage)+sum(w in text for w in skill["tags"])
+        if k in hints:
+            score += 12
         if score:
             ranks.append((score,k,skill))
-    return dict(workflow=a.workflow,stage=s["stage"],skills=[
+    return dict(workflow=a.workflow,stage=s["stage"],**({"knowledge":knowledge_result} if a.knowledge else {}),skills=[
         dict(id=k,summary=x["description"][:135],installed=(k in installed) if a.skills_dir else None,
              source="filesystem" if a.skills_dir else "catalog",manual=s["signals"].get(k,{}),
              dependencies=x["dependencies"]) for _,k,x in sorted(ranks,reverse=True)[:5]],
@@ -239,6 +247,13 @@ def transition(s,a,now):
         require(a.action=="resume","stale binding; run resume")
         reset(s,now)
         record(s,"fingerprint","invalidated",origin="captured")
+    if a.action=="learn":
+        require(not problems(s,a.folder,now), "only accepted tasks may supply lessons")
+        values = (a.code, a.reason, a.solution)
+        require(all(x and 0<len(x.strip())<=300 for x in values),
+                "supply --code, --reason and --solution (up to 300 characters each)")
+        record(s,"lesson","reviewed",a.code,reason=a.reason,solution=a.solution,
+               evidence=digest(s["results"]))
     if a.action=="evidence":
         if a.results:
             result=read(a.results)
@@ -279,6 +294,33 @@ def transition(s,a,now):
         record(s,"checkpoint","saved",reference=a.reason)
 
 
+def recall(s, a):
+    """Read one explicitly selected task without copying its evidence or changing either state."""
+    require(a.from_task and NAME.fullmatch(a.from_task) and a.from_task.casefold()!=a.id.casefold(),
+            "select a different --from-task")
+    folder = t.inside(a.folder.parent, a.from_task)
+    db = t.inside(folder, "history.sqlite")
+    require(db.is_file(), "unknown source task")
+    for suffix in ("-journal","-shm","-wal"):
+        t.no_links(Path(str(db)+suffix))
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro", uri=True, timeout=3)) as conn:
+        conn.execute("PRAGMA trusted_schema=OFF")
+        row = conn.execute("SELECT payload,hash FROM revisions ORDER BY n DESC LIMIT 1").fetchone()
+        require(row, "no history")
+        old = json.loads(row[0])
+        require(digest(old)==row[1] and old["identity"]==dict(s["identity"],task=a.from_task),
+                "wrong source task, profile or environment")
+        for name, content in views(old).items():
+            require(t.inside(folder,name).read_bytes()==content.encode(), "changed source task views")
+        require(old["source"]==s["source"] and not problems(old,folder,binding(old)),
+                "source task is stale, different or incomplete")
+        prior = digest(old["results"])
+        lessons = [dict(code=e["code"],reason=e["reason"],solution=e["solution"])
+                   for e in old["events"] if e["tool"]=="lesson" and e["status"]=="reviewed"
+                   and e.get("evidence")==prior and e["binding"]==digest(old["binding"])]
+        return dict(source_task=a.from_task,manual_advice_only=True,lessons=lessons[-5:])
+
+
 def run(a):
     who=identity(a)
     require(NAME.fullmatch(a.id),"invalid task id")
@@ -312,6 +354,10 @@ def run(a):
         if a.action in ("init","revise"):
             s=candidate if a.action=="init" else new_task(a,who,s)
         now=s["binding"] if a.action=="recover" else binding(s)
+        if a.action=="recall":
+            require(now==s["binding"],"stale; resume first")
+            print(pack(recall(s,a)))
+            return 0
         if a.action in ("status","summary","check","report","route"):
             issues=problems(s,folder,now)
             result=dict(stage=s["stage"],goal=s["criteria"]["title"],ready=not issues,open=issues,
@@ -370,6 +416,9 @@ def main(argv):
     parser.add_argument("--allow",action="append")
     parser.add_argument("--selection",default="developer")
     parser.add_argument("--workflow",default="new-feature")
+    parser.add_argument("--knowledge",action="store_true",help="Include current XML/BSL index matches on route --query")
+    parser.add_argument("--solution")
+    parser.add_argument("--from-task")
     try:
         return run(parser.parse_args(argv))
     except ImportError:
