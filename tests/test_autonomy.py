@@ -38,7 +38,7 @@ class Autonomy(unittest.TestCase):
             for name in z.namelist():
                 ET.fromstring(z.read(name))
             self.assertIn(b"0007",z.read("xl/worksheets/sheet1.xml"))
-        expected = t.read_json(ROOT/"benchmark/applied/expected.json")
+        expected = json.loads((ROOT/"benchmark/applied/expected.json").read_text(encoding="utf8"))
         self.assertEqual(set(helpers["CASES"]),set(expected))
         self.assertEqual(len(expected),7)
         case = "receipt"
@@ -132,6 +132,37 @@ class Autonomy(unittest.TestCase):
         obs["com"]["base"]="wrong"
         with self.assertRaises(ValueError):
             autonomy.routes(identity,obs,grant)
+
+    def test_build_boundary(self):
+        from types import SimpleNamespace
+        base = Path("ib")
+        base.mkdir()
+        (base/"1Cv8.1CD").touch()
+        entry = dict(path="ib",environment="test",confirmed_test_copy=True)
+        cfg = Path(".v8-project.json")
+        cfg.write_text(json.dumps(dict(databases=[entry],externalCheck=False)))
+        args = SimpleNamespace(allow_build=True,test_base="ib",v8=Path("ibcmd.exe").absolute(),
+                               entry="ДемоФорма.xml",home=Path.cwd(),agent="hermes",candidate="src",timeout=5)
+        files = {}
+        for name in ("epf-build.py","_toolkit_policy.py"):
+            script = Path(".hermes/skills/epf-build/scripts")/name
+            script.parent.mkdir(parents=True,exist_ok=True)
+            script.write_text("# placeholder")
+            files[script.as_posix()]=dict(sha256=workload.checksum(script))
+        with patch("debug_cycle.t.read_state",return_value=dict(files=files)), patch("debug_cycle.subprocess.run") as run:
+            revision = task.fingerprint("src")
+            run.return_value.returncode = 0
+            self.assertEqual(debug_cycle.build(args,revision)["status"],"FAILED")  # no artifact
+            command = run.call_args.args[0]
+            self.assertEqual(command[command.index("-Checks")+1],"modules,handlers")
+            tmp = Path(run.call_args.kwargs["env"]["TEMP"])
+            self.assertEqual(tmp.parent,Path.cwd()/".1c-toolkit/build")
+            self.assertFalse(tmp.exists())
+            entry["environment"]="production"
+            cfg.write_text(json.dumps(dict(databases=[entry])))
+            with self.assertRaises(ValueError):
+                debug_cycle.build(args,revision)
+            run.assert_called_once()
 
     def test_restart(self):
         def cli(action,*args,rc=0):

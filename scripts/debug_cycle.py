@@ -1,7 +1,10 @@
 """Trace a managed command, stage an exact agent fix, recheck and optionally rebuild a test EPF."""
 import argparse
 import json
+import os
 from pathlib import Path
+import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -39,7 +42,6 @@ def stage(source, candidate, patch):
             rel = path.relative_to(base)
             dst = t.inside(root,rel.as_posix())
             dst.parent.mkdir(parents=True,exist_ok=True)
-            import shutil
             shutil.copyfile(path,dst)
         require(fingerprint(root.relative_to(Path.cwd()).as_posix())==patch["source_sha256"],"snapshot changed")
         for path,data in files.items():
@@ -75,11 +77,19 @@ def build(a, revision):
     output = t.inside(Path.cwd(),a.candidate+".epf")
     require(not output.exists() and revision==fingerprint(a.candidate),"existing output or changed snapshot")
     args = [sys.executable,"-I",str(t.inside(a.home,script)),"-V8Path",str(t.no_links(a.v8)),
+            "-Checks","modules,handlers",
             "-InfoBasePath",str(base),"-SourceFile",str(xml),"-OutputFile",str(output)]
+    # Upstream creates its own transient check database, even for a supplied test base.
+    # Confine it and any logs to the private project workspace.
+    temp_root = t.inside(Path.cwd(),".1c-toolkit/build")
+    temp_root.mkdir(parents=True,exist_ok=True,mode=0o700)
+    work = tempfile.mkdtemp(dir=temp_root)
+    env = dict(os.environ, TMPDIR=work,TEMP=work,TMP=work)
     try:
-        run = subprocess.run(args,timeout=a.timeout,stdin=subprocess.DEVNULL,stdout=sys.stderr)
+        run = subprocess.run(args,timeout=a.timeout,stdin=subprocess.DEVNULL,stdout=sys.stderr,env=env)
     except subprocess.TimeoutExpired:
         return {"status":"UNKNOWN","next":"Check child process and artifact before retry. Do not replay."}
+    shutil.rmtree(work,ignore_errors=True)
     if run.returncode or not output.is_file() or not output.stat().st_size or revision!=fingerprint(a.candidate):
         return {"status":"FAILED","exit":run.returncode}
     return {"status":"BUILT","sha256":checksum(output),"artifact":output.name}
@@ -125,6 +135,6 @@ def main(argv):
         print(json.dumps(result,ensure_ascii=False))
         return int(result.get("status") in ("UNKNOWN","FAILED","RECHECK FAILED") or
                    (not a.patch and bool(result["before"]["diagnostics"])))
-    except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError,t.ToolkitError) as e:
+    except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError,sqlite3.Error,t.ToolkitError) as e:
         print("Debug refused:",e,file=sys.stderr)
         return 2
