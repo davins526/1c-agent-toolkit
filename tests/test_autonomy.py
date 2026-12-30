@@ -156,7 +156,7 @@ class Autonomy(unittest.TestCase):
             command = run.call_args.args[0]
             self.assertEqual(command[command.index("-Checks")+1],"modules,handlers")
             tmp = Path(run.call_args.kwargs["env"]["TEMP"])
-            self.assertEqual(tmp.parent,Path.cwd()/".1c-toolkit/build")
+            self.assertEqual(tmp.parent.resolve(),(Path.cwd()/".1c-toolkit/build").resolve())
             self.assertFalse(tmp.exists())
             entry["environment"]="production"
             cfg.write_text(json.dumps(dict(databases=[entry])))

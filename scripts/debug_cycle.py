@@ -69,7 +69,11 @@ def build(a, revision):
     require(t.inside(base,"1Cv8.1CD").is_file(),"expected local file infobase")
     cfg = read(Path(".v8-project.json"))
     require(not any(k.lower().endswith("args") for k in cfg),"use a dedicated lab without extra arguments")
-    entries = [d for d in cfg["databases"] if d.get("path") and Path(d["path"]).resolve()==base]
+    # Windows runner TEMP may contain an 8.3 alias. Compare the two canonical
+    # directories symmetrically, after rejecting redirections on either path.
+    canonical = base.resolve(strict=True)
+    entries = [d for d in cfg["databases"] if d.get("path") and
+               t.no_links(Path(d["path"])).resolve()==canonical]
     require(len(entries)==1 and entries[0].get("environment")=="test" and
             entries[0].get("confirmed_test_copy") is True,"dedicated test base required")
     xml = t.inside(knowledge.workspace(a.candidate),a.entry)
