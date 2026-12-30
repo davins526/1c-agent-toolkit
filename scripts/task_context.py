@@ -167,8 +167,12 @@ def route(s,a):
     hints = set()
     if a.knowledge:
         import knowledge
-        knowledge_result = knowledge.lookup(s["source"], a.query, limit=5)
+        knowledge_result = knowledge.lookup(s["source"], a.query, limit=5, suggest=True)
         hints = {item.get("tool") for item in knowledge_result["matches"]}
+        if any(item["kind"]=="right" for item in knowledge_result["matches"]):
+            hints.add("role-info")
+        if knowledge_result.get("trace",{}).get("diagnostics"):
+            hints.add("form-validate")
     stage = dict(ANALYSIS=("info","list","diff"), IMPLEMENTATION=("edit","add","init","compile"),
                  BUILD=("build","validate"), TEST=("test","validate"), ACCEPTANCE=("test","info"))[s["stage"]]
     ranks=[]
@@ -183,6 +187,8 @@ def route(s,a):
         score = 10*(k in text)+3*(k in workflow)+2*k.endswith(stage)+sum(w in text for w in skill["tags"])
         if k in hints:
             score += 12
+        if score and k in installed:
+            score += 4
         if score:
             ranks.append((score,k,skill))
     return dict(workflow=a.workflow,stage=s["stage"],**({"knowledge":knowledge_result} if a.knowledge else {}),skills=[

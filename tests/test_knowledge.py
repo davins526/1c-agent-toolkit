@@ -70,6 +70,72 @@ class KnowledgeTests(unittest.TestCase):
         result = knowledge.lookup("src", "Рассчитать")
         self.assertEqual(result["matches"][0]["tool"], "form-info")
 
+    def test_trace_real_form_and_ambiguity(self):
+        src = ROOT/"benchmark/end-to-end/B-ui-defects/sources"
+        shutil.copytree(src, "src/copy")
+        self.build()
+        trace = knowledge.lookup("src","Рассчитать",trace=True)
+        self.assertFalse(trace["diagnostics"])
+        self.assertEqual([r["depth"] for r in trace["matches"]], [0,1,2,3])
+        self.assertTrue(trace["matches"][-1]["definition"]["path"].endswith("Ext/ObjectModule.bsl"))
+        self.assertTrue(knowledge.lookup("src","Рассчитать",trace=True,limit=2)["truncated"])
+        result = knowledge.lookup("src","Очистить",suggest=True)
+        self.assertIn("empty handler",str(result["trace"]["diagnostics"]))
+        shutil.copytree(src,"src/other")
+        self.build()
+        ambiguous = knowledge.lookup("src","Рассчитать",trace=True)
+        self.assertEqual(len(ambiguous["candidates"]),2)
+        self.assertFalse(ambiguous["matches"])
+        exact = knowledge.lookup("src","Рассчитать",trace=True,form=trace["matches"][0]["path"])
+        self.assertEqual(exact["matches"], trace["matches"])
+
+    def test_document_register_query_and_declared_right(self):
+        self.xml.write_text(self.xml.read_text(encoding="utf8").replace(
+            "</Name></Properties>", "</Name><RegisterRecords><Item>AccumulationRegister.Остатки</Item>"
+            "</RegisterRecords></Properties>", 1),encoding="utf8")
+        self.other.write_text('''Процедура Анализ()
+    Текст = "ВЫБРАТЬ Поле
+    |ИЗ
+    | РегистрНакопления.Остатки.Остатки() КАК Склад
+    | ЛЕВОЕ СОЕДИНЕНИЕ Документ.Заказ КАК Док
+    | // ИЗ Документ.Лишний
+    | ГДЕ Имя = ""ЧастныеДанные""";
+КонецПроцедуры''',encoding="utf8")
+        rights = Path("src/Roles/Оператор/Ext/Rights.xml")
+        rights.parent.mkdir(parents=True)
+        rights.write_text("""<Rights><object><name>Document.Заказ</name>
+          <right><name>Read</name><value>true</value></right>
+          <right><name>Delete</name><value>false</value></right></object></Rights>""",encoding="utf8")
+        self.build()
+        refs = knowledge.lookup("src","РегистрыНакопления.Остатки",impact=True)["matches"]
+        self.assertEqual({(ref["kind"],ref["caller"]) for ref in refs},
+                         {("register","Документы.Заказ"),("query","Document.Анализ")})
+        self.assertEqual(next(r["line"] for r in refs if r["kind"]=="query"),4)
+        hits = knowledge.lookup("src","Документы.Заказ",impact=True)["matches"]
+        self.assertEqual({r["caller"] for r in hits},{"Роли.Оператор.Read","Document.Анализ"})
+        self.assertFalse(knowledge.lookup("src","Лишний")["matches"])
+        self.assertNotIn("ЧастныеДанные".encode(), next(Path(".1c-toolkit").glob("*.sqlite")).read_bytes())
+
+    def test_locate_stack_frame_without_log_or_source_text(self):
+        src = ROOT/"benchmark/end-to-end/B-ui-defects/sources"
+        shutil.copytree(src,"src/one")
+        self.build()
+        frame = "ВнешняяОбработка.ДемоФорма.Форма.Форма.Форма(20)"
+        result = knowledge.lookup("src",frame,locate=True)["matches"][0]
+        self.assertEqual(result["routine"]["line"],18)
+        self.assertEqual(result["callers"][0]["line"],5)
+        self.assertNotIn("Ставка",str(result))
+        common = knowledge.lookup("src","ОбщийМодуль.Расчеты.Модуль(8)",locate=True)
+        self.assertEqual(common["matches"][0]["routine"]["name"],"Расчеты.Сумма")
+        for invalid in [frame+" log text",frame.replace("20","1234")]:
+            with self.assertRaises(ValueError):
+                knowledge.lookup("src",invalid,locate=True)
+        shutil.copytree(src,"src/two")
+        self.build()
+        ambiguous = knowledge.lookup("src",frame,locate=True)
+        self.assertFalse(ambiguous["matches"])
+        self.assertEqual(len(ambiguous["candidates"]),2)
+
     def test_refresh_and_rollback(self):
         self.build()
         self.assertEqual(self.build()["parsed"], 0)

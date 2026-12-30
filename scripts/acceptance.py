@@ -304,17 +304,21 @@ def readiness(criteria, results, artifact):
     return errors
 
 
-def form_errors(form, module):
+def form_errors(form, module, only_command=None):
     """Narrow L1 managed-form smoke. Platform compilation remains mandatory."""
     import xml.etree.ElementTree as ET
     tree = ET.parse(form)
     source = Path(module).read_text(encoding="utf-8-sig")
     commands = {c.get("name"):c.findtext("{*}Action") for c in tree.findall(".//{*}Commands/{*}Command")}
     issues = []
+    bound = False
     for node in tree.findall(".//{*}CommandName"):
         name = (node.text or "").strip()
         if not name.startswith("Form.Command."):
             continue
+        if only_command is not None and name != "Form.Command." + only_command:
+            continue
+        bound = True
         action = commands.get(name.split(".")[-1])
         if not action:
             issues.append(name+": missing binding")
@@ -327,6 +331,8 @@ def form_errors(form, module):
             issues.append(action+": empty handler")
         elif proc[1] and proc[1].lower().startswith(("насервере","atserver")):
             issues.append(action+": server-only command handler")
+    if only_command is not None and not bound:
+        issues.append(only_command+": no explicit UI binding")
     return issues
 
 
