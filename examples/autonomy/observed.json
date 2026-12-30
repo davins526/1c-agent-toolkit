@@ -1,0 +1,70 @@
+{
+  "target": {
+    "purpose": "test",
+    "confirmed_test_copy": true,
+    "base": "demo",
+    "identity": "lab-01",
+    "platform": "8.3.test",
+    "configuration": "test-rev1",
+    "client": "web",
+    "role": "Tester",
+    "alias": "demo",
+    "access": "read"
+  },
+  "required": [
+    "ui",
+    "mcp",
+    "designer",
+    "com"
+  ],
+  "ui": {
+    "base": "demo",
+    "identity": "lab-01",
+    "platform": "8.3.test",
+    "configuration": "test-rev1",
+    "alias": "demo",
+    "access": "read",
+    "login": true,
+    "client": "web",
+    "role": "Tester",
+    "tool": "web-test"
+  },
+  "designer": {
+    "base": "demo",
+    "identity": "lab-01",
+    "platform": "8.3.test",
+    "configuration": "test-rev1",
+    "alias": "demo",
+    "access": "read",
+    "login": true
+  },
+  "com": {
+    "base": "demo",
+    "identity": "lab-01",
+    "platform": "8.3.test",
+    "configuration": "test-rev1",
+    "alias": "demo",
+    "access": "read",
+    "login": true,
+    "read_only": true,
+    "allow_query": true
+  },
+  "mcp": {
+    "base": "demo",
+    "identity": "lab-01",
+    "platform": "8.3.test",
+    "configuration": "test-rev1",
+    "alias": "demo",
+    "access": "read",
+    "login": true,
+    "gateway": true,
+    "allow_query": true,
+    "allow_code": false,
+    "read_only": true,
+    "tools": [
+      "get_metadata",
+      "execute_query"
+    ]
+  },
+  "bsl_ls": true
+}

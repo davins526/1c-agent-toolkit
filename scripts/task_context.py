@@ -15,7 +15,7 @@ import acceptance
 import toolkit as t
 
 STAGES = ("ANALYSIS", "IMPLEMENTATION", "BUILD", "TEST", "ACCEPTANCE")
-ACTIONS = "brief session init revise checkpoint resume status summary route evidence check report recover learn recall".split()
+ACTIONS = "brief excerpt session init revise checkpoint resume status summary route evidence check report recover learn recall".split()
 SIGNALS = ("started","uncertain","reconciled","discovered","read","called","succeeded","failed","blocked","diagnosed")
 SECRET = re.compile(r"(?i)bearer\s+|(?:password|secret|token|пароль|api[_-]?key)[\"']?\s*[:=]|-----BEGIN .*PRIVATE KEY|://[^/\s]+@|gh[pousr]_\w{16,}")
 NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}")
@@ -166,6 +166,7 @@ def event(s,a):
 
 
 def route(s,a):
+    require(not s.get("pending"),"reconcile pending work before routing")
     profiles = t.read_json(t.ROOT/"catalog/profiles.json")["profiles"]
     require(a.selection in profiles,"unknown skill profile")
     allow = t.allowed_capabilities(a)
@@ -215,7 +216,13 @@ def route(s,a):
             score += 4
         if score:
             ranks.append((score,k,skill))
-    return dict(workflow=a.workflow,stage=s["stage"],**({"knowledge":knowledge_result} if a.knowledge else {}),skills=[
+    channels = {}
+    if a.observations:
+        from autonomy import routes
+        channels["routes"] = routes(s["identity"],read(a.observations),allow)
+        for k,options in channels["routes"].items():
+            channels["routes"][k] = [x for x in options if x not in s["blockers"]]
+    return dict(workflow=a.workflow,stage=s["stage"],**channels,**({"knowledge":knowledge_result} if a.knowledge else {}),skills=[
         dict(id=k,summary=x["description"][:135],installed=(k in installed) if a.skills_dir else None,
              source="filesystem" if a.skills_dir else "catalog",manual=s["signals"].get(k,{}),
              dependencies=x["dependencies"]) for _,k,x in sorted(ranks,reverse=True)[:5]],
@@ -389,6 +396,32 @@ def run(a):
             require(now==s["binding"],"stale; resume first")
             print(pack(recall(s,a)))
             return 0
+        excerpt = None
+        if a.action=="excerpt":
+            from itertools import islice
+            require(now==s["binding"] and a.file and 1<=a.line and 1<=a.lines<=200 and a.budget>=128,
+                    "resume first and use --file, --line >= 1, --lines 1..200, --budget >= 128")
+            path = t.inside(t.inside(Path.cwd(),s["source"]),a.file)
+            require(path.suffix.lower() in (".xml",".bsl") and not any(k.startswith(".") for k in Path(a.file).parts),
+                    "select a visible source module or XML file")
+            key = digest([a.file,a.line,a.lines,a.budget])
+            current_digest = digest(now)
+            if not a.repeat and any(e["binding"]==current_digest and e["tool"]=="excerpt" and
+                                    e["origin"]=="captured" and e["code"]==key for e in s["events"]):
+                print(pack(dict(unchanged=True,next="Reuse previous excerpt or request --repeat after context loss")))
+                return 0
+            excerpt = dict(line=a.line,source=a.file,lines=[])
+            remaining = min(a.budget,65536)*3-len(pack(excerpt).encode())-32
+            with path.open(encoding="utf-8-sig") as stream:
+                for line in islice(stream,a.line-1,a.line-1+a.lines):
+                    remaining -= len(pack(line).encode())+1
+                    if remaining < 0:
+                        excerpt["truncated"]=True
+                        break
+                    excerpt["lines"].append(line)
+            require(excerpt["lines"],"increase budget or recheck source")
+            approved(excerpt)
+            record(s,"excerpt","read",key,origin="captured",line=a.line,lines=len(excerpt["lines"]))
         if a.action in ("brief","session"):
             import autonomy
             report=autonomy.brief(s, now, problems(s,folder,now), a, read(a.observations) if a.observations else None)
@@ -436,7 +469,7 @@ def run(a):
         for k,v in views(s).items():
             t.atomic_write(t.inside(folder,k),v.encode())
         conn.commit()
-        print(pack(dict(generation=s["generation"],binding=s["binding"],next=s["next"])))
+        print(pack(excerpt or dict(generation=s["generation"],binding=s["binding"],next=s["next"])))
         return 0
 
 
@@ -461,6 +494,10 @@ def main(argv):
     parser.add_argument("--knowledge",action="store_true",help="Include current XML/BSL index matches on route --query")
     parser.add_argument("--solution")
     parser.add_argument("--from-task")
+    parser.add_argument("--file")
+    parser.add_argument("--line",type=int,default=1)
+    parser.add_argument("--lines",type=int,default=30)
+    parser.add_argument("--repeat",action="store_true")
     try:
         return run(parser.parse_args(argv))
     except ImportError:

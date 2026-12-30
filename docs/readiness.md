@@ -1,4 +1,12 @@
-# Приёмка 0.5.0-alpha.1 · NO-GO для Stable
+# Приёмка 0.8.0-alpha.1 · NO-GO для Stable
+
+[Рабочая ветка](https://github.com/davins526/1c-agent-toolkit/tree/feature/autonomous-development) от [b9599b5](https://github.com/davins526/1c-agent-toolkit/commit/b9599b55f78998c515d0d8da21c6a9b535bff50b). [Инженерные тесты](../tests/test_autonomy.py) проверяют механику CLI. Проверка формата синтетических данных не является запуском benchmark.
+
+На отдельной пустой файловой ИБ через ibcmd 8.5.1.1529 собраны две EPF из копий демо B, до и после локальных правок расчёта и очистки. Это отдельная проверка упаковки. В толстом и тонком клиентах запуск остановлен при создании каталога профиля Windows, код 5. Клиентский расчёт, разграничение ролей, создание объектов, проведение и движения не подтверждены. Пустая база не содержит отраслевых метаданных и ролей.
+
+Открыты [семь прикладных сценариев](../benchmark/applied/README.md), проверка реального восстановления модельной сессии, маршрутов к живым инструментам, безопасности MCP и все незакрытые критерии предыдущих этапов. Проверять на зафиксированном коммите, под согласованными ролями и с независимыми доказательствами. Релиз не опубликован.
+
+## Архив приёмки 0.5.0-alpha.1 · NO-GO для Stable
 
 Ветка [feature/knowledge-context](https://github.com/davins526/1c-agent-toolkit/tree/feature/knowledge-context) основана на [906cbd0](https://github.com/davins526/1c-agent-toolkit/commit/906cbd0d55c492c70fff9f3e342e5bc037b8ebb0). Сверяйте конкретную ревизию с [результатом CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml?query=branch%3Afeature%2Fknowledge-context).
 

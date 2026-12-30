@@ -16,6 +16,12 @@ An open-source toolkit for AI-assisted **1C:Enterprise** development. Give your 
 - **Change review** · Preview operations, verify hashes and protect local edits.
 - **File-based workflows** · After fetching dependencies, XML analysis requires no database connection.
 
+### Task recovery and debugging
+
+Use `task brief` to recover open requirements and the next action. The `debug` command applies an agent's exact fix to a new copy and checks the managed form again. Live builds and UI checks require an authorized 1C test environment.
+
+[CLI examples](docs/autonomy.md) · [Seven synthetic scenarios](benchmark/applied/README.md) · [Outstanding acceptance checks](docs/readiness.md)
+
 ### From a button to code
 
 In 0.8.0-alpha.1, trace the demo Calculate command to its VAT routine. After installing dependencies, run these commands in the checkout.

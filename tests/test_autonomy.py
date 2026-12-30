@@ -28,6 +28,32 @@ class Autonomy(unittest.TestCase):
         self.src = Path("src")
         shutil.copytree(ROOT/"benchmark/end-to-end/B-ui-defects/sources",self.src)
 
+    def test_fixture_format_only(self):
+        import runpy
+        from zipfile import ZipFile
+        import xml.etree.ElementTree as ET
+        helpers = runpy.run_path(str(ROOT/"benchmark/applied/check.py"))
+        helpers["workbook"]("input.xlsx")
+        with ZipFile("input.xlsx") as z:
+            for name in z.namelist():
+                ET.fromstring(z.read(name))
+            self.assertIn(b"0007",z.read("xl/worksheets/sheet1.xml"))
+        expected = t.read_json(ROOT/"benchmark/applied/expected.json")
+        self.assertEqual(set(helpers["CASES"]),set(expected))
+        self.assertEqual(len(expected),7)
+        case = "receipt"
+        measured = expected[case]
+        proof = {}
+        for key in helpers["CASES"][case]["proof"]:
+            path = Path(key+".txt")
+            path.write_bytes(key.encode())
+            proof[key]=dict(file=path.name,sha256=workload.checksum(path))
+        observed = Path("sample.json")
+        observed.write_text(json.dumps(dict(case=case,measured=measured,proof=proof)))
+        self.assertTrue(helpers["compare"](case,observed))
+        path.write_bytes(b"modified")
+        self.assertFalse(helpers["compare"](case,observed))
+
     def test_resources(self):
         with patch("workload.os.cpu_count",return_value=8):
             for size,free,mode in [(0,0,"Light"),(8,5,"Light"),(32,1,"Light"),(12,6,"Normal"),(32,10,"Performance")]:
@@ -116,6 +142,12 @@ class Autonomy(unittest.TestCase):
             "--criteria",str(ROOT/"examples/acceptance/criteria.json"))
         def signal(sig,tool="save",rc=0):
             cli("evidence","--signal",sig,"--tool",tool,"--reason","step1",rc=rc)
+        module = next(self.src.rglob("Module.bsl")).relative_to(self.src).as_posix()
+        cmd = ["excerpt","--file",module,"--lines","3"]
+        self.assertEqual(len(cli(*cmd)["lines"]),3)
+        self.assertTrue(cli(*cmd)["unchanged"])
+        self.assertIn("lines",cli(*cmd,"--repeat"))
+        cli("excerpt","--file","../other.bsl",rc=2)
         signal("discovered","designer")
         signal("read","form")
         signal("read","form")

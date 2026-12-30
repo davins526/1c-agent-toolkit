@@ -72,6 +72,8 @@ def brief(s, now, issues, args, doc):
         next_action = "resume and recheck changed inputs"
     elif s["retry"]:
         next_action = "diagnose before retry: "+", ".join(s["retry"])
+    if stale:
+        routes_by_op = {}
     if pending:
         next_action = "reconcile before replay: "+", ".join(pending)
         routes_by_op = {}

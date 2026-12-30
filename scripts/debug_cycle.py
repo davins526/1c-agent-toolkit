@@ -33,12 +33,14 @@ def stage(source, candidate, patch):
         root = Path(tmp)/"src"
         for path in base.rglob("*"):
             t.no_links(path)
+            require(not path.name.startswith("."), "use a clean dedicated export")
             if not path.is_file():
                 continue
             rel = path.relative_to(base)
             dst = t.inside(root,rel.as_posix())
             dst.parent.mkdir(parents=True,exist_ok=True)
-            dst.write_bytes(path.read_bytes())
+            import shutil
+            shutil.copyfile(path,dst)
         require(fingerprint(root.relative_to(Path.cwd()).as_posix())==patch["source_sha256"],"snapshot changed")
         for path,data in files.items():
             (root/path.relative_to(base)).write_bytes(data)
@@ -55,7 +57,9 @@ def build(a, revision):
     agent = t.get_agent(a)
     state = t.read_state(a.home,agent)
     script = agent["skills_dir"]+"/epf-build/scripts/epf-build.py"
-    require(script in state["files"] and state["files"][script].get("sha256"),"install epf-build with --allow build")
+    require(script in state["files"] and state["files"][script].get("sha256") and
+            script.replace("epf-build.py","_toolkit_policy.py") in state["files"],
+            "install epf-build with --allow build")
     for name,record in state["files"].items():
         if name.startswith(agent["skills_dir"]+"/epf-build/"):
             require(checksum(t.inside(a.home,name))==record["sha256"],"changed installed skill")
