@@ -26,7 +26,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.8.0-alpha.1"
+VERSION = "0.9.0-alpha.1"
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 MAX_FILE = 8 * 1024 * 1024
 CAPABILITIES = ("build", "database", "web-testing", "admin")

@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main, 'feature/release-readiness', 'feature/knowledge-context', 'feature/autonomous-development']
+    branches: [main, 'feature/release-readiness', 'feature/knowledge-context', 'feature/autonomous-development', 'feature/independent-benchmark']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -43,3 +43,5 @@ jobs:
       - if: runner.os == 'Linux'
         run: bash scripts/install.sh --agent hermes --profile minimal --dry-run
       - run: python scripts/release.py
+      - name: Prepare deterministic tester input (no live cases)
+        run: python benchmark/independent.py prepare .1c-toolkit/ci-input

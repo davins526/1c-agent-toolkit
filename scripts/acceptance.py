@@ -168,13 +168,14 @@ def check(criteria_doc, results_doc):
         elif status == "NOT_APPLICABLE":
             if not _text(item.get("not_applicable_reason")):
                 errors.append(f"{where}: NOT_APPLICABLE requires not_applicable_reason")
-        if level == "L4":
+        if level == "L4" or (level == "L3" and status == "PASS" and
+                             (_text(criterion.get("role")) or criterion.get("role_kind") in ("target","restricted"))):
             role = item.get("role")
             if not _text(role):
-                errors.append(f"{where}: L4 result requires the role it was executed under")
+                errors.append(f"{where}: {level} result requires the role it was executed under")
             elif criterion.get("role_kind") in ("target", "restricted") and ADMIN.fullmatch(role.strip()):
                 errors.append(f"{where}: administrator cannot substitute the target/restricted test role")
-            elif criterion.get("role_kind") in ("target", "restricted") and _text(criterion.get("role")) and role.strip().casefold() != criterion["role"].strip().casefold():
+            elif _text(criterion.get("role")) and role.strip().casefold() != criterion["role"].strip().casefold():
                 errors.append(f"{where}: role {role!r} differs from criterion role {criterion['role']!r}")
     for cid in by_id:
         if cid not in seen:

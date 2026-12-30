@@ -67,6 +67,22 @@ class ContextTests(unittest.TestCase):
         self.write("result",self.r)
         self.cli("evidence","--results result")
 
+    def test_unresolved_call_cannot_preload_results(self):
+        self.results()
+        self.cli("evidence","--signal started --tool post --reason D1")
+        self.cli("evidence","--signal uncertain --tool post --reason timeout")
+        self.cli("evidence","--results result",2)
+        self.cli("evidence","--signal reconciled --tool post --reason proof")
+        self.cli("checkpoint","--stage ACCEPTANCE --skip --reason demo",2)
+
+    def test_form_role_must_match(self):
+        self.results()
+        self.c["criteria"][2].update(role="Operator",role_kind="target")
+        self.r["results"][2]["role"]="Administrator"
+        self.assertIn("administrator cannot substitute",str(acceptance.check(self.c,self.r)[0]))
+        self.r["results"][2]["role"]="Auditor"
+        self.assertIn("differs from criterion",str(acceptance.check(self.c,self.r)[0]))
+
     def test_ready_only_with_current_evidence(self):
         self.cli("checkpoint","--stage ACCEPTANCE --skip --reason demo",2)
         self.results()

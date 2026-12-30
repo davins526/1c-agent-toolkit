@@ -133,6 +133,8 @@ def event(s,a):
     require(a.tool and NAME.fullmatch(a.tool) and a.signal,"supply --tool and --signal")
     key = a.tool
     pending = s.setdefault("pending", {})
+    if pending:
+        require(a.signal not in ("called","started"),"reconcile the pending operation before another call")
     if key in pending:
         require(a.signal in ("uncertain","reconciled") or
                 (a.signal=="succeeded" and not pending[key]["unknown"] and
@@ -142,7 +144,7 @@ def event(s,a):
         pending[key]=dict(binding=digest(s["binding"]),action=a.reason,unknown=False)
         s["results"]=None
     if a.signal in ("uncertain","reconciled"):
-        require(key in pending and a.reason, "provide pending tool and reconciliation reference")
+        require(key in pending and (a.reason or "").strip(), "provide pending tool and reconciliation reference")
         pending[key]["unknown"]=True
     if a.signal in ("succeeded","reconciled"):
         pending.pop(key,None)
@@ -294,6 +296,7 @@ def transition(s,a,now):
                evidence=digest(s["results"]))
     if a.action=="evidence":
         if a.results:
+            require(not s.get("pending"),"reconcile pending work before submitting results")
             result=read(a.results)
             validate(result,"acceptance-results")
             require(result.get("binding")==now,"results binding mismatch")
@@ -306,6 +309,7 @@ def transition(s,a,now):
             event(s,a)
     if a.action=="checkpoint":
         if a.artifact:
+            require(not s.get("pending"),"reconcile pending work before replacing artifact")
             s["artifact"]=a.artifact
             s["binding"]=binding(s)
             s["facts"].clear()

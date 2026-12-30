@@ -1,4 +1,15 @@
-# Приёмка 0.8.0-alpha.1 · NO-GO для Stable
+# Приёмка 0.9.0-alpha.1 · NO-GO для Stable
+
+Ветка [feature/independent-benchmark](https://github.com/davins526/1c-agent-toolkit/tree/feature/independent-benchmark) от [3298a06](https://github.com/davins526/1c-agent-toolkit/commit/3298a0669f49e846a1fb622f86c3febe6710668e). [Протокол передачи](independent.md) и [инженерные проверки](../tests/test_independent.py). CI только проверяет код и упаковку. Существующие QA-01…QA-09 и ограничения ниже остаются открытыми.
+
+| Проверка | Статус |
+|---|---|
+| A, B, C в живом клиенте, роли, контрольная выборка MCP | BLOCKED |
+| Семь прикладных кейсов | NOT RUN |
+| Слепое сравнение режима восстановления, три пары | NOT RUN |
+| Независимая приёмка безопасности | BLOCKED |
+
+## История 0.8.0-alpha.1 · NO-GO для Stable
 
 [Рабочая ветка](https://github.com/davins526/1c-agent-toolkit/tree/feature/autonomous-development) от [b9599b5](https://github.com/davins526/1c-agent-toolkit/commit/b9599b55f78998c515d0d8da21c6a9b535bff50b). [Инженерные тесты](../tests/test_autonomy.py) проверяют механику CLI. Проверка формата синтетических данных не является запуском benchmark.
 

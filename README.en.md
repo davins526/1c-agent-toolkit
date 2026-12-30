@@ -4,8 +4,8 @@
 
 [Русский](README.md) · [English](README.en.md) · [Setup](docs/start.md) · [Skills](docs/catalog.md) · [Contribute](CONTRIBUTING.md)
 
-[![Alpha](https://img.shields.io/badge/candidate-v0.8.0--alpha.1-305ba0)](https://github.com/davins526/1c-agent-toolkit/tree/feature/autonomous-development)
-[![CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml/badge.svg?branch=feature%2Fautonomous-development)](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml)
+[![Alpha](https://img.shields.io/badge/candidate-v0.9.0--alpha.1-305ba0)](https://github.com/davins526/1c-agent-toolkit/tree/feature/independent-benchmark)
+[![CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml/badge.svg?branch=feature%2Findependent-benchmark)](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/toolkit-MIT-08796c)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-Python%203.11%2B-334155)
 [![81 skills](https://img.shields.io/badge/skills-81-08796c)](docs/catalog.md)
@@ -16,6 +16,10 @@ An open-source toolkit for AI-assisted **1C:Enterprise** development. Give your 
 - **Change review** · Preview operations, verify hashes and protect local edits.
 - **File-based workflows** · After fetching dependencies, XML analysis requires no database connection.
 
+### Independent evaluation
+
+Use the [reviewer guide](docs/independent.md) to prepare an input-only archive, check evidence for seven applied tasks and compare three paired runs. Independent results are pending.
+
 ### Task recovery and debugging
 
 Use `task brief` to recover open requirements and the next action. The `debug` command applies an agent's exact fix to a new copy and checks the managed form again. Live builds and UI checks require an authorized 1C test environment.
@@ -24,7 +28,7 @@ Use `task brief` to recover open requirements and the next action. The `debug` c
 
 ### From a button to code
 
-In 0.8.0-alpha.1, trace the demo Calculate command to its VAT routine. After installing dependencies, run these commands in the checkout.
+In 0.9.0-alpha.1, trace the demo Calculate command to its VAT routine. After installing dependencies, run these commands in the checkout.
 
 ```sh
 python scripts/toolkit.py knowledge build benchmark/end-to-end/B-ui-defects/sources
@@ -50,7 +54,7 @@ Use Git, Python 3.11+ and an installed agent. Run these commands in an activated
 ```sh
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
-git switch feature/autonomous-development
+git switch feature/independent-benchmark
 python -m pip install -r requirements-upstream.txt
 python scripts/toolkit.py detect
 python scripts/toolkit.py install --agent codex --profile developer --dry-run

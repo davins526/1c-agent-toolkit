@@ -9,7 +9,7 @@ Install Git, Python 3.11+ with pip and a coding agent. Choose one block. On Debi
 ```powershell
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
-git switch feature/autonomous-development
+git switch feature/independent-benchmark
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
@@ -23,7 +23,7 @@ This example uses Python 3.12. If activation is blocked, use `.\.venv\Scripts\py
 ```bash
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
-git switch feature/autonomous-development
+git switch feature/independent-benchmark
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -74,7 +74,7 @@ Merge the fragment into client settings, restart and check tools/list before usi
 Record the previous commit and back up the agent config, manifest and local changes. Use a clean checkout. Check the remote commit against the reviewed SHA and preview changes before applying.
 
 ```sh
-git fetch origin feature/autonomous-development
+git fetch origin feature/independent-benchmark
 git rev-parse FETCH_HEAD
 git switch --detach FETCH_HEAD
 python -m pip install -r requirements-upstream.txt

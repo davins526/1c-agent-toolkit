@@ -185,6 +185,8 @@ class Autonomy(unittest.TestCase):
         signal("started")
         signal("uncertain")
         signal("started",rc=2)
+        signal("called","another-adapter",rc=2)
+        cli("checkpoint","--artifact","src",rc=2)
         signal("succeeded",rc=2)
         before=cli("brief","--budget","1500")
         self.assertIn("designer",before["unused"])
