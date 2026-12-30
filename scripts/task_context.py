@@ -171,8 +171,13 @@ def route(s,a):
         hints = {item.get("tool") for item in knowledge_result["matches"]}
         if any(item["kind"]=="right" for item in knowledge_result["matches"]):
             hints.add("role-info")
-        if knowledge_result.get("trace",{}).get("diagnostics"):
-            hints.add("form-validate")
+        if "trace" in knowledge_result:
+            # A command may share its name with unrelated metadata.
+            hints = {"form-info"}
+            if s["stage"] == "IMPLEMENTATION":
+                hints.add("form-edit")
+            if s["stage"] in ("BUILD","TEST","ACCEPTANCE") or knowledge_result["trace"]["diagnostics"]:
+                hints.add("form-validate")
     stage = dict(ANALYSIS=("info","list","diff"), IMPLEMENTATION=("edit","add","init","compile"),
                  BUILD=("build","validate"), TEST=("test","validate"), ACCEPTANCE=("test","info"))[s["stage"]]
     ranks=[]
@@ -183,6 +188,9 @@ def route(s,a):
         if s["identity"]["client"]=="none" and set(skill["capabilities"]) & {"admin","web-testing","database"}:
             continue
         if k in s["blockers"]:
+            continue
+        if (knowledge_result and "trace" in knowledge_result
+                and k not in hints and k not in text and k not in workflow):
             continue
         score = 10*(k in text)+3*(k in workflow)+2*k.endswith(stage)+sum(w in text for w in skill["tags"])
         if k in hints:

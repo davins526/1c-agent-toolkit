@@ -155,6 +155,20 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(self.build()["removed"], 1)
         self.assertFalse(knowledge.lookup("src", "NewCall")["matches"])
 
+    def test_command_routing_excludes_unrelated_analysis_skills(self):
+        shutil.copytree(ROOT/"benchmark/end-to-end/B-ui-defects/sources","src/demo")
+        self.build()
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(task_context.main(["init","buttons","--spec",str(ROOT/"benchmark/end-to-end/B-ui-defects/task.md"),
+                             "--criteria",str(ROOT/"examples/acceptance/criteria.json"),"--source","src"]),0)
+        for name,expected in [("Рассчитать",{"form-info"}),("Очистить",{"form-info","form-validate"})]:
+            with redirect_stdout(io.StringIO()) as stream:
+                self.assertEqual(task_context.main(["route","buttons","--workflow","managed-form",
+                                                    "--knowledge","--query",name]),0)
+            report = json.loads(stream.getvalue())
+            self.assertEqual({item["id"] for item in report["skills"]},expected)
+            self.assertEqual(bool(report["knowledge"]["trace"]["diagnostics"]),name=="Очистить")
+
     def test_project_scope_and_routing(self):
         self.build()
         with self.assertRaises(toolkit.ToolkitError):
