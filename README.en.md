@@ -4,8 +4,8 @@
 
 [Русский](README.md) · [English](README.en.md) · [Setup](docs/start.md) · [Skills](docs/catalog.md) · [Contribute](CONTRIBUTING.md)
 
-[![Alpha](https://img.shields.io/badge/candidate-v0.5.0--alpha.1-305ba0)](https://github.com/davins526/1c-agent-toolkit/tree/feature/knowledge-context)
-[![CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml/badge.svg?branch=feature%2Fknowledge-context)](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml)
+[![Alpha](https://img.shields.io/badge/candidate-v0.8.0--alpha.1-305ba0)](https://github.com/davins526/1c-agent-toolkit/tree/feature/autonomous-development)
+[![CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml/badge.svg?branch=feature%2Fautonomous-development)](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/toolkit-MIT-08796c)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-Python%203.11%2B-334155)
 [![81 skills](https://img.shields.io/badge/skills-81-08796c)](docs/catalog.md)
@@ -18,7 +18,7 @@ An open-source toolkit for AI-assisted **1C:Enterprise** development. Give your 
 
 ### From a button to code
 
-In 0.5.0-alpha.1, trace the demo Calculate command to its VAT routine. After installing dependencies, run these commands in the checkout.
+In 0.8.0-alpha.1, trace the demo Calculate command to its VAT routine. After installing dependencies, run these commands in the checkout.
 
 ```sh
 python scripts/toolkit.py knowledge build benchmark/end-to-end/B-ui-defects/sources
@@ -44,7 +44,7 @@ Use Git, Python 3.11+ and an installed agent. Run these commands in an activated
 ```sh
 git clone https://github.com/davins526/1c-agent-toolkit.git
 cd 1c-agent-toolkit
-git switch feature/knowledge-context
+git switch feature/autonomous-development
 python -m pip install -r requirements-upstream.txt
 python scripts/toolkit.py detect
 python scripts/toolkit.py install --agent codex --profile developer --dry-run

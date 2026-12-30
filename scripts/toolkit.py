@@ -26,7 +26,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.5.0-alpha.1"
+VERSION = "0.8.0-alpha.1"
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 MAX_FILE = 8 * 1024 * 1024
 CAPABILITIES = ("build", "database", "web-testing", "admin")
@@ -1557,6 +1557,9 @@ def interactive(args):
 
 def main(argv=None):
     runtime_args = list(sys.argv[1:] if argv is None else argv)
+    if runtime_args and runtime_args[0] == "debug":
+        import debug_cycle
+        return debug_cycle.main(runtime_args[1:])
     if runtime_args and runtime_args[0] == "knowledge":
         import knowledge
         return knowledge.main(runtime_args[1:])
@@ -1569,7 +1572,7 @@ def main(argv=None):
     if runtime_args and runtime_args[0] == "runtime":
         from onec_runtime import main as runtime_main
         return runtime_main(runtime_args[1:])
-    p = argparse.ArgumentParser(description=__doc__, epilog="Also: task --help, knowledge --help, runtime --help")
+    p = argparse.ArgumentParser(description=__doc__, epilog="Also: task --help, knowledge --help, debug --help, runtime --help")
     p.add_argument("command", choices=["detect", "list", "fetch", "diagnose", "install", "update", "uninstall",
                                        "verify", "install-deps", "context", "preflight"])
     p.add_argument("--version", action="version", version=VERSION)

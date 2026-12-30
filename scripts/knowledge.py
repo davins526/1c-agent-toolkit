@@ -10,6 +10,7 @@ import sys
 from contextlib import closing
 
 import toolkit as t
+import workload
 
 
 OBJECTS = {
@@ -32,7 +33,7 @@ GROUPS = {v.casefold() for v in OBJECTS.values() if v}
 GROUPS.update(("catalogs", "documents", "informationregisters", "accumulationregisters"))
 HINTS = {"Form": "form-info", "Role": "role-info", "Subsystem": "subsystem-info",
          "Configuration": "cf-info", "ExternalDataProcessor": "epf-validate"}
-SCHEMA = "3"
+SCHEMA = "4"
 EDGES = ("call", "use", "type", "handler", "register", "query", "right")
 TABLES = {k.casefold():v for k,v in OBJECTS.items() if v}
 TABLES.update({"справочник":"Справочники", "документ":"Документы",
@@ -120,7 +121,9 @@ def xml_rows(path, data):
 
 
 def bsl_rows(path, data):
+    from bsl_review import annotations
     code = data.decode("utf-8-sig")
+    yield from annotations(path, code)
     parts = Path(path).parts
     module = module_name(path)
     owner = module
@@ -195,6 +198,8 @@ def connect(base, create):
 
 
 def refresh(db, base, create):
+    resources = workload.policy()
+    db.execute("PRAGMA cache_size=-%d" % resources["cache_kib"])
     db.execute("BEGIN IMMEDIATE" if create else "BEGIN")
     if create:
         db.execute("CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, hash TEXT)")
@@ -205,7 +210,7 @@ def refresh(db, base, create):
         db.execute("CREATE TABLE IF NOT EXISTS scope(id TEXT PRIMARY KEY)")
     key = t.sha((SCHEMA + str(base)).encode())
     row = db.execute("SELECT id FROM scope").fetchone()
-    if create and row and row[0] in {t.sha((v+str(base)).encode()) for v in ("1","2")}:
+    if create and row and row[0] in {t.sha((v+str(base)).encode()) for v in ("1","2","3")}:
         db.execute("DELETE FROM files")
         db.execute("DELETE FROM symbols")
         db.execute("DELETE FROM scope")
@@ -219,10 +224,8 @@ def refresh(db, base, create):
     old = dict(db.execute("SELECT path,hash FROM files"))
     changed = total = 0
     hashes = {}
-    for p in sources(base):
+    for p,digest in workload.hashes(sources(base), resources["workers"]):
         rel = p.relative_to(base).as_posix()
-        data = p.read_bytes()
-        digest = t.sha(data)
         hashes[rel] = digest
         total += 1
         if old.pop(rel, None) == digest:
@@ -230,6 +233,9 @@ def refresh(db, base, create):
         if not create:
             raise ValueError("stale index; repeat knowledge build")
         changed += 1
+        data = p.read_bytes()
+        if t.sha(data) != digest:
+            raise ValueError("export changed during indexing")
         db.execute("DELETE FROM symbols WHERE path=?", (rel,))
         rows = bsl_rows if p.suffix.lower() == ".bsl" else xml_rows
         try:
@@ -246,7 +252,7 @@ def refresh(db, base, create):
         db.execute("DELETE FROM symbols WHERE path=?", (rel,))
     if not total:
         raise ValueError("empty XML/BSL export")
-    return dict(files=total, parsed=changed, removed=len(old),
+    return dict(files=total, parsed=changed, removed=len(old), resources=resources,
                 revision=t.sha(json.dumps(hashes, sort_keys=True).encode()))
 
 
@@ -344,15 +350,20 @@ def locate_frame(db, base, frame, limit):
 
 
 def lookup(source, query=None, limit=10, impact=False, create=False, *, trace=False, depth=3, form=None,
-           suggest=False, locate=False):
+           suggest=False, locate=False, review=None):
     base = workspace(source)
     with closing(connect(base, create)) as db, db:
         result = refresh(db, base, create)
         if create:
             return result
-        if not query or not query.strip() or not 1 <= limit <= 50 or not 1 <= depth <= 6:
+        if (review not in ("analyze","bsp") and not (query or "").strip()) or not 1 <= limit <= 50 or not 1 <= depth <= 6:
             raise ValueError("provide a query, limit 1..50 and depth 1..6")
-        term = query.strip().casefold()
+        term = (query or "").strip().casefold()
+        if review:
+            import bsl_review
+            db.create_function("fold",1,str.casefold)
+            result.update(static_only=True,depth_limit=depth,**bsl_review.review(db,review,term,limit,depth))
+            return result
         if locate:
             result.update(static_only=True, **locate_frame(db,base,query.strip(),limit))
             return result
@@ -379,7 +390,7 @@ def lookup(source, query=None, limit=10, impact=False, create=False, *, trace=Fa
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("build","find","impact","trace","locate"))
+    parser.add_argument("action", choices=("build","find","impact","trace","locate","analyze","bsp","regress"))
     parser.add_argument("source", help="relative dedicated XML/BSL export directory")
     parser.add_argument("query", nargs="?")
     parser.add_argument("--limit", type=int, default=10)
@@ -390,7 +401,8 @@ def main(argv):
         parser.error("--form is only available for trace")
     try:
         result = lookup(a.source, a.query, a.limit, a.action=="impact", a.action=="build",
-                        trace=a.action=="trace", depth=a.depth, form=a.form, locate=a.action=="locate")
+                        trace=a.action=="trace", depth=a.depth, form=a.form, locate=a.action=="locate",
+                        review=a.action if a.action in ("analyze","bsp","regress") else None)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return int(bool(result.get("diagnostics")))
     except ImportError:

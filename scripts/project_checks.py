@@ -63,6 +63,35 @@ def context(project, remove, apply):
         t.atomic_write(target, new)
 
 
+def channel_issues(doc):
+    issues = []
+    expected = doc["target"]
+    if expected.get("purpose") != "test":
+        issues.append("Confirm authorized test environment")
+    fields = ("base", "platform", "configuration")
+    required = doc["required"]
+    if not isinstance(required, list) or not required:
+        raise t.ToolkitError("List required channels: ui, com, designer")
+    if "mcp" in required and expected.get("confirmed_test_copy") is not True:
+        issues.append("MCP requires confirmed test copy")
+    for name in required:
+        if name not in ("ui", "designer", "com", "mcp"):
+            raise t.ToolkitError("Unknown channel")
+        actual = doc.get(name, {})
+        for extra in ("alias","identity","access"):
+            if extra in expected or name=="mcp":
+                if not expected.get(extra) or expected[extra]!=actual.get(extra):
+                    issues.append(name+": confirm "+extra)
+        for key in fields + (("client", "role") if name == "ui" else ()):
+            if not isinstance(expected.get(key), str) or not expected[key].strip() or actual.get(key) != expected[key]:
+                issues.append(f"{name}: confirm target {key}")
+        if actual.get("login") is not True:
+            issues.append(f"{name}: confirm authorized login")
+        if name == "ui" and not actual.get("tool", "").strip():
+            issues.append("ui: discover deferred computer_use or approved client tool")
+    return issues
+
+
 def preflight(observations, profile=None, home=None):
     report = {"toolkit": t.VERSION, "cwd": str(Path.cwd()), "hermes_home": os.getenv("HERMES_HOME"),
               "hermes_cli": shutil.which("hermes"), "mode": "offline", "session": "unverified", "issues": []}
@@ -81,30 +110,7 @@ def preflight(observations, profile=None, home=None):
     if observations:
         doc = t.read_json(observations)
         report["mode"] = "compare-observations"
-        expected = doc["target"]
-        if expected.get("purpose") != "test":
-            issues.append("Confirm authorized test environment")
-        fields = ("base", "platform", "configuration")
-        required = doc["required"]
-        if not isinstance(required, list) or not required:
-            raise t.ToolkitError("List required channels: ui, com, designer")
-        if "mcp" in required and expected.get("confirmed_test_copy") is not True:
-            issues.append("MCP requires confirmed test copy")
-        for name in required:
-            if name not in ("ui", "designer", "com", "mcp"):
-                raise t.ToolkitError("Unknown channel")
-            actual = doc.get(name, {})
-            for extra in ("alias","identity","access"):
-                if extra in expected or name=="mcp":
-                    if not expected.get(extra) or expected[extra]!=actual.get(extra):
-                        issues.append(name+": confirm "+extra)
-            for key in fields + (("client", "role") if name == "ui" else ()):
-                if not isinstance(expected.get(key), str) or not expected[key].strip() or actual.get(key) != expected[key]:
-                    issues.append(f"{name}: confirm target {key}")
-            if actual.get("login") is not True:
-                issues.append(f"{name}: confirm authorized login")
-            if name == "ui" and not actual.get("tool", "").strip():
-                issues.append("ui: discover deferred computer_use or approved client tool")
+        issues.extend(channel_issues(doc))
     print(json.dumps(report, ensure_ascii=False))
     return int(bool(issues))
 
