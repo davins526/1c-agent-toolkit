@@ -1,4 +1,16 @@
-# Приёмка 0.4.0-beta.2 · NO-GO
+# Приёмка 0.5.0-alpha.1 · NO-GO для Stable
+
+Ветка [feature/knowledge-context](https://github.com/davins526/1c-agent-toolkit/tree/feature/knowledge-context) основана на [906cbd0](https://github.com/davins526/1c-agent-toolkit/commit/906cbd0d55c492c70fff9f3e342e5bc037b8ebb0). Сверяйте конкретную ревизию с [результатом CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml?query=branch%3Afeature%2Fknowledge-context).
+
+| Критерий | Проверка | Граница подтверждения |
+|---|---|---|
+| Индекс и связи | [Тесты](../tests/test_knowledge.py) проверяют изменение и удаление файлов, отказ при устаревании, откат, роли, документы, запросы и регистры | Статический анализ локальных исходников |
+| Команды и стек | [Демо](knowledge.md) воспроизводит цепочку расчёта, пустой обработчик и переход по строке 20. Дубликаты не выбираются молча | В реальном клиенте текущая версия не принималась |
+| Память решений | [Тесты задач](../tests/test_context.py) проверяют требование приёмки, целостность доказательств и запрет переноса готовности | Ручные сведения требуют перепроверки |
+
+Остаются открыты проверки лицензированной 1С, изоляции MCP, модельной сессии и сравнительного эксперимента. Доказательства предыдущей версии приведены ниже для воспроизводимости.
+
+## Архив приёмки 0.4.0-beta.2
 
 Ветка `feature/release-readiness` от `1e5fc34109a3750007fbc147120030c55b70ec26`. Исполняемый код проверяемых исправлений — [30c88a5](https://github.com/davins526/1c-agent-toolkit/commit/30c88a5ae12c2e70c0a30cf537b9cc6c548cc2d8). SHA конкретной поставки берите из `git rev-parse HEAD` и сопоставляйте с [CI](https://github.com/davins526/1c-agent-toolkit/actions/workflows/ci.yml?query=branch%3Afeature%2Frelease-readiness). Отдельная проверка проекта требуется после каждой смены исполняемых файлов.
 
